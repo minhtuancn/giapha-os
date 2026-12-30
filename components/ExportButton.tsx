@@ -43,7 +43,7 @@ async function picture(format: "png" | "svg"): Promise<string> {
   }
 }
 
-export default function ExportButton() {
+export default function ExportButton({ scene }: { scene?: () => Promise<Blob> }) {
   const t = useTranslations("exportButton");
   const { rootId, branchId } = useDashboard();
   const [busy, setBusy] = useState(false);
@@ -88,6 +88,13 @@ export default function ExportButton() {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
+  const savePicture = async () => {
+    if (!scene) return save(await picture("png"), `giapha-sodo-${date()}.png`);
+    const url = URL.createObjectURL(await scene());
+    save(url, `giapha-3d-${date()}.png`);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+
   const scope = rootId ? `&person=${rootId}` : branchId ? `&branch=${branchId}` : "";
   const item =
     "flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left text-sm font-medium text-stone-700 hover:bg-teal-50 hover:text-teal-700 dark:text-stone-200 dark:hover:bg-teal-900/30 dark:hover:text-teal-300";
@@ -105,14 +112,16 @@ export default function ExportButton() {
             {t("publish")}
           </Link>
           <div className="mx-3 my-1 h-px bg-stone-100 dark:bg-stone-700" />
-          <button type="button" onClick={() => run(async () => save(await picture("png"), `giapha-sodo-${date()}.png`))} className={item}>
+          <button type="button" onClick={() => run(savePicture)} className={item}>
             <FileImage weight="duotone" className="size-5 shrink-0" />
             {t("savePng")}
           </button>
-          <button type="button" onClick={() => run(async () => save(await picture("svg"), `giapha-sodo-${date()}.svg`))} className={item}>
-            <FileSvg weight="duotone" className="size-5 shrink-0" />
-            {t("saveSvg")}
-          </button>
+          {!scene && (
+            <button type="button" onClick={() => run(async () => save(await picture("svg"), `giapha-sodo-${date()}.svg`))} className={item}>
+              <FileSvg weight="duotone" className="size-5 shrink-0" />
+              {t("saveSvg")}
+            </button>
+          )}
           <button type="button" onClick={() => run(saveData)} className={item}>
             <Database weight="duotone" className="size-5 shrink-0" />
             {rootId ? t("exportBranchJson") : t("exportAllJson")}

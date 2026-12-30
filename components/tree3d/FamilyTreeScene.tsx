@@ -2,12 +2,13 @@
 
 import { Billboard, CameraControls, useTexture } from "@react-three/drei";
 import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
-import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, type RefObject, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Color, DoubleSide, type Group, type InstancedMesh, Mesh, Object3D, QuadraticBezierCurve3, RepeatWrapping, Shape, ShapeGeometry, type Texture, TubeGeometry, Vector3,
 } from "three";
 import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canvasText";
 import type { Light } from "@/components/three/light";
+import { Shutter, type TakePicture } from "@/components/three/Shutter";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import { CAMERA_RISE, frameTree, type Limb, type TreeLayout3D, type TreeNode3D } from "@/lib/tree3d/layout";
 import type { Person } from "@/types";
@@ -36,9 +37,18 @@ interface FamilyTreeSceneProps {
   light: Light;
   reducedMotion: boolean;
   generationLabel: (depth: number) => string;
+  /** Filled with what takes a picture of the scene. */
+  shutterRef?: RefObject<TakePicture | null>;
   /** A picture on a page: it turns, but leaves scrolling and taps to the page. */
   decorative?: boolean;
 }
+
+/** The colours behind the scene, from top to bottom; the page draws the same. */
+const BEHIND: Record<Light, { sky: string[]; ink: string }> = {
+  day: { sky: ["#b8e6fe", "#f0f9ff", "#f7fee7"], ink: "#134e4a" },
+  dusk: { sky: ["#a3b3ff", "#ffd7a8", "#fef3c6"], ink: "#431407" },
+  night: { sky: ["#020618", "#0f172b", "#002c22"], ink: "#f5f5f4" },
+};
 
 const FOV = 45;
 const SKY: Record<Light, { from: string; ground: string; glow: number; sun: string; strength: number; at: [number, number, number] }> = {
@@ -554,7 +564,7 @@ function SceneContent({
         </Suspense>
         <Wood limbs={limbs} lit={lit} year={year} night={night} bark={bark} onHover={onBranchHover} onPick={onBranchPick} />
         {leaves && <Leaves nodes={nodes} year={year} night={night} />}
-        {nodes.map(({ person, spouses, position, depth, weight, year: born, spouseYear }) => (
+        {nodes.map(({ person, spouses, position, depth, weight, year: born, spouseYear, bare }) => !bare && (
           <Billboard key={person.id} position={position} visible={born <= year}>
             {/* Hangs under its place on the branch, in front of the wood. */}
             <group position={[0, -0.6, inFront(weight)]}>
@@ -592,6 +602,7 @@ export default function FamilyTreeScene(props: FamilyTreeSceneProps) {
     <Canvas shadows dpr={quality.dpr} frameloop={moving ? "always" : "demand"} camera={{ fov: FOV, position: [0, 14, 40], far: 600 }} style={props.decorative ? { pointerEvents: "none", touchAction: "auto" } : undefined} aria-hidden="true">
       <SceneSpeed active={moving} onSlow={quality.lower} />
       <SceneContent {...props} shadows={quality.shadows} />
+      {props.shutterRef && <Shutter shutterRef={props.shutterRef} {...BEHIND[props.light]} />}
     </Canvas>
   );
 }

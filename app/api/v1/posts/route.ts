@@ -1,8 +1,10 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
-import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
-import { withAuthors } from "@/utils/accountNames";
+import { mentioned, notifyAbout } from "@/lib/feed/notify";
+import { findPost, findPosts } from "@/lib/feed/posts";
+import { getReader } from "@/lib/feed/reader";
 import { getCorsHeaders } from "@/utils/api/cors";
 /**
  * Extract @mentions from post content. Mentions are @full_name tokens
@@ -35,24 +37,10 @@ export async function GET(request: NextRequest) {
     const groupId = url.searchParams.get("group_id") || undefined;
     const q = (url.searchParams.get("q") || "").toString().trim();
     const before = url.searchParams.get("before") || undefined;
-    const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "50", 10), 100);
-    const db = getDb(tenantScope(auth));
-    let query = db
-      .from("posts")
-      .select("*, group:groups(id, name)")
-      .order("created_at", { ascending: false })
-      .limit(limit + 1);
-    if (groupId) query = query.eq("group_id", groupId);
-    if (q) query = query.ilike("content", `%${q}%`);
-    if (before) query = query.lt("created_at", before);
-    // Moderation: hidden posts stay visible only to family admins.
-    const isAdminViewer = isFamilyAdmin(auth);
-    if (!isAdminViewer) query = query.neq("is_hidden", true);
-    const { data: raw, error } = await query.execute();
-    if (error) return errorResponse(request, "Failed to fetch posts", "DB_ERROR", 500);
-    const posts = await withAuthors((raw || []).slice(0, limit));
-    const hasMore = (raw || []).length > limit;
-    return Response.json({ posts, hasMore, nextBefore: hasMore ? (posts.at(-1) as { created_at?: string } | undefined)?.created_at ?? null : null }, {
+    const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") ?? "50", 10) || 50, 1), 100);
+    const reader = await getReader(auth.userId!, auth.profileRole);
+    const { posts, more } = await findPosts(reader, { familyIds: [familyId], groupId, search: q, before, limit });
+    return Response.json({ posts, hasMore: more, nextBefore: more ? (posts.at(-1)?.created_at ?? null) : null }, {
       status: 200,
       headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS"),
     });
@@ -73,7 +61,8 @@ export async function POST(request: NextRequest) {
     if (!familyId || !hasFamilyAccess(auth, familyId)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
-    if (!content) return errorResponse(request, "Content required", "VALIDATION_ERROR", 400);
+    const imageUrl = body.image_url ? String(body.image_url).slice(0, 2048) : null;
+    if (!content && !imageUrl) return errorResponse(request, "Content required", "VALIDATION_ERROR", 400);
     if (content.length > 5000) return errorResponse(request, "Content too long (max 5000)", "VALIDATION_ERROR", 400);
     const db = getDb(tenantScope(auth));
     // If posting to a group, ensure the caller is a member of that group.
@@ -90,41 +79,15 @@ export async function POST(request: NextRequest) {
     }
     const { data, error } = await db
       .from("posts")
-      .insert([{ family_id: familyId, group_id: groupId, author_id: auth.userId!, content, image_url: body.image_url ? String(body.image_url) : null, mentions: extractMentions(content) }])
+      .insert([{ family_id: familyId, group_id: groupId, author_id: auth.userId!, content, image_url: imageUrl, mentions: extractMentions(content) }])
       .select("*")
       .single();
     if (error) return errorResponse(request, "Failed to create post", "DB_ERROR", 500);
-    // Notify mentioned members (best-effort, non-fatal).
-    const mentions = extractMentions(content);
-    if (mentions.length > 0) {
-      void (async () => {
-        try {
-          const { data: persons } = await db
-            .from("persons")
-            .select("id, full_name")
-            .eq("family_id", familyId)
-            .in("full_name", mentions)
-            .execute();
-          for (const person of persons ?? []) {
-            const { data: profiles } = await db
-              .from("profiles")
-              .select("id")
-              .eq("linked_person_id", (person as { id: string }).id)
-              .execute();
-            for (const profile of profiles ?? []) {
-              await db.from("notifications").insert([{
-                user_id: (profile as { id: string }).id,
-                title: "Mention trong bài đăng",
-                body: `${auth.userId} đã nhắc đến ${(person as { full_name: string }).full_name}`,
-                type: "mention",
-                link: "/dashboard/feed",
-              }]).execute();
-            }
-          }
-        } catch { /* non-fatal */ }
-      })();
-    }
-    return Response.json({ post: data }, { status: 201, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
+    const reader = await getReader(auth.userId!, auth.profileRole);
+    const post = await findPost(reader, (data as { id: string }).id);
+    // A mention in a group is not told to those who cannot open it.
+    if (post && !groupId) void mentioned(familyId, extractMentions(content)).then((users) => notifyAbout("mention", post, auth.userId!, users)).catch(() => undefined);
+    return Response.json({ post: post ?? data }, { status: 201, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }
@@ -139,17 +102,12 @@ export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json();
     const content = (body.content || "").toString().trim();
-    if (!content) return errorResponse(request, "Content required", "VALIDATION_ERROR", 400);
+    if (content.length > 5000) return errorResponse(request, "Content too long (max 5000)", "VALIDATION_ERROR", 400);
     const db = getDb(tenantScope(auth));
-    const { data: post } = await db.from("posts").select("author_id, family_id").eq("id", id).maybeSingle();
-    if (!post || !hasFamilyAccess(auth, (post as { family_id?: string }).family_id)) {
-      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
-    }
-    const isAdmin = isFamilyAdmin(auth);
-    if ((post as { author_id: string }).author_id !== auth.userId! && !isAdmin) {
-      return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
-    }
-    const { data, error } = await db.from("posts").update({ content, mentions: extractMentions(content) }).eq("id", id).select("*").single();
+    const post = await findPost(await getReader(auth.userId!, auth.profileRole), id);
+    if (!post || !(post.can_edit || post.can_moderate)) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+    if (!content && !post.image_url) return errorResponse(request, "Content required", "VALIDATION_ERROR", 400);
+    const { data, error } = await db.from("posts").update({ content, mentions: extractMentions(content), updated_at: new Date().toISOString() }).eq("id", id).select("*").single();
     if (error) return errorResponse(request, "Failed to update post", "DB_ERROR", 500);
     return Response.json({ post: data }, { status: 200, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
   } catch {
@@ -165,14 +123,8 @@ export async function DELETE(request: NextRequest) {
   if (!id) return errorResponse(request, "id required", "VALIDATION_ERROR", 400);
   try {
     const db = getDb(tenantScope(auth));
-    const { data: post } = await db.from("posts").select("author_id, family_id").eq("id", id).maybeSingle();
-    if (!post || !hasFamilyAccess(auth, (post as { family_id?: string }).family_id)) {
-      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
-    }
-    const isAdmin = isFamilyAdmin(auth);
-    if ((post as { author_id: string }).author_id !== auth.userId! && !isAdmin) {
-      return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
-    }
+    const post = await findPost(await getReader(auth.userId!, auth.profileRole), id);
+    if (!post || !(post.can_edit || post.can_moderate)) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     const { error } = await db.from("posts").delete().eq("id", id).execute();
     if (error) return errorResponse(request, "Failed to delete post", "DB_ERROR", 500);
     return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });

@@ -1,6 +1,7 @@
 import type { Person, Relationship } from "@/types";
 import { CHILD_TYPES } from "@/lib/kinship/links";
-import { buildAdjacencyLists } from "@/utils/treeHelpers";
+import { buildAdjacencyLists, getFilteredTreeData } from "@/utils/treeHelpers";
+import type { TreeOptions } from "@/lib/tree/layout";
 
 export type Point = [number, number, number];
 
@@ -17,7 +18,12 @@ export interface TreeNode3D {
   spouseYear: number;
   /** The member and all descendants drawn: how heavy this branch is. */
   weight: number;
+  /** In a generation before the first one asked for: only the wood is drawn. */
+  bare: boolean;
 }
+
+/** Who to leave out, as in the other views of the tree. Generation 1 is the root. */
+export type Filters3D = Partial<Omit<TreeOptions, "isCollapsed">>;
 
 /** A piece of wood; it grows from `start` to `end` between two years. */
 export interface Limb {
@@ -74,7 +80,7 @@ interface Entry {
 const known = (year: number | null | undefined): year is number => typeof year === "number" && year > 0;
 
 /** Generations from the root down; the youngest are left out of a tree that is too large. */
-function generations(root: Person, childrenOf: Map<string, Person[]>, limit: number) {
+function generations(root: Person, childrenOf: (id: string) => Person[], limit: number, genTo: number) {
   const entry = (person: Person, parent: Entry | null): Entry => ({
     person, parent, children: [], depth: parent ? parent.depth + 1 : 0, year: 0, weight: 1, tips: 0, height: 0, x: 0, z: 0,
   });
@@ -83,7 +89,7 @@ function generations(root: Person, childrenOf: Map<string, Person[]>, limit: num
   let hidden = 0;
   // `all` grows while it is read: parents always come before their children.
   for (const parent of all) {
-    for (const child of childrenOf.get(parent.person.id) ?? []) {
+    for (const child of childrenOf(parent.person.id)) {
       if (seen.has(child.id)) continue;
       seen.add(child.id);
       const next = entry(child, parent);
@@ -93,9 +99,11 @@ function generations(root: Person, childrenOf: Map<string, Person[]>, limit: num
   }
   // Counted before the cut: whoever has children left out still has a branch.
   for (const entry of [...all].reverse()) entry.weight = 1 + entry.children.reduce((sum, child) => sum + child.weight, 0);
-  if (all.length > limit) {
-    hidden = all.length - limit;
-    all.length = limit;
+  // Level by level, so that the generations asked for are the first in the list.
+  const wanted = all.filter(({ depth }) => depth < genTo).length;
+  if (all.length > Math.min(wanted, limit)) {
+    hidden = Math.max(0, wanted - limit);
+    all.length = Math.min(wanted, limit);
     const kept = new Set(all);
     for (const parent of all) parent.children = parent.children.filter((child) => kept.has(child));
   }
@@ -184,9 +192,12 @@ function yearMarks(first: number, last: number, heightOf: (year: number) => numb
  * generations. Each branch keeps its own side of the tree, as wide as it has
  * members, and wood is as thick as the number of people it carries.
  */
-export function layoutTree3D(root: Person, persons: Map<string, Person>, relationships: Relationship[], limit = MAX_NODES): TreeLayout3D {
-  const { childrenByPersonId, spousesByPersonId } = buildAdjacencyLists(relationships, persons);
-  const { all, hidden } = generations(root, childrenByPersonId, limit);
+export function layoutTree3D(root: Person, persons: Map<string, Person>, relationships: Relationship[], limit = MAX_NODES, filters: Filters3D = {}): TreeLayout3D {
+  const adjacency = buildAdjacencyLists(relationships, persons);
+  const { spousesByPersonId } = adjacency;
+  const { genFrom, genTo } = filters;
+  const chosen = (id: string) => getFilteredTreeData(id, persons, adjacency, { hideRes: false, hideDau: false, hideMales: false, hideFemales: false, ...filters });
+  const { all, hidden } = generations(root, (id) => chosen(id).children, limit, Math.max(1, genTo ?? Infinity));
   setYears(all, spousesByPersonId);
 
   for (const entry of [...all].reverse()) {
@@ -279,13 +290,14 @@ export function layoutTree3D(root: Person, persons: Map<string, Person>, relatio
   return {
     nodes: all.map((entry): TreeNode3D => ({
       person: entry.person,
-      spouses: (spousesByPersonId.get(entry.person.id) ?? []).map(({ person }) => person),
+      spouses: chosen(entry.person.id).spouses.map(({ person }) => person),
       depth: entry.depth,
       position: at(entry),
       parentId: entry.parent?.person.id ?? null,
       year: entry.year,
       spouseYear: Math.min(entry.children[0]?.year ?? Infinity, entry.year + 20, lastYear),
       weight: entry.weight,
+      bare: entry.depth + 1 < (genFrom ?? 1),
     })),
     limbs,
     marks: all.filter(({ person }) => known(person.birth_year)).length > 1 ? yearMarks(firstYear, lastYear, heightOf) : [],

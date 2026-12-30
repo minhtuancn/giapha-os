@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { pageOf, pick } from "./sign-in";
 
@@ -174,6 +175,32 @@ test("the family tree stands in 3D", async ({ page }) => {
   await page.getByRole("button", { name: "Xem cây lớn lên" }).click();
   await expect(page.getByRole("button", { name: "Tạm dừng", exact: true })).toBeVisible();
   await expect.poll(people).toBeGreaterThan(then);
+  expect(errors).toEqual([]);
+});
+
+test("the 3D tree shows the generations asked for and is saved as a picture", async ({ page }) => {
+  // The picture is larger than the screen and drawn without a graphics card here.
+  test.slow();
+  const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // The way through /dashboard/tree keeps the view.
+  await page.goto("/dashboard/tree?view=3d");
+  await expect(page.locator("canvas")).toBeVisible();
+  const timeline = page.getByRole("slider", { name: "Năm trên dòng thời gian của cây" });
+  const people = async () => Number(/· (\d+) người/.exec((await timeline.getAttribute("aria-valuetext")) ?? "")?.[1]);
+  const all = await people();
+  await page.getByRole("button", { name: "Hiển thị", exact: true }).click();
+  await page.getByRole("button", { name: "2 đời" }).click();
+  await expect.poll(people).toBeLessThan(all);
+  const two = await people();
+  await page.getByRole("checkbox", { name: "Ẩn dâu" }).check();
+  await expect.poll(people).toBeLessThan(two);
+  await page.keyboard.press("Escape");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Lưu ảnh cây 3D" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^giapha-3d-.*\.png$/);
+  const png = readFileSync(await download.path());
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  expect(png.readUInt32BE(16)).toBeGreaterThan(1500);
   expect(errors).toEqual([]);
 });
 

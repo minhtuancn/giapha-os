@@ -1,18 +1,22 @@
 "use client";
 
-import { ArrowCounterClockwise, ArrowLeft, ArrowsClockwise, Pause, Play } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, ArrowLeft, ArrowsClockwise, Camera, CircleNotch, Pause, Play } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import BaseToolbar from "@/components/BaseToolbar";
 import { useDashboard } from "@/components/DashboardContext";
 import ConfirmModal from "@/components/ConfirmModal";
 import type { Light } from "@/components/three/light";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
 import SceneTools from "@/components/three/SceneTools";
+import type { TakePicture } from "@/components/three/Shutter";
+import { GenerationFields, PeopleFields } from "@/components/tree/TreeFilterFields";
+import { useTreeFilters } from "@/components/tree/useTreeFilters";
 import { useTheme } from "@/components/ThemeProvider";
 import { useFullView } from "@/hooks/useFullView";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { generationsAbove, layoutTree3D } from "@/lib/tree3d/layout";
+import { generationsAbove, layoutTree3D, MAX_NODES } from "@/lib/tree3d/layout";
 import type { Person, Relationship } from "@/types";
 import type { TreeView } from "./FamilyTreeScene";
 
@@ -32,10 +36,13 @@ interface FamilyTree3DProps {
   personsMap: Map<string, Person>;
   relationships: Relationship[];
   roots: Person[];
+  /** Exporting needs an account; false for visitors of a public tree. */
+  canExport?: boolean;
 }
 
-export default function FamilyTree3D({ personsMap, relationships, roots }: FamilyTree3DProps) {
+export default function FamilyTree3D({ personsMap, relationships, roots, canExport = true }: FamilyTree3DProps) {
   const t = useTranslations("tree3d");
+  const locale = useLocale();
   const { theme } = useTheme();
   const { memberModalId, cardId, openPerson, setRootId } = useDashboard();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -57,7 +64,15 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
   /** The trees left for one of their branches, to go back. */
   const [left, setLeft] = useState<Person[]>([]);
   const root = roots[0];
-  const layout = useMemo(() => (root ? layoutTree3D(root, personsMap, relationships) : null), [root, personsMap, relationships]);
+  const filters = useTreeFilters();
+  const { hideRes, hideDau, hideMales, hideFemales, genFrom, genTo } = filters;
+  const layout = useMemo(
+    () => (root ? layoutTree3D(root, personsMap, relationships, MAX_NODES, { hideRes, hideDau, hideMales, hideFemales, genFrom, genTo }) : null),
+    [root, personsMap, relationships, hideRes, hideDau, hideMales, hideFemales, genFrom, genTo],
+  );
+  const shutterRef = useRef<TakePicture | null>(null);
+  const [taking, setTaking] = useState(false);
+  const [failed, setFailed] = useState(false);
   const generation = useMemo(() => (root ? (root.generation ?? generationsAbove(root.id, relationships) + 1) : 1), [root, relationships]);
   const generationLabel = useCallback((depth: number) => t("generation", { number: generation + depth }), [t, generation]);
 
@@ -124,7 +139,32 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
       : t("hint");
 
   const dated = layout.marks.length > 0;
-  const born = layout.nodes.reduce((sum, node) => sum + (node.year <= year ? 1 : 0) + (node.spouseYear <= year ? node.spouses.length : 0), 0);
+  const named = layout.nodes.filter(({ bare }) => !bare);
+  const takePicture = () => {
+    if (!shutterRef.current) throw new Error("The scene is not drawn yet");
+    const note = [t("pictureCount", { count: named.reduce((sum, { spouses }) => sum + 1 + spouses.length, 0) }), new Date().toLocaleDateString(locale)].join(" · ");
+    return shutterRef.current({ title: t("pictureTitle", { name: root.full_name }), note });
+  };
+  const savePicture = async () => {
+    setTaking(true);
+    setFailed(false);
+    try {
+      const url = URL.createObjectURL(await takePicture());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `giapha-3d-${new Date().toISOString().slice(0, 10)}.png`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      console.error("Taking the picture failed:", error);
+      setFailed(true);
+    } finally {
+      setTaking(false);
+    }
+  };
+  const born = named.reduce((sum, node) => sum + (node.year <= year ? 1 : 0) + (node.spouseYear <= year ? node.spouses.length : 0), 0);
   const togglePlay = () => {
     if (!playing && year >= layout.lastYear) setShown({ layout, year: layout.firstYear });
     setPlaying(!playing);
@@ -147,8 +187,10 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
           light={light}
           reducedMotion={reducedMotion}
           generationLabel={generationLabel}
+          shutterRef={shutterRef}
         />
       </SceneFrame>
+      <BaseToolbar filters={filters} canExport={canExport} scene={async () => takePicture()} />
       {left.length > 0 && (
         <button type="button" onClick={goBack} className="btn absolute left-3 top-3 h-11 max-w-[calc(100%-5.5rem)]">
           <ArrowLeft weight="bold" className="size-4 shrink-0" aria-hidden="true" />
@@ -177,6 +219,15 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
         full={full}
         onFull={toggleFull}
         option={{ label: t("leaves"), on: leaves, toggle: () => setLeaves(!leaves) }}
+        more={
+          // The bar with the filters lies under a scene that fills the screen.
+          full && (
+            <div className="space-y-3">
+              <GenerationFields filters={filters} />
+              <PeopleFields filters={filters} />
+            </div>
+          )
+        }
       >
         {!reducedMotion && (
           <button
@@ -193,8 +244,18 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
         <button type="button" onClick={() => look("whole")} aria-label={t("reset")} title={t("reset")} className="btn size-11 px-0 shadow-lg">
           <ArrowCounterClockwise weight="bold" className="size-5" aria-hidden="true" />
         </button>
+        {canExport && (
+          <button type="button" onClick={savePicture} disabled={taking} aria-label={t("picture")} title={t("picture")} className="btn size-11 px-0 shadow-lg">
+            {taking ? <CircleNotch className="size-5 animate-spin" aria-hidden="true" /> : <Camera weight="duotone" className="size-5" aria-hidden="true" />}
+          </button>
+        )}
       </SceneTools>
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
+        {failed && (
+          <p role="alert" className="rounded-xl bg-rose-700 px-4 py-2 text-center text-sm font-medium text-white">
+            {t("pictureFailed")}
+          </p>
+        )}
         <p className="rounded-full bg-stone-900/70 px-4 py-2 text-center text-xs text-white">
           {hint}
         </p>

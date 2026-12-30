@@ -1,4 +1,4 @@
-import { compose, FORMATS, KINDS, type PublishedLink, type PublishedPerson, type PublishOptions, type Source } from "@/lib/publish/compose";
+import { compose, FORMATS, headCouple, KINDS, LAYOUT, type PublishedLink, type PublishedPerson, type PublishOptions, type Source } from "@/lib/publish/compose";
 import { clip, type Mark, type Measure, type Sheet, wrap } from "@/lib/publish/sheet";
 
 const measure: Measure = (text, size) => text.length * size * 0.55;
@@ -38,6 +38,7 @@ const links = [
 ];
 const source: Source = { persons, links, date: "28/12/2026", code: null };
 const options: PublishOptions = {
+  ...LAYOUT,
   kind: "book",
   format: "a4",
   landscape: false,
@@ -75,6 +76,49 @@ describe("publications", () => {
       expect(sheets.flatMap(outside)).toEqual([]);
     },
   );
+
+  it.each([
+    { textScale: 1.45, columns: 2 as const, freshPages: true },
+    { textScale: 0.85, columns: 2 as const },
+    { textScale: 1.45, boxWidth: 30, spacing: 0.6 },
+    { boxWidth: 52, spacing: 1.8, stacked: false },
+  ])("keeps everything on the paper however it is laid out: %o", (values) => {
+    for (const kind of KINDS)
+      for (const format of FORMATS[kind].filter((one) => one !== "tiles"))
+        for (const landscape of [true, false]) {
+          const { sheets, people } = publish({ kind, format, landscape, preface: "Lời mở đầu của dòng họ. ".repeat(200), ...values }, { ...source, familyName: "Dòng họ Nguyễn ở làng" });
+          expect(people).toBe(8);
+          expect(sheets.flatMap(outside)).toEqual([]);
+        }
+  });
+
+  it("fills two columns before it starts a new page", () => {
+    const many = { ...source, persons: Array.from({ length: 120 }, (_, index) => person(`p${index}`, { generation: 1 })), links: [] };
+    const one = publish({}, many).sheets;
+    const two = publish({ columns: 2 }, many).sheets;
+    expect(two.length - 1).toBe(Math.ceil((one.length - 1) / 2));
+    expect(texts(two).filter((text) => text.startsWith("Nguyễn Văn P"))).toHaveLength(120);
+  });
+
+  it("prints a preface, and only the facts asked for", () => {
+    const written = (values: Partial<PublishOptions>) => texts(publish(values).sheets).join(" ");
+    expect(written({ preface: "Uống nước nhớ nguồn" })).toContain("preface Uống nước nhớ nguồn");
+    expect(written({ withParents: false })).not.toContain("childOf");
+    expect(written({ withChildren: false })).not.toContain("children(");
+    expect(written({ withYears: false })).not.toContain("1900");
+    expect(written({ kind: "list", withParents: false, withYears: false })).not.toMatch(/column\.(parents|years)/);
+    // Each of the three generations on its own page, after the cover.
+    expect(publish({ freshPages: true }).sheets).toHaveLength(4);
+  });
+
+  it("knows the couple at the head of what is published", () => {
+    const head = (scope: PublishOptions["scope"]) => headCouple({ persons, links }, scope).map(({ id }) => id);
+    expect(head({ type: "all" })).toEqual(["ong", "ba"]);
+    // The husband comes first, also when the line is that of his wife.
+    expect(head({ type: "person", id: "ba" })).toEqual(["ong", "ba"]);
+    expect(head({ type: "branch", id: "chi" })).toEqual(["c"]);
+    expect(head({ type: "person", id: "" })).toEqual([]);
+  });
 
   it("names everybody once in the book, with family and anniversary", () => {
     const written = texts(publish({}).sheets);

@@ -169,7 +169,7 @@ export default function DashboardViews({
             />
           )}
           {currentView === "3d" && (
-            <FamilyTree3D personsMap={personsMap} relationships={scopedRelationships} roots={roots} />
+            <FamilyTree3D personsMap={personsMap} relationships={scopedRelationships} roots={roots} canExport={canExport} />
           )}
           {currentView === "bubble" && (
             <BubbleMapTree personsMap={personsMap} relationships={scopedRelationships} roots={roots} canExport={canExport} />

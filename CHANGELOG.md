@@ -21,6 +21,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Trang chủ và trang dòng họ mới**: các ô số liệu (thành viên, đời, nam/nữ, mộ phần, ngày sắp tới, độ đầy đủ), số người theo đời, 30 ngày qua, người mới thêm, ngày giỗ và sinh nhật sắp tới. Có nhiều gia phả thì chọn được gia phả muốn xem.
+- **Bảng tin như mạng xã hội**: bài viết kèm ảnh, cảm xúc, bình luận, sửa, xóa, ẩn, báo cáo, chép đường dẫn; xen với những gì mọi người vừa làm (thêm người, cập nhật hồ sơ, đăng ảnh, ghi mộ, viếng mộ, kể chuyện, tạo sự kiện, tham gia). Trang tự cập nhật cảm xúc và báo khi có tin mới; ngày sinh nhật, ngày giỗ có sẵn lời để đăng. Bài trong nhóm kín chỉ người trong nhóm thấy, bài bị ẩn chỉ quản trị thấy.
+- **Cây 3D** có bộ lọc như các kiểu xem khác: từ đời, đến đời, số đời, ẩn dâu, ẩn rể, ẩn nam, ẩn nữ, cả khi toàn màn hình; nút **Lưu ảnh cây 3D** tạo ảnh PNG lớn có tên và ngày.
+- **In và xuất bản**: tên trên bìa tự lấy theo ông bà gốc của phần được in; chọn cỡ chữ, một hay hai cột, mỗi đời một trang mới, bề rộng khung và khoảng cách của sơ đồ, những thông tin muốn in, và viết lời nói đầu.
 - **Nghĩa trang 3D dựng từ bản đồ**: nút **Xem 3D** ở trang nghĩa trang chung và trang nghĩa trang của dòng họ dựng đúng những gì đã vẽ: tường theo ranh giới (chừa cổng và lối ra), đường đi, khu lăng, nhà bia, và từng ngôi mộ đúng chỗ, đúng hướng, đúng cỡ. Xem toàn cảnh, từ trên cao, từ cổng, đi bộ giữa các mộ, chọn mộ trong danh sách để đến tận nơi; dùng được trên điện thoại, toàn màn hình. Mộ của mọi dòng họ đều có, người còn sống vẫn không hiện tên.
 - Cảnh 3D thật hơn: bầu trời có mây, mặt trời, sao đêm và phản chiếu lên đá; cỏ không còn lặp ô, cây có tán lá thật, cau và tùng.
 - **Nối người giữa các dòng họ bạn quản lý**: khi thêm con, vợ chồng, cha mẹ hay thành viên mới, ô tìm hiện cả người ở dòng họ khác mà bạn có quyền sửa. Chọn là người đó có hồ sơ trong họ đang mở, nối với hồ sơ gốc; trùng tên thì được hỏi có phải cùng một người. Sửa tên, ngày tháng, ảnh, nghề nghiệp ở một bên thì bên kia đổi theo, còn cây và đời thứ của mỗi họ vẫn riêng. Hồ sơ có nút mở sang bên kia.
@@ -86,6 +90,9 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Tạo nhóm trong dòng họ luôn báo lỗi; nay tạo được. Thông báo nhắc tên không còn hiện mã tài khoản mà hiện tên người.
+- Bài của nhóm kín không còn lọt ra bảng tin của cả họ; bài bị ẩn không còn hiện ở trang nhóm và thư viện ảnh của nhóm.
+- Nút xem cây từ hồ sơ mộ nay mở đúng người đó.
 - Ảnh mộ chụp bằng điện thoại không còn nằm ngang, và tệp lưu lại không còn ghi nơi chụp hay thông tin máy.
 - Mọi liên kết xem vị trí mộ, nghĩa trang mở bằng Google Maps (trước đây hồ sơ mộ và trang tưởng niệm mở OpenStreetMap).
 - Trang Mộ phần hiện ảnh của từng người, ở danh sách, giỗ sắp tới, người chưa có mộ, bản đồ và cảnh 3D.

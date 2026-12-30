@@ -1,8 +1,8 @@
 import { getDb } from "@/lib/db";
 import { getTodayLunar } from "@/utils/dateHelpers";
-import { computeEventsAsync } from "@/utils/eventHelpers";
 import { getUserFamilies } from "@/utils/familyAuth";
-import { getUser } from "@/utils/auth/queries";
+import { getAccountNames } from "@/utils/accountNames";
+import { getProfile, getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
@@ -13,23 +13,18 @@ import {
   Ticket,
   TreeStructure,
   UsersThree,
-  UserCircle,
 } from "@phosphor-icons/react/ssr";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import HeroPanel, { HERO_PRIMARY, HERO_SECONDARY } from "@/components/HeroPanel";
 import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
 import DailyFortuneCard from "@/components/DailyFortuneCard";
-import NewsFeed from "@/components/social/NewsFeed";
 import InstallApp from "@/components/InstallApp";
 import PlanBanner from "@/components/PlanBanner";
+import FamilyBoard from "@/components/dashboard/FamilyBoard";
+import FamilySwitch from "@/components/dashboard/FamilySwitch";
+import { familyOverview } from "@/lib/dashboard/overview";
+import { getReader } from "@/lib/feed/reader";
 import { getPlanTier } from "@/lib/plan";
-import FamilyFeed, {
-  FeedEvent,
-  FeedGrave,
-  FeedMember,
-  FeedPhoto,
-} from "@/components/FamilyFeed";
-
 export const dynamic = "force-dynamic";
 
 const ROLE_BADGE: Record<string, string> = {
@@ -39,23 +34,29 @@ const ROLE_BADGE: Record<string, string> = {
   member: "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300",
 };
 
-export default async function PersonalHomePage() {
+interface Props {
+  searchParams: Promise<{ family?: string | string[] }>;
+}
+
+export default async function PersonalHomePage({ searchParams }: Props) {
   const t = await getTranslations("personalHome");
   const tf = await getTranslations("families");
   const tNav = await getTranslations("nav");
   const td = await getTranslations("dashboardWorkflow");
+  const tDash = await getTranslations("dashboardFamily");
   const user = await getUser();
   if (!user) redirect("/login");
 
   const db = getDb();
 
-  const [families, prefsResult] = await Promise.all([
+  const [families, prefsResult, profile] = await Promise.all([
     getUserFamilies(user.id),
     db
       .from("user_preferences")
       .select("default_family_id")
       .eq("user_id", user.id)
       .maybeSingle(),
+    getProfile(),
   ]);
   const { data: prefs } = prefsResult;
   const defaultFamilyId =
@@ -81,113 +82,20 @@ export default async function PersonalHomePage() {
   const defaultFamily =
     families.find((f) => f.id === defaultFamilyId) ?? families[0] ?? null;
 
-  // ── Feed data for the default family ──────────────────────────────
-  let feedEvents: FeedEvent[] = [];
-  let newestMembers: FeedMember[] = [];
-  let photos: FeedPhoto[] = [];
-  let graves: FeedGrave[] = [];
-
-  const defaultSummary = defaultFamily
-    ? counts.find(({ familyId }) => familyId === defaultFamily.id)
-    : null;
-  const planTier = defaultSummary?.planTier ?? "free";
-  const planMemberCount = defaultSummary?.count ?? 0;
-  const planMemberMax = planTier === "pro" ? Infinity : 50;
-
-  if (defaultFamily) {
-    const [personsRes, customEventsRes, photosRes, gravesRes] =
-      await Promise.all([
-        db
-          .from("persons")
-          .select(
-            "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, is_deceased, gender, generation, created_at, avatar_url",
-          )
-          .eq("family_id", defaultFamily.id)
-          .execute(),
-        getDb(defaultFamily.id)
-          .from("custom_events")
-          .select("id, name, content, event_date, location, created_by")
-          .execute(),
-        getDb(defaultFamily.id)
-          .from("person_photos")
-          .select("id, person_id, storage_path, caption, created_at")
-          .order("created_at", { ascending: false })
-          .limit(6)
-          .execute(),
-        db
-          .from("grave_records")
-          .select(
-            "id, person_id, cemetery_name, gps_lat, gps_lng, is_prepared",
-          )
-          .eq("family_id", defaultFamily.id)
-          .order("updated_at", { ascending: false })
-          .execute(),
-      ]);
-
-    const persons = (personsRes.data ?? []) as any[];
-    const personsMap = new Map(persons.map((p) => [p.id, p]));
-
-    // Events (giỗ, sinh nhật, sự kiện) in the next 30 days
-    const allEvents = await computeEventsAsync(
-      persons,
-      (customEventsRes.data ?? []) as any[],
-    );
-    feedEvents = allEvents
-      .filter((e) => e.daysUntil >= 0 && e.daysUntil <= 30)
-      .slice(0, 10)
-      .map((e, idx) => ({
-        id: `${e.personId ?? "custom"}-${e.type}-${idx}`,
-        type: e.type as FeedEvent["type"],
-        personName: e.personName,
-        personId: e.personId,
-        dateLabel: e.eventDateLabel,
-        daysUntil: e.daysUntil,
-      }));
-
-    // Newest members
-    newestMembers = [...persons]
-      .sort(
-        (a, b) =>
-          new Date(b.created_at ?? 0).getTime() -
-          new Date(a.created_at ?? 0).getTime(),
-      )
-      .slice(0, 5)
-      .map((p) => ({
-        id: p.id,
-        full_name: p.full_name,
-        avatar_url: p.avatar_url ?? null,
-        created_at: p.created_at ?? "",
-        birth_year: p.birth_year ?? null,
-      }));
-
-    // Fresh photos (this family's persons only)
-    const famPhotoData = ((photosRes.data ?? []) as any[]).filter((ph) =>
-      personsMap.has(ph.person_id),
-    );
-    photos = famPhotoData.slice(0, 6).map((ph) => ({
-      id: ph.id,
-      person_id: ph.person_id,
-      storage_path: ph.storage_path,
-      caption: ph.caption ?? null,
-      created_at: ph.created_at ?? "",
-      person_name: personsMap.get(ph.person_id)?.full_name ?? "?",
-    }));
-
-    // Graves with coordinates
-    graves = ((gravesRes.data ?? []) as any[]).slice(0, 5).map((g) => ({
-      id: g.id,
-      person_id: g.person_id,
-      person_name: personsMap.get(g.person_id)?.full_name ?? "?",
-      cemetery_name: g.cemetery_name ?? null,
-      gps_lat: g.gps_lat ?? null,
-      gps_lng: g.gps_lng ?? null,
-      is_prepared: g.is_prepared ?? null,
-    }));
-  }
+  const wanted = (await searchParams).family;
+  const shown = families.find(({ slug }) => slug === wanted) ?? defaultFamily;
+  const summary = counts.find(({ familyId }) => familyId === shown?.id);
+  const [reader, overview, names] = await Promise.all([
+    getReader(user.id, profile?.role),
+    shown ? familyOverview(shown, tDash("ancestorDay")) : null,
+    getAccountNames([user.id]),
+  ]);
+  const name = names.get(user.id);
 
   const lunar = getTodayLunar();
   const now = new Date();
-  const todayLabel = now.toLocaleDateString("vi-VN", {
+  const todayLabel = now.toLocaleDateString(await getLocale(), {
+    timeZone: "Asia/Ho_Chi_Minh",
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -199,7 +107,7 @@ export default async function PersonalHomePage() {
     <main className="p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8">
         <HeroPanel
-          eyebrow={t("greeting")}
+          eyebrow={name ? t("greetingName", { name }) : t("greeting")}
           title={t("title")}
           description={
             <>
@@ -209,13 +117,13 @@ export default async function PersonalHomePage() {
           }
           watermark={<TreeStructure weight="duotone" />}
         >
-          {defaultFamily && (
+          {shown && (
             <>
-              <Link href={`/f/${defaultFamily.slug}/tree`} className={HERO_PRIMARY}>
+              <Link href={`/f/${shown.slug}/tree`} className={HERO_PRIMARY}>
                 <TreeStructure weight="duotone" className="size-5" aria-hidden="true" />
                 {tNav("tree")}
               </Link>
-              <Link href={`/f/${defaultFamily.slug}/graves`} className={HERO_SECONDARY}>
+              <Link href={`/f/${shown.slug}/graves`} className={HERO_SECONDARY}>
                 <FlowerLotus weight="duotone" className="size-5" aria-hidden="true" />
                 {tNav("graves")}
               </Link>
@@ -227,34 +135,23 @@ export default async function PersonalHomePage() {
           </Link>
         </HeroPanel>
 
-        {/* Default family feed */}
-        {defaultFamily && (
-          <section>
-            <h2 className="flex items-center gap-2 mb-3 font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
-              <UserCircle weight="duotone" className="size-4 text-teal-600 dark:text-teal-400" />
-              {t("defaultFamilyFeed")}: {defaultFamily.name}
-            </h2>
-            <FamilyFeed
-              familySlug={defaultFamily.slug}
-              events={feedEvents}
-              newestMembers={newestMembers}
-              photos={photos}
-              graves={graves}
-            />
+        {shown && overview && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+                <Link href={`/f/${shown.slug}/dashboard`} className="hover:text-teal-700 dark:hover:text-teal-300">
+                  {shown.name}
+                </Link>
+              </h2>
+              {families.length > 1 && <FamilySwitch value={shown.slug} families={families.map(({ slug, name }) => ({ slug, name }))} />}
+            </div>
+            <FamilyBoard family={shown} overview={overview} reader={reader} />
           </section>
         )}
 
         <InstallApp dismissible />
 
-        {/* Plan Upgrade Banner for default family */}
-        {defaultFamily && planTier === "free" && (
-          <PlanBanner
-            tier={planTier}
-            memberCount={planMemberCount}
-            memberMax={planMemberMax}
-            familyId={defaultFamily.id}
-          />
-        )}
+        {shown && summary?.planTier === "free" && <PlanBanner tier="free" memberCount={summary.count} memberMax={50} familyId={shown.id} />}
 
         {/* Family list — clear cards */}
         <section>
@@ -349,17 +246,6 @@ export default async function PersonalHomePage() {
             icon: "🌳",
           }))}
         />
-
-        {/* Social news feed across all families */}
-        <section>
-          <h2 className="mb-3 font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
-            {t("activityFeed")}
-          </h2>
-          <NewsFeed
-            families={families.map((f: any) => ({ id: f.id, name: f.name }))}
-          />
-        </section>
-
       </div>
     </main>
   );

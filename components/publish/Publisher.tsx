@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowSquareOut, BookOpenText, CircleNotch, FileImage, FilePdf, ListBullets, ShareNetwork, TreeStructure } from "@phosphor-icons/react";
+import { ArrowSquareOut, CaretDown, BookOpenText, CircleNotch, FileImage, FilePdf, ListBullets, ShareNetwork, TreeStructure } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import type { Icon } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import PersonSelector from "@/components/PersonSelector";
-import { compose, FORMATS, type Kind, KINDS, type PublishedLink, type PublishedPerson, type PublishOptions, type Source, type Theme, THEMES } from "@/lib/publish/compose";
+import { compose, FORMATS, headCouple, type Kind, KINDS, LAYOUT, type PublishedLink, type PublishedPerson, type PublishOptions, type Source, type Theme, THEMES } from "@/lib/publish/compose";
 import { loadMeasure, toPdf, toPicture } from "@/lib/publish/draw";
 import type { Measure } from "@/lib/publish/sheet";
 import type { Person } from "@/types";
@@ -15,6 +15,13 @@ import SheetPreview from "./SheetPreview";
 const ICONS: Record<Kind, Icon> = { book: BookOpenText, tree: TreeStructure, list: ListBullets };
 /** Smaller names than this are hard to read on paper. */
 const SMALLEST = 2;
+/** From small print to letters for tired eyes. */
+const TEXT_SIZES = { small: 0.85, normal: 1, large: 1.2, huge: 1.45 };
+const BOXES = { narrow: 30, normal: 38, wide: 52 };
+const SPACINGS = { tight: 0.6, normal: 1, wide: 1.8 };
+type Size = keyof typeof TEXT_SIZES | keyof typeof BOXES | keyof typeof SPACINGS;
+/** Where the title comes from. */
+type TitleFrom = "couple" | "family" | "own";
 const FIXED = ["phone", "screen", "fit"];
 
 interface Props {
@@ -51,13 +58,14 @@ export default function Publisher({ persons, links, branches, familyName, shareP
   const locale = useLocale();
   const known = (id: string | undefined) => persons.some((person) => person.id === id);
   const kind = KINDS.find((one) => one === start.kind) ?? "book";
-  const [options, setOptions] = useState<PublishOptions>({
+  const [chosen, setOptions] = useState<PublishOptions>({
+    ...LAYOUT,
     kind,
     format: kind === "tree" ? "fit" : "a4",
     landscape: kind === "tree",
     theme: "classic",
     scope: known(start.person) ? { type: "person", id: start.person! } : branches.some(({ id }) => id === start.branch) ? { type: "branch", id: start.branch! } : { type: "all" },
-    title: familyName || t("defaultTitle"),
+    title: "",
     subtitle: "",
     genFrom: null,
     genTo: null,
@@ -65,6 +73,20 @@ export default function Publisher({ persons, links, branches, familyName, shareP
     hideLiving: false,
     withAnniversaries: true,
   });
+  const [titleFrom, setTitleFrom] = useState<TitleFrom>("couple");
+  const couple = useMemo(() => headCouple({ persons, links }, chosen.scope), [persons, links, chosen.scope]);
+  const options = useMemo(() => {
+    const [first, second] = couple;
+    // Of the living nobody says "cụ".
+    const past = couple.every(({ is_deceased, death_year }) => is_deceased || death_year);
+    const byCouple = !first
+      ? ""
+      : second
+        ? t(past ? "titleCouple" : "titleCoupleLiving", { first: first.full_name, second: second.full_name })
+        : t(past ? "titlePerson" : "titlePersonLiving", { name: first.full_name });
+    const family = familyName || t("defaultTitle");
+    return titleFrom === "own" ? chosen : { ...chosen, title: titleFrom === "couple" && byCouple ? byCouple : family };
+  }, [chosen, couple, titleFrom, familyName, t]);
   const [withCode, setWithCode] = useState(false);
   const [code, setCode] = useState<Source["code"]>(null);
   const [measure, setMeasure] = useState<Measure | null>(null);
@@ -102,8 +124,8 @@ export default function Publisher({ persons, links, branches, familyName, shareP
   const publication = useMemo(() => {
     if (!measure) return null;
     const date = new Date().toLocaleDateString(locale);
-    return compose({ persons, links, date, code: withCode && options.kind !== "tree" ? code : null }, options, measure, (key, values) => t(`print.${key}`, values));
-  }, [measure, persons, links, options, code, withCode, locale, t]);
+    return compose({ persons, links, familyName, date, code: withCode && options.kind !== "tree" ? code : null }, options, measure, (key, values) => t(`print.${key}`, values));
+  }, [measure, persons, links, familyName, options, code, withCode, locale, t]);
   const empty = publication?.people === 0;
 
   const run = async (what: NonNullable<typeof busy>, work: () => Promise<void>) => {
@@ -172,6 +194,21 @@ export default function Publisher({ persons, links, branches, familyName, shareP
       <input type="number" inputMode="numeric" min={1} max={99} value={value ?? ""} placeholder={t("any")} onChange={(event) => change(Number(event.target.value) || null)} className={input} />
     </label>
   );
+
+  const sizes = (text: string, choices: Partial<Record<Size, number>>, value: number, change: (value: number) => void) => (
+    <label className={label}>
+      <span>{text}</span>
+      <select value={value} onChange={(event) => change(Number(event.target.value))} className={input}>
+        {(Object.keys(choices) as Size[]).map((one) => (
+          <option key={one} value={choices[one]}>
+            {t(`size.${one}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const isTree = options.kind === "tree";
+  const isBook = options.kind === "book";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -262,13 +299,77 @@ export default function Publisher({ persons, links, branches, familyName, shareP
           <legend className={legend}>{t("coverLabel")}</legend>
           <label className={label}>
             <span>{t("titleLabel")}</span>
-            <input value={options.title} maxLength={120} onChange={(event) => set({ title: event.target.value })} className={input} />
+            <input
+              value={options.title}
+              maxLength={160}
+              onChange={(event) => {
+                setTitleFrom("own");
+                set({ title: event.target.value });
+              }}
+              className={input}
+            />
           </label>
+          <div role="group" aria-label={t("titleFrom")} className="flex flex-wrap gap-2">
+            {(["couple", "family"] as const).map((one) => (
+              <button
+                key={one}
+                type="button"
+                aria-pressed={titleFrom === one}
+                onClick={() => setTitleFrom(one)}
+                className="min-h-11 rounded-xl border border-stone-300 px-3 text-sm font-semibold text-stone-700 aria-pressed:border-teal-600 aria-pressed:bg-teal-50 aria-pressed:text-teal-800 dark:border-stone-600 dark:text-stone-200 dark:aria-pressed:bg-teal-950/50 dark:aria-pressed:text-teal-200"
+              >
+                {t(`titleFrom_${one}`)}
+              </button>
+            ))}
+          </div>
           <label className={label}>
             <span>{t("subtitleLabel")}</span>
             <input value={options.subtitle} maxLength={200} placeholder={t("subtitleExample")} onChange={(event) => set({ subtitle: event.target.value })} className={input} />
           </label>
+          {familyName && check(t("withFamilyName"), options.withFamilyName, (withFamilyName) => set({ withFamilyName }))}
         </fieldset>
+
+        <details className="group rounded-2xl border border-stone-200 bg-white dark:border-stone-700 dark:bg-stone-900">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-base font-bold text-stone-800 [&::-webkit-details-marker]:hidden dark:text-stone-100">
+            {t("layoutLabel")}
+            <CaretDown weight="bold" className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="space-y-3 border-t border-stone-200 p-4 dark:border-stone-700">
+            <div className="grid grid-cols-2 gap-3">
+              {sizes(t("textSize"), TEXT_SIZES, options.textScale, (textScale) => set({ textScale }))}
+              {isTree && sizes(t("boxWidth"), BOXES, options.boxWidth, (boxWidth) => set({ boxWidth }))}
+              {isTree && sizes(t("spacing"), SPACINGS, options.spacing, (spacing) => set({ spacing }))}
+              {isBook && (
+                <label className={label}>
+                  <span>{t("columns")}</span>
+                  <select value={options.columns} onChange={(event) => set({ columns: event.target.value === "2" ? 2 : 1 })} className={input}>
+                    <option value={1}>{t("columnsOne")}</option>
+                    <option value={2}>{t("columnsTwo")}</option>
+                  </select>
+                </label>
+              )}
+            </div>
+            {isBook && options.columns === 2 && <p className="text-sm text-stone-600 dark:text-stone-300">{t("columnsHint")}</p>}
+            <div>
+              {isTree && check(t("stacked"), options.stacked, (stacked) => set({ stacked }))}
+              {!isTree && check(t("freshPages"), options.freshPages, (freshPages) => set({ freshPages }))}
+              {check(t("withYears"), options.withYears, (withYears) => set({ withYears }))}
+              {!isTree && check(t("withParents"), options.withParents, (withParents) => set({ withParents }))}
+              {isBook && check(t("withChildren"), options.withChildren, (withChildren) => set({ withChildren }))}
+              {isBook && check(t("withOtherNames"), options.withOtherNames, (withOtherNames) => set({ withOtherNames }))}
+              {isBook && check(t("withPlaces"), options.withPlaces, (withPlaces) => set({ withPlaces }))}
+            </div>
+            {!isTree && (
+              <label className={label}>
+                <span>{t("prefaceLabel")}</span>
+                <textarea value={options.preface} rows={5} maxLength={8000} placeholder={t("prefaceExample")} onChange={(event) => set({ preface: event.target.value })} className={`${input} py-2`} />
+              </label>
+            )}
+            <button type="button" onClick={() => set(LAYOUT)} className="btn-secondary min-h-11 w-full">
+              {t("resetLayout")}
+            </button>
+          </div>
+        </details>
       </div>
 
       <section className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:self-start" aria-label={t("preview")}>

@@ -8,6 +8,7 @@ const SECTIONS: Record<string, string> = {
   map: "/dashboard/map",
   members: "/dashboard/members",
   settings: "/dashboard/settings",
+  stats: "/dashboard/stats",
 };
 
 interface Props {

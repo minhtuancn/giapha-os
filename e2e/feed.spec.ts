@@ -131,3 +131,49 @@ test("what is in the feed opens in the family it belongs to", async ({ page }) =
     await page.waitForURL(`**/dashboard/${target}`);
   }
 });
+
+test("an admin pins a post for all, and takes it down", async ({ page, browser }) => {
+  const admin = await asAdmin(browser);
+  const words = `Lịch giỗ tổ ${Date.now()}`;
+  const { post } = await (await api(admin, "POST", "/posts", { family_id: FAMILY, content: words })).json();
+  const later = (await (await api(admin, "POST", "/posts", { family_id: FAMILY, content: "Bài sau" })).json()).post;
+  expect((await api(page, "PATCH", `/posts/${post.id}/moderate`, { pinned: true })).status()).toBe(403);
+  await admin.goto("/dashboard/feed");
+  const card = admin.getByRole("article").filter({ hasText: words });
+  await card.getByRole("button", { name: "Tùy chọn bài viết" }).click();
+  await card.getByRole("button", { name: "Ghim lên đầu" }).click();
+  await expect(card.getByText("Đã ghim")).toBeVisible();
+
+  await page.goto("/dashboard/feed");
+  await expect(page.getByRole("article").first()).toContainText(words);
+  await expect(page.getByRole("article").filter({ hasText: words })).toHaveCount(1);
+  await card.getByRole("button", { name: "Tùy chọn bài viết" }).click();
+  await card.getByRole("button", { name: "Bỏ ghim" }).click();
+  await expect(admin.getByRole("article").first()).toContainText("Bài sau");
+  for (const { id } of [post, later]) await api(admin, "DELETE", `/posts?id=${id}`);
+  await admin.context().close();
+});
+
+test("relatives say whether they come to a day of the family", async ({ page }) => {
+  const name = `Họp họ đầu năm ${Date.now()}`;
+  const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  const made = await api(page, "POST", "/events", { name, event_date: tomorrow });
+  expect(made.status()).toBe(201);
+  await page.goto("/dashboard");
+  const bar = page.getByRole("group", { name: `Báo tham dự: ${name}` });
+  await bar.getByRole("button", { name: "Sẽ về", exact: true }).click();
+  await expect(bar.getByRole("button", { name: "Sẽ về", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await bar.getByRole("button", { name: "Thêm một người" }).click();
+  await bar.getByRole("button", { name: "2 người sẽ về" }).click();
+  await expect(bar.getByRole("listitem")).toHaveCount(1);
+  await page.reload();
+  await expect(bar.getByRole("button", { name: "2 người sẽ về" })).toBeVisible();
+  await bar.getByRole("button", { name: "Không về" }).click();
+  await expect(bar.getByRole("button", { name: "0 người sẽ về" })).toBeVisible();
+  await bar.getByRole("button", { name: "Không về" }).click();
+  await expect(bar.getByRole("button", { name: /người sẽ về/ })).toHaveCount(0);
+  // Nobody answers for a family they do not belong to.
+  const foreign = await api(page, "PUT", "/event-replies", { family_id: "00000000-0000-0000-0000-0000000000b0", subject: "founder", occurs_on: "2027-01-01", is_coming: true, guests: 1 });
+  expect(foreign.status()).toBe(403);
+  await api(page, "DELETE", `/events/${(await made.json()).event.id}`);
+});

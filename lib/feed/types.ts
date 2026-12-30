@@ -26,6 +26,8 @@ export interface FeedPost extends PostPulse {
   content: string;
   image_url: string | null;
   is_hidden: boolean;
+  /** Kept at the top by an admin. */
+  pinned: boolean;
   created_at: string;
   edited: boolean;
   author: FeedAuthor;

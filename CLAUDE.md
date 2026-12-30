@@ -142,6 +142,7 @@ Database adapter wrapping Prisma:
 ### Dashboard and feed
 - `lib/dashboard/overview.ts` counts a family; `components/dashboard/FamilyBoard.tsx` shows it on `/dashboard` and `/f/[slug]/dashboard`
 - `lib/feed/`: `posts.ts` is the only place that decides who may see a post (private groups, hidden posts): use `findPosts`/`findPost` in every route. `activity.ts` derives what was done from the tables themselves, nothing is logged for it. `GET /api/v1/feed`, `/feed/live` (asked every 25 s by `components/social/NewsFeed.tsx`)
+- `lib/events/replies.ts`: who comes to a day of the family (`event_replies`: subject and date), shown by `components/events/ReplyBar.tsx`. `lib/dashboard/onThisDay.ts` finds what happened on this day. At most `PINNED` posts of a family stay at the top
 
 ### Choosing from long lists
 - People, places, cemeteries and branches are chosen with `components/SearchSelect.tsx` (search without accents, `peopleChoices`), not with a plain `<select>`; compare typed text with `toPlain` (`utils/plain.ts`)

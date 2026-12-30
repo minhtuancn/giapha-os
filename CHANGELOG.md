@@ -21,6 +21,9 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Báo tham dự** ngày giỗ, họp họ và sự kiện: bấm **Sẽ về** hay **Không về** ngay ở mục Sắp tới hoặc trang sự kiện, chọn số người đi cùng; cả họ thấy tổng số và ai sẽ về.
+- **Ghim bài viết**: quản trị dòng họ ghim được tối đa 3 bài lên đầu bảng tin; ghim thêm thì bài ghim lâu nhất tự bỏ.
+- **Ngày này năm xưa**: trang chủ nhắc ảnh, sự kiện, bài viết cũ và ngày sinh, ngày mất của người đã khuất trùng với hôm nay.
 - **Trang chủ và trang dòng họ mới**: các ô số liệu (thành viên, đời, nam/nữ, mộ phần, ngày sắp tới, độ đầy đủ), số người theo đời, 30 ngày qua, người mới thêm, ngày giỗ và sinh nhật sắp tới. Có nhiều gia phả thì chọn được gia phả muốn xem.
 - **Bảng tin như mạng xã hội**: bài viết kèm ảnh, cảm xúc, bình luận, sửa, xóa, ẩn, báo cáo, chép đường dẫn; xen với những gì mọi người vừa làm (thêm người, cập nhật hồ sơ, đăng ảnh, ghi mộ, viếng mộ, kể chuyện, tạo sự kiện, tham gia). Trang tự cập nhật cảm xúc và báo khi có tin mới; ngày sinh nhật, ngày giỗ có sẵn lời để đăng. Bài trong nhóm kín chỉ người trong nhóm thấy, bài bị ẩn chỉ quản trị thấy.
 - **Cây 3D** có bộ lọc như các kiểu xem khác: từ đời, đến đời, số đời, ẩn dâu, ẩn rể, ẩn nam, ẩn nữ, cả khi toàn màn hình; nút **Lưu ảnh cây 3D** tạo ảnh PNG lớn có tên và ngày.
@@ -90,6 +93,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Từ nửa đêm đến 7 giờ sáng, ngày giỗ và sinh nhật của hôm nay bị báo là "Ngày mai"; nay luôn tính theo giờ Việt Nam.
 - Tạo nhóm trong dòng họ luôn báo lỗi; nay tạo được. Thông báo nhắc tên không còn hiện mã tài khoản mà hiện tên người.
 - Bài của nhóm kín không còn lọt ra bảng tin của cả họ; bài bị ẩn không còn hiện ở trang nhóm và thư viện ảnh của nhóm.
 - Nút xem cây từ hồ sơ mộ nay mở đúng người đó.

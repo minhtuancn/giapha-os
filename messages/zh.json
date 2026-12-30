@@ -1438,6 +1438,15 @@
     "newest": {
       "more": "全部",
       "title": "新加入家谱"
+    },
+    "memories": {
+      "ago": "{year}年，{years}年前",
+      "birth": "出生",
+      "death": "逝世",
+      "event": "活动",
+      "photo": "照片",
+      "post": "帖子",
+      "title": "往年今日"
     }
   },
   "dashboardFeatures": {
@@ -2240,7 +2249,8 @@
     },
     "updatedAt": "最后更新",
     "viewBranch": "查看支系",
-    "viewMember": "查看成员"
+    "viewMember": "查看成员",
+    "whoComes": "谁会来"
   },
   "familyEvents": {
     "add": "添加事件",
@@ -4590,6 +4600,8 @@
     "nothingFound": "没有找到帖子。",
     "openPhotos": "查看照片",
     "photoOf": "{name} 发布的照片",
+    "pinned": "已置顶",
+    "pinPost": "置顶",
     "post": "发布",
     "postBy": "{name} 的帖子",
     "postFailed": "发布失败，请重试。",
@@ -4631,6 +4643,7 @@
     "suggest_death_anniversary": "忌日缅怀 {name}",
     "suggest_death_anniversary_text": "今天是 {name} 的忌日。子孙后代虔诚缅怀，感恩于心。",
     "unknownAuthor": "成员",
+    "unpinPost": "取消置顶",
     "uploadFailed": "照片上传失败，请选择 10 MB 以内的 JPG、PNG 或 WebP。",
     "uploading": "正在上传…",
     "writePost": "写帖子",
@@ -4992,5 +5005,18 @@
       "tight": "紧凑",
       "wide": "宽"
     }
+  },
+  "eventReplies": {
+    "coming": "会来",
+    "count": "{count}人会来",
+    "failed": "保存失败，请重试",
+    "fewer": "减少一人",
+    "howMany": "人数",
+    "label": "回复：{name}",
+    "more": "增加一人",
+    "notComing": "不来",
+    "oneComing": "{name}：{count}人",
+    "oneNotComing": "{name}：不来",
+    "somebody": "成员"
   }
 }

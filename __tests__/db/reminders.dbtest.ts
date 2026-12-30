@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { todayInVietnam } from "@/lib/events/day";
 import { NextRequest } from "next/server";
 import { GET } from "@/app/api/cron/reminders/route";
 import { getDb } from "@/lib/db";
@@ -14,7 +15,7 @@ const PERSON_B = "a0000000-0000-4000-8000-0000000000b2";
 const BRANCH_B = "a0000000-0000-4000-8000-0000000000b3";
 
 const inDays = (days: number) => {
-  const date = new Date();
+  const date = todayInVietnam();
   date.setDate(date.getDate() + days);
   return date;
 };
@@ -54,7 +55,7 @@ beforeEach(async () => {
   const db = getDb();
   await db.from("reminder_logs").delete().neq("id", NOBODY).execute();
   await db.from("notification_settings").delete().neq("id", NOBODY).execute();
-  await db.from("branch_bots").delete().neq("id", NOBODY).execute();
+  await db.from("branch_bots").delete().eq("branch_id", BRANCH_B).execute();
   await db.from("families").delete().in("id", [FAMILY_A, FAMILY_B]).execute();
 
   const soon = inDays(3);

@@ -19,6 +19,7 @@ const DIRECT_TABLES: Record<string, string> = {
   gallery_items: "galleryItem",
   groups: "socialGroup",
   posts: "post",
+  event_replies: "eventReply",
   webhooks: "webhook",
   api_keys: "apiKey",
   notification_settings: "notificationSettings",

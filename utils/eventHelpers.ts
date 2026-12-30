@@ -1,3 +1,4 @@
+import { todayInVietnam } from "@/lib/events/day";
 import * as lunarNamespace from "lunar-javascript";
 import { nextThanhMinh } from "@/lib/calendar/thanhMinh";
 
@@ -106,8 +107,7 @@ export function computeEvents(
   _graveRecords: GraveRecordForEvents[] = [],
   _graveSettings?: GraveMaintenanceSettings
 ): FamilyEvent[] {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = todayInVietnam();
   const events: FamilyEvent[] = [];
 
   for (const p of persons) {
@@ -298,8 +298,7 @@ export function computeEventsWithLunar(
   const solar = lunarOpts?.solar ?? Solar;
   const lunar = lunarOpts?.lunar ?? Lunar;
   if (!solar || !lunar) return [];
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = todayInVietnam();
   const events: FamilyEvent[] = [];
   for (const p of persons) {
     if (p.birth_month && p.birth_day) {

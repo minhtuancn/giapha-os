@@ -1,4 +1,8 @@
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
+import ReplyBar from "@/components/events/ReplyBar";
+import { dayInVietnam, replyKey } from "@/lib/events/day";
+import { repliesFor } from "@/lib/events/replies";
+import { getReader } from "@/lib/feed/reader";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
@@ -82,6 +86,9 @@ export default async function FamilyEventDetailPage({
   const formattedCreatedAt = formatDateSync(event.created_at, settings);
   const formattedUpdatedAt = formatDateSync(event.updated_at, settings);
 
+  // Asked until the day is over.
+  const reply = { subject: `event:${id}`, occursOn: dayInVietnam(event.event_date) };
+  const summary = event.family_id && reply.occursOn >= dayInVietnam(new Date()) ? (await repliesFor(await getReader(profile.id, profile.role), event.family_id, [reply])).get(replyKey(reply.subject, reply.occursOn)) : undefined;
   const { canEdit } = await getFamilyPermissions(event.family_id);
 
   return (
@@ -118,6 +125,11 @@ export default async function FamilyEventDetailPage({
       />
 
       <div className="space-y-6">
+        {summary && (
+          <DetailSection title={t("whoComes")} icon={<UsersThree weight="duotone" className="w-5 h-5" />}>
+            <ReplyBar familyId={event.family_id} subject={reply.subject} occursOn={reply.occursOn} name={event.title} initial={summary} open className="p-4 sm:p-5" />
+          </DetailSection>
+        )}
         <DetailSection
           title={t("eventInfo")}
           icon={<Info weight="duotone" className="w-5 h-5" />}

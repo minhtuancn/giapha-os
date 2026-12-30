@@ -258,6 +258,7 @@ Database adapter wrapping Prisma:
 
 ### Drawing cemeteries on the map
 - `lib/graves/drawing.ts`: shapes in metres (`drawing` of `cemeteries` and `cemetery_sites`), saved as changes put on the current drawing, so nobody overwrites others. `components/graves/MapEditor.tsx` edits, `DrawnShapes.tsx` shows; `lib/graves/found.ts` matches graves with a position to a cemetery. `grave_records.facing` turns a tomb on the map
+- `lib/graves/world.ts` turns a drawing and graves with a position into metres on the ground (`buildWorld`; x east, z south) for `components/graves/MapWorld.tsx`, the 3D of `/nghia-trang/[id]` and of a family's cemetery. `scene/MapScene.tsx` builds it: tombs near the viewer in full, the others instanced (`PlainTombs`). Sky, meadow and trees of every cemetery scene are in `scene/Nature.tsx`, drawn in code without files
 
 ### Shared cemeteries (`lib/sites/`)
 - `cemetery_sites` belong to no family; an area of a family (`cemeteries.site_id`) lies in one, and its graves are then public at `/nghia-trang/[id]`. `lib/sites/server.ts` reads across families and picks what may leave (never names of the living, notes or contacts); `rights.ts` says who decides

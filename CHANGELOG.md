@@ -21,6 +21,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Nghĩa trang 3D dựng từ bản đồ**: nút **Xem 3D** ở trang nghĩa trang chung và trang nghĩa trang của dòng họ dựng đúng những gì đã vẽ: tường theo ranh giới (chừa cổng và lối ra), đường đi, khu lăng, nhà bia, và từng ngôi mộ đúng chỗ, đúng hướng, đúng cỡ. Xem toàn cảnh, từ trên cao, từ cổng, đi bộ giữa các mộ, chọn mộ trong danh sách để đến tận nơi; dùng được trên điện thoại, toàn màn hình. Mộ của mọi dòng họ đều có, người còn sống vẫn không hiện tên.
+- Cảnh 3D thật hơn: bầu trời có mây, mặt trời, sao đêm và phản chiếu lên đá; cỏ không còn lặp ô, cây có tán lá thật, cau và tùng.
 - **Nối người giữa các dòng họ bạn quản lý**: khi thêm con, vợ chồng, cha mẹ hay thành viên mới, ô tìm hiện cả người ở dòng họ khác mà bạn có quyền sửa. Chọn là người đó có hồ sơ trong họ đang mở, nối với hồ sơ gốc; trùng tên thì được hỏi có phải cùng một người. Sửa tên, ngày tháng, ảnh, nghề nghiệp ở một bên thì bên kia đổi theo, còn cây và đời thứ của mỗi họ vẫn riêng. Hồ sơ có nút mở sang bên kia.
 - **Ảnh nghĩa trang**: ai có tài khoản cũng gửi được, hiện công khai sau khi duyệt. Vị trí và ngày chụp lấy từ ảnh; bấm **Đọc chữ trên bia** thì máy gợi ý họ tên, năm sinh, năm mất và tìm mộ trùng tên trong nghĩa trang, người gửi xem lại rồi mới lưu. Có ảnh 360 tự chụp, dấu máy ảnh trên bản đồ và nút mở ảnh 360 của Google Maps ở nghĩa trang và mộ.
 - Tải ảnh mộ của gia đình có kèm vị trí thì được hỏi có dùng làm vị trí ngôi mộ không.

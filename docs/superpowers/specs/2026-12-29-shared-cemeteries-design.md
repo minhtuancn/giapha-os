@@ -33,6 +33,6 @@ nào thì không có chỗ ghi mộ. Mộ một họ nằm rải rác nhiều n�
 2. (xong) Vẽ trên bản đồ: ranh giới, đường đi, cổng, khu lăng, mộ đơn, mộ đôi, kích thước theo mét; nhận ra mộ nằm trong nghĩa
    trang nào.
 3. Ảnh: đọc tọa độ trong ảnh, chữ trên bia để gợi ý mộ; ảnh 360 tự chụp; nút mở đúng chỗ trên Google Maps. **Xong.**
-4. 3D dựng theo bản đồ thật, ánh sáng, chất đá, cây cối thật hơn.
+4. 3D dựng theo bản đồ thật, ánh sáng, chất đá, cây cối thật hơn. **Xong.**
 
 Không làm: chép ảnh Google về máy chủ (điều khoản cấm); tự duyệt theo số phiếu.

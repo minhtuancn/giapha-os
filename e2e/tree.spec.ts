@@ -6,8 +6,10 @@ const person = (page: Page, name: string) => canvas(page).getByRole("button", { 
 
 /** Whether the middle of an element can be seen, not only whether it exists. */
 async function onScreen(page: Page, name: string) {
-  const box = (await person(page, name).boundingBox())!;
-  const frame = (await canvas(page).boundingBox())!;
+  const box = await person(page, name).boundingBox();
+  const frame = await canvas(page).boundingBox();
+  // The tree is drawn anew once it knows the size of the screen.
+  if (!box || !frame) return false;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   return x > frame.x && x < frame.x + frame.width && y > frame.y && y < frame.y + frame.height;
 }

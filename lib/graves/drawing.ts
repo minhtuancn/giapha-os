@@ -52,7 +52,7 @@ export const roundCorner = ([lat, lng]: Corner): Corner => [round(lat, 7), round
 export const turn = (degrees: number) => ((Math.round(degrees) % 360) + 360) % 360;
 
 /** Metres to the east and to the north of a place. */
-function away([lat, lng]: Corner, to: Corner): [number, number] {
+export function away([lat, lng]: Corner, to: Corner): [number, number] {
   return [(to[1] - lng) * METRES * Math.cos(radians(lat)), (to[0] - lat) * METRES];
 }
 

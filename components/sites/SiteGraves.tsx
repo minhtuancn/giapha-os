@@ -6,10 +6,12 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { removeSiteGrave, removeSitePhoto } from "@/app/actions/sites";
 import { COLORS } from "@/components/graves/colors";
+import MapWorld, { MapSwitch } from "@/components/graves/MapWorld";
 import type { Corner } from "@/lib/graves/plan";
+import { publicTombs, regionAt } from "@/lib/sites/tombs";
 import type { PublicGrave, Site, SitePhoto } from "@/lib/sites/values";
 import type { PublicArea } from "@/lib/sites/server";
 import { toPlain } from "@/utils/plain";
@@ -32,11 +34,12 @@ export default function SiteGraves({ site, areas, graves, photos, canRemove }: {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [photoId, setPhotoId] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [solid, setSolid] = useState(false);
   const [pending, startTransition] = useTransition();
   const map = useRef<HTMLDivElement>(null);
 
   const families = useMemo(() => [...new Map(graves.flatMap((grave) => (grave.family ? [[grave.family.id, grave.family]] : []))).values()].sort((a, b) => a.name.localeCompare(b.name, "vi")), [graves]);
-  const colorOf = (grave: PublicGrave) => (grave.family ? COLORS[families.findIndex(({ id }) => id === grave.family!.id) % COLORS.length] : OUTSIDE);
+  const colorOf = useCallback((grave: PublicGrave) => (grave.family ? COLORS[families.findIndex(({ id }) => id === grave.family!.id) % COLORS.length] : OUTSIDE), [families]);
   const nameOf = (grave: PublicGrave) => grave.name ?? t("prepared");
   const graveById = useMemo(() => new Map(graves.map((grave) => [grave.id, grave])), [graves]);
   const shownOn = (photo: SitePhoto) => {
@@ -57,12 +60,21 @@ export default function SiteGraves({ site, areas, graves, photos, canRemove }: {
   const shown = graves.filter((grave) => (!family || (grave.family?.id ?? "outside") === family) && wanted.every((word) => toPlain(nameOf(grave)).includes(word)));
   const dots = shown.flatMap((grave) => (grave.lat !== null && grave.lng !== null ? [{ id: grave.id, label: nameOf(grave), color: colorOf(grave), at: [grave.lat, grave.lng] as Corner, tomb: grave.tomb }] : []));
 
-  const parts = areas
-    .filter(({ familyId }) => !family || familyId === family)
-    .map(({ id, familyId, family: label, boundary }) => {
-      const index = families.findIndex((one) => one.id === familyId);
-      return { id, label, boundary, color: index < 0 ? OUTSIDE : COLORS[index % COLORS.length] };
-    });
+  const allParts = useMemo(
+    () =>
+      areas.map(({ id, familyId, family: label, boundary }) => {
+        const index = families.findIndex((one) => one.id === familyId);
+        return { id, familyId, label, boundary, color: index < 0 ? OUTSIDE : COLORS[index % COLORS.length] };
+      }),
+    [areas, families],
+  );
+  const parts = allParts.filter(({ familyId }) => !family || familyId === family);
+
+  // In 3D everybody is there; the search leads to one of them.
+  const prepared = t("prepared");
+  const drawing = useMemo(() => ({ boundary: site.boundary, shapes: site.drawing }), [site.boundary, site.drawing]);
+  const tombs = useMemo(() => publicTombs(graves, site.kind, colorOf, prepared), [graves, site.kind, colorOf, prepared]);
+  const canBuild = drawing.boundary.length > 0 || drawing.shapes.length > 0 || tombs.length > 0;
 
   const remove = (id: string) => {
     if (!confirm(t("confirmRemoveGrave"))) return;
@@ -81,8 +93,13 @@ export default function SiteGraves({ site, areas, graves, photos, canRemove }: {
       <h2 id="site-graves" className="text-lg font-bold text-stone-900 dark:text-stone-100">
         {t("whoRests", { count: graves.length })}
       </h2>
+      {canBuild && <MapSwitch solid={solid} onChange={setSolid} />}
       <div ref={map} className="h-96 scroll-mt-4 overflow-hidden rounded-3xl border border-stone-200 sm:h-[32rem] dark:border-stone-700">
-        <SiteMapView site={site} areas={parts} dots={dots} photos={spots} selectedId={selectedId} onSelect={setSelectedId} onPhoto={setPhotoId} />
+        {solid ? (
+          <MapWorld title={site.name} region={regionAt(site.lat ?? 21)} drawing={drawing} tombs={tombs} edges={allParts} selectedId={selectedId} onSelect={setSelectedId} />
+        ) : (
+          <SiteMapView site={site} areas={parts} dots={dots} photos={spots} selectedId={selectedId} onSelect={setSelectedId} onPhoto={setPhotoId} />
+        )}
       </div>
       {graves.length > 0 && (
         <div className="flex flex-wrap gap-3">
@@ -131,7 +148,7 @@ export default function SiteGraves({ site, areas, graves, photos, canRemove }: {
                   setSelectedId(grave.id);
                   map.current?.scrollIntoView({ block: "start" });
                 }}
-                aria-label={t("showOnMap", { name: nameOf(grave) })}
+                aria-label={t(solid ? "showIn3d" : "showOnMap", { name: nameOf(grave) })}
                 className="btn min-h-11 min-w-11 shrink-0 px-2"
               >
                 <MapPin weight="duotone" className="size-5" aria-hidden="true" />

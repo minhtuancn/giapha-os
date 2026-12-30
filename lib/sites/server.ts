@@ -86,7 +86,7 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
   const rows = (records ?? []) as any[];
   const withRecord = new Set(rows.map((row) => row.person_id));
   const personIds = unique(rows.flatMap((row) => [row.person_id, row.partner_person_id]));
-  const { data: persons } = personIds.length ? await db.from("persons").select("id, full_name, birth_year, death_year, is_deceased").in("id", personIds).execute() : { data: [] };
+  const { data: persons } = personIds.length ? await db.from("persons").select("id, full_name, gender, birth_year, death_year, is_deceased").in("id", personIds).execute() : { data: [] };
   const people = new Map<string, any>((persons ?? []).map((person: any) => [person.id, person]));
   const familyById = new Map<string, { id: string; name: string }>((families ?? []).map((family: any) => [family.id, { id: family.id, name: family.name }]));
 
@@ -97,7 +97,8 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
   const graves = rows.flatMap((row): PublicGrave[] => {
     const style = styleOf(row);
     // Who rests beside in a tomb for two is only on this record, unless they have one too.
-    const { width, length } = tombSize({ style, roof: false, options: readTombOptions(row.tomb_options) });
+    const options = readTombOptions(row.tomb_options);
+    const { width, length } = tombSize({ style, roof: false, options });
     const beside = row.partner_person_id && !withRecord.has(row.partner_person_id) ? people.get(row.partner_person_id) : null;
     return [people.get(row.person_id), beside?.is_deceased ? beside : null].flatMap((person, index) =>
       person
@@ -112,6 +113,8 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
               note: "",
               // A couple lies in one tomb, which is drawn once.
               tomb: row.facing === null || index || hosts.get(row.id) !== row.id ? null : { width, length, facing: row.facing },
+              stone: { style, options, partnerOnLeft: person.gender !== "female" },
+              liesWith: index ? row.id : hosts.get(row.id) !== row.id ? hosts.get(row.id)! : null,
               family: familyById.get(row.family_id) ?? null,
               memorial: row.public_memorial && person.is_deceased && !index ? person.id : null,
             },
@@ -120,10 +123,10 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
     );
   });
   const others = ((added ?? []) as any[]).map((row): PublicGrave => {
-    const { width, length, facing } = readSiteTomb(row.tomb);
+    const { width, length, facing, double } = readSiteTomb(row.tomb);
     return {
       id: row.id, name: row.name, birthYear: row.birth_year, deathYear: row.death_year, lat: row.gps_lat, lng: row.gps_lng, note: row.note,
-      tomb: facing === null ? null : { width, length, facing }, family: null, memorial: null,
+      tomb: facing === null ? null : { width, length, facing }, stone: { style: double ? "double_shared" : "slab", options: { ...readTombOptions(null), width, length }, partnerOnLeft: true }, liesWith: null, family: null, memorial: null,
     };
   });
   return [...graves, ...others].sort((a, b) => Number(a.name === null) - Number(b.name === null) || (a.name ?? "").localeCompare(b.name ?? "", "vi"));

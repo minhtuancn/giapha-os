@@ -13,7 +13,10 @@ import { layoutPlan, placeTombs, planInUse } from "@/lib/graves/cemetery";
 import type { Drawing } from "@/lib/graves/drawing";
 import { boundaryCenter, type Corner } from "@/lib/graves/plan";
 import { sharedTombs, tombSize } from "@/lib/graves/tomb";
+import type { WorldTomb } from "@/lib/graves/world";
+import { COLORS } from "./colors";
 import MapEditor from "./MapEditor";
+import MapWorld, { MapSwitch } from "./MapWorld";
 import { inputOf } from "./cemeteryInput";
 
 const CemeteryPlaceView = dynamic(() => import("./CemeteryPlaceView"), { ssr: false });
@@ -25,6 +28,8 @@ export default function CemeteryPlace({ cemetery, graves, canEdit, shared }: { c
   const tPhoto = useTranslations("sitePhotos");
   const router = useRouter();
   const [mode, setMode] = useState<"pin" | "drawing" | null>(null);
+  const [solid, setSolid] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const { lat, lng, boundary, design } = cemetery;
@@ -61,6 +66,25 @@ export default function CemeteryPlace({ cemetery, graves, canEdit, shared }: { c
       planned: layout && { width: layout.width, length: layout.depth, facing: design.facing, spots: layout.spots.map(({ tomb, x, z }) => ({ id: tomb.id, x, z })) },
     };
   }, [graves, cemetery.kind, cemetery.plan, design]);
+  const tGrave = useTranslations("graveCare");
+  /** The whole shared cemetery around the part of the family. */
+  const around = useMemo<Drawing>(
+    () => ({ boundary: shared?.boundary.length ? shared.boundary : boundary, shapes: [...(shared?.shapes ?? []), ...cemetery.drawing] }),
+    [shared, boundary, cemetery.drawing],
+  );
+  const edges = useMemo(() => (shared?.boundary.length && boundary.length ? [{ id: cemetery.id, color: COLORS[0], boundary }] : []), [shared, boundary, cemetery.id]);
+  const built = useMemo<WorldTomb[]>(() => {
+    const stones = new Map(placeTombs(graves, cemetery.kind === "martyrs", tGrave).map((tomb) => [tomb.id, tomb]));
+    const hosts = sharedTombs(graves);
+    return standing.tombs.flatMap(({ at: written, ...own }) => {
+      const tomb = stones.get(own.id);
+      // A couple lies in one place, whichever of them it was written down for.
+      const beside = graves.find(({ id, lat, lng }) => hosts.get(id) === own.id && lat != null && lng != null);
+      const at = written ?? (beside ? ([beside.lat, beside.lng] as Corner) : null);
+      return at && tomb ? [{ ...own, at, tomb, label: own.name, about: tomb.lines.filter(Boolean).slice(0, 2).join(" · "), color: COLORS[0], href: `/dashboard/graves/${own.id}`, people: [own.id] }] : [];
+    });
+  }, [standing, graves, cemetery.kind, tGrave]);
+  const canBuild = around.boundary.length > 0 || around.shapes.length > 0 || built.length > 0;
   const target = pin ?? boundaryCenter(boundary);
 
   const save = (values: Partial<CemeteryInput>) =>
@@ -109,8 +133,13 @@ export default function CemeteryPlace({ cemetery, graves, canEdit, shared }: { c
       <h2 id="cemetery-place" className="text-lg font-bold text-stone-900 dark:text-stone-100">
         {t("map")}
       </h2>
-      <div className="h-80 overflow-hidden rounded-3xl border border-stone-200 sm:h-[26rem] dark:border-stone-700">
-        <CemeteryPlaceView pin={pin} drawing={drawing} backdrop={shared} graves={located} onTap={mode && !pending ? tap : null} />
+      {canBuild && !mode && <MapSwitch solid={solid} onChange={setSolid} />}
+      <div className={`${solid && !mode ? "h-[60dvh] min-h-96" : "h-80 sm:h-[26rem]"} overflow-hidden rounded-3xl border border-stone-200 dark:border-stone-700`}>
+        {solid && !mode ? (
+          <MapWorld title={cemetery.name} region={cemetery.region} drawing={around} tombs={built} edges={edges} usualFacing={design.facing ?? undefined} selectedId={selectedId} onSelect={setSelectedId} />
+        ) : (
+          <CemeteryPlaceView pin={pin} drawing={drawing} backdrop={shared} graves={located} onTap={mode && !pending ? tap : null} />
+        )}
       </div>
       {mode && (
         <p role="status" className="text-base text-stone-700 dark:text-stone-200">

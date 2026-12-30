@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowsOutSimple, Broom, CaretDown, CaretLeft, CaretRight, CaretUp, Flame, MapPin, NavigationArrow, PersonSimpleWalk, Scroll, X } from "@phosphor-icons/react";
+import { ArrowsOutSimple, Broom, CaretLeft, CaretRight, Flame, MapPin, NavigationArrow, PersonSimpleWalk, Scroll, X } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type RefObject, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { lightIncense, recordGraveCare } from "@/app/actions/graves";
 import type { Light } from "@/components/three/light";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
@@ -23,6 +23,7 @@ import { readDesign } from "@/lib/graves/design";
 import { planTombs } from "@/lib/graves/plan";
 import { sharedTombs } from "@/lib/graves/tomb";
 import VisitTogether from "./VisitTogether";
+import WalkPad from "./WalkPad";
 import type { CemeteryView } from "./scene/CemeteryScene";
 import type { Step } from "./scene/Walk";
 
@@ -41,46 +42,6 @@ interface Cemetery3DProps {
   canEdit: boolean;
   initialGraveId?: string;
   initialCemeteryId?: string;
-}
-
-/** Arrows to walk with a finger. They act as long as they are held. */
-function Pad({ steps }: { steps: RefObject<Set<Step>> }) {
-  const t = useTranslations("graveCare");
-  const arrows = [
-    ["forward", CaretUp, "col-start-2"],
-    ["left", CaretLeft, "col-start-1 row-start-2"],
-    ["backward", CaretDown, "col-start-2 row-start-2"],
-    ["right", CaretRight, "col-start-3 row-start-2"],
-  ] as const;
-  useEffect(() => {
-    const held = steps.current;
-    return () => held.clear();
-  }, [steps]);
-  return (
-    <div className="absolute bottom-3 left-3 z-10 grid touch-none grid-cols-3 gap-1 select-none">
-      {arrows.map(([step, Icon, place]) => {
-        const stop = () => steps.current.delete(step);
-        return (
-          <button
-            key={step}
-            type="button"
-            aria-label={t(step)}
-            className={`${place} flex size-12 items-center justify-center rounded-xl bg-white/90 text-stone-800 shadow-lg active:bg-teal-700 active:text-white dark:bg-stone-800/90 dark:text-stone-100`}
-            onPointerDown={(event) => {
-              event.currentTarget.setPointerCapture(event.pointerId);
-              steps.current.add(step);
-            }}
-            onPointerUp={stop}
-            onPointerCancel={stop}
-            onLostPointerCapture={stop}
-            onContextMenu={(event) => event.preventDefault()}
-          >
-            <Icon weight="bold" className="size-6" aria-hidden="true" />
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEdit, initialGraveId, initialCemeteryId }: Cemetery3DProps) {
@@ -211,7 +172,7 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
             full={full}
             onFull={toggleFull}
           />
-          {walking && <Pad steps={steps} />}
+          {walking && <WalkPad steps={steps} />}
           {!selected && (
           <p className={`pointer-events-none absolute bottom-3 flex w-fit items-center gap-2 rounded-2xl ${walking ? "left-44 right-3" : "inset-x-0 mx-auto max-w-[92%]"} bg-stone-900/70 px-4 py-2 text-xs text-white`}>
             <ArrowsOutSimple className="size-4 shrink-0" aria-hidden="true" />

@@ -106,6 +106,7 @@ const PAGES = [
   "/dashboard/map",
   "/dashboard/cemetery-map",
   "/dashboard/cemetery-map/country",
+  `/dashboard/graves/care?grave=${GRAVE}`,
   "/dashboard/couples",
   "/dashboard/tree",
   "/dashboard/kinship",

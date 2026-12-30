@@ -431,6 +431,7 @@ model GraveRecord {
   events      GraveEvent[]
   photos      GravePhoto[]
   tributes    GraveTribute[]
+  care_jobs   CareJob[]
   cemetery    Cemetery?    @relation(fields: [cemetery_id], references: [id], onDelete: SetNull)
   family      Family?      @relation("family_graves", fields: [family_id], references: [id], onDelete: Cascade)
 
@@ -859,6 +860,67 @@ model PersonLetter {
   @@index([person_id])
   @@index([user_id])
   @@map("person_letters")
+}
+
+// Someone a family asks to look after graves; needs no account.
+model CareWorker {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id    String   @db.Uuid
+  name         String
+  phone        String   @default("")
+  note         String   @default("")
+  bank_bin     String   @default("") // the number of the bank, see lib/pay/vietqr.ts
+  bank_account String   @default("")
+  bank_holder  String   @default("")
+  retired      Boolean  @default(false)
+  created_at   DateTime @default(now()) @db.Timestamptz
+
+  family Family    @relation(fields: [family_id], references: [id], onDelete: Cascade)
+  jobs   CareJob[]
+
+  @@index([family_id])
+  @@map("care_workers")
+}
+
+// Work given to one of them; whoever holds the token answers and reports.
+model CareJob {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id  String    @db.Uuid
+  grave_id   String    @db.Uuid
+  worker_id  String    @db.Uuid
+  services   Json      @default("[]")
+  note       String    @default("")
+  price      Int       @default(0) // đồng, paid straight to the worker
+  due_on     DateTime? @db.Date
+  status     String    @default("offered") // see lib/care/values.ts
+  answer     String    @default("")
+  token      String    @unique
+  paid_on    DateTime? @db.Date
+  created_by String?   @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz
+  updated_at DateTime  @default(now()) @db.Timestamptz
+
+  family  Family       @relation(fields: [family_id], references: [id], onDelete: Cascade)
+  grave   GraveRecord  @relation(fields: [grave_id], references: [id], onDelete: Cascade)
+  worker  CareWorker   @relation(fields: [worker_id], references: [id], onDelete: Cascade)
+  reports CareReport[]
+
+  @@index([family_id])
+  @@index([grave_id])
+  @@map("care_jobs")
+}
+
+model CareReport {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  job_id     String   @db.Uuid
+  note       String   @default("")
+  photos     Json     @default("[]")
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  job CareJob @relation(fields: [job_id], references: [id], onDelete: Cascade)
+
+  @@index([job_id])
+  @@map("care_reports")
 }
 
 model Story {
@@ -1349,6 +1411,8 @@ model Family {
   activity_feed         ActivityFeed[]
   event_replies EventReply[]
   person_proposals PersonProposal[]
+  care_workers CareWorker[]
+  care_jobs    CareJob[]
 
   @@index([slug])
   @@index([status])

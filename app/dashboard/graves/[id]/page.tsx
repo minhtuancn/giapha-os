@@ -241,6 +241,10 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
       {!grave.prepared && (
         <PageSection title={tVisit("title")}>
           <FamilyVisit graveId={grave.id} who={word ?? grave.name} occasion={occasion} tributes={visits} canEdit={canEdit} />
+          <Link href={`/dashboard/graves/care?grave=${grave.id}`} className="btn mt-4 mr-2 min-h-11">
+            <Broom weight="duotone" className="size-5" aria-hidden="true" />
+            {t("askWorker")}
+          </Link>
           <Link href={`/dashboard/members/${grave.personId}/letters`} className="btn mt-4 min-h-11">
             <EnvelopeSimple weight="duotone" className="size-5" aria-hidden="true" />
             {tLetters("open")}

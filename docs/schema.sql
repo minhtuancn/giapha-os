@@ -590,6 +590,54 @@ CREATE TABLE "person_letters" (
 );
 
 -- CreateTable
+CREATE TABLE "care_workers" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "family_id" UUID NOT NULL,
+    "name" TEXT NOT NULL,
+    "phone" TEXT NOT NULL DEFAULT '',
+    "note" TEXT NOT NULL DEFAULT '',
+    "bank_bin" TEXT NOT NULL DEFAULT '',
+    "bank_account" TEXT NOT NULL DEFAULT '',
+    "bank_holder" TEXT NOT NULL DEFAULT '',
+    "retired" BOOLEAN NOT NULL DEFAULT false,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "care_workers_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "care_jobs" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "family_id" UUID NOT NULL,
+    "grave_id" UUID NOT NULL,
+    "worker_id" UUID NOT NULL,
+    "services" JSONB NOT NULL DEFAULT '[]',
+    "note" TEXT NOT NULL DEFAULT '',
+    "price" INTEGER NOT NULL DEFAULT 0,
+    "due_on" DATE,
+    "status" TEXT NOT NULL DEFAULT 'offered',
+    "answer" TEXT NOT NULL DEFAULT '',
+    "token" TEXT NOT NULL,
+    "paid_on" DATE,
+    "created_by" UUID,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "care_jobs_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "care_reports" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "job_id" UUID NOT NULL,
+    "note" TEXT NOT NULL DEFAULT '',
+    "photos" JSONB NOT NULL DEFAULT '[]',
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "care_reports_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "stories" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "person_id" UUID NOT NULL,
@@ -1415,6 +1463,21 @@ CREATE INDEX "person_letters_person_id_idx" ON "person_letters"("person_id");
 CREATE INDEX "person_letters_user_id_idx" ON "person_letters"("user_id");
 
 -- CreateIndex
+CREATE INDEX "care_workers_family_id_idx" ON "care_workers"("family_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "care_jobs_token_key" ON "care_jobs"("token");
+
+-- CreateIndex
+CREATE INDEX "care_jobs_family_id_idx" ON "care_jobs"("family_id");
+
+-- CreateIndex
+CREATE INDEX "care_jobs_grave_id_idx" ON "care_jobs"("grave_id");
+
+-- CreateIndex
+CREATE INDEX "care_reports_job_id_idx" ON "care_reports"("job_id");
+
+-- CreateIndex
 CREATE INDEX "stories_person_id_idx" ON "stories"("person_id");
 
 -- CreateIndex
@@ -1839,6 +1902,21 @@ ALTER TABLE "person_letters" ADD CONSTRAINT "person_letters_person_id_fkey" FORE
 
 -- AddForeignKey
 ALTER TABLE "person_letters" ADD CONSTRAINT "person_letters_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "care_workers" ADD CONSTRAINT "care_workers_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "care_jobs" ADD CONSTRAINT "care_jobs_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "care_jobs" ADD CONSTRAINT "care_jobs_grave_id_fkey" FOREIGN KEY ("grave_id") REFERENCES "grave_records"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "care_jobs" ADD CONSTRAINT "care_jobs_worker_id_fkey" FOREIGN KEY ("worker_id") REFERENCES "care_workers"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "care_reports" ADD CONSTRAINT "care_reports_job_id_fkey" FOREIGN KEY ("job_id") REFERENCES "care_jobs"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "stories" ADD CONSTRAINT "stories_person_id_fkey" FOREIGN KEY ("person_id") REFERENCES "persons"("id") ON DELETE CASCADE ON UPDATE CASCADE;

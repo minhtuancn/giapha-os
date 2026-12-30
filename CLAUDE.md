@@ -285,6 +285,10 @@ Database adapter wrapping Prisma:
 - `lib/letters/`: letters to the dead (`person_letters`), read by their writer alone unless shared; no model reads or answers them, and backups leave them out
 - `lib/places/open-map-service.ts` asks OpenStreetMap from the server; `here.ts` reads the position of the device
 
+### Grave care given to others (`lib/care/`)
+- `care_workers`, `care_jobs`, `care_reports`: a worker needs no account, whoever holds the `token` of a job (`/cham-soc-mo/[token]`, `POST /api/v1/care/[token]`) answers and sends photos. `values.ts` says which step may follow which (`stepFrom`), `server.ts` moves a job on only from where it was read. Prices, phones and links are for editors only
+- `lib/pay/vietqr.ts` makes VietQR codes without any service; money goes straight to the receiver, never through the app
+
 ### Shared cemeteries (`lib/sites/`)
 - `cemetery_sites` belong to no family; an area of a family (`cemeteries.site_id`) lies in one, and its graves are then public at `/nghia-trang/[id]`. `lib/sites/server.ts` reads across families and picks what may leave (never names of the living, notes or contacts); `rights.ts` says who decides
 - Everything users send in goes through `site_proposals` (`contribute`, `decide`); `site_graves` holds people who are in no tree, `site_posts` the notice board, `site_photos` the photos (`POST /api/v1/sites/[siteId]/photos`; `lib/photos/facts.ts` reads place and day in the browser, `prepare.ts` stores a picture upright and without metadata; use it for every new upload). `lib/ocr/readStone.ts` reads a headstone: family's service, family's model, then the `tesseract` program of the image. Plan of the next steps: `docs/superpowers/specs/2026-12-29-shared-cemeteries-design.md`

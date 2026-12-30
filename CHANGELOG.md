@@ -27,6 +27,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ### Thêm
 - **Thăm viếng**: thắp hương, thắp nến, dâng hoa (cúc, sen, ly, hồng), dâng quả, mời trà hoặc gửi lời; hoa quả vừa dâng hiện trên mộ trong cảnh 3D. Lời gợi ý theo dịp (ngày giỗ, thanh minh, Tết, mới mất, liệt sĩ), xưng hô đúng với người viếng.
 - **Thư gửi người đã khuất**: nơi riêng để viết điều muốn nói; chỉ mình đọc được, trừ khi chia sẻ với cả họ. Không ai trả lời thay người đã khuất, và trợ lý AI không đọc thư.
+- **Thuê chăm sóc mộ**: lưu người chăm sóc của họ, giao việc (dọn cỏ, đặt hoa, sơn lại chữ...) kèm hạn và tiền công; người nhận mở bằng link, không cần tài khoản, trả lời và gửi ảnh báo cáo. Trả tiền thẳng cho họ bằng mã VietQR tạo ngay trên máy chủ của mình; hệ thống không giữ tiền.
 - **Khu mộ 3D**: người viếng có dáng nam, nữ như thật; xoay từng ngôi mộ và khu mộ ngay trong cảnh.
 - **Bản đồ**: tên tiếng Việt, ảnh vệ tinh có tên đường; lấy tọa độ từ vị trí đang đứng, từ ảnh chụp hoặc từ bản đồ mở OpenStreetMap.
 - **Trợ lý sửa được hàng loạt**: "con cháu trực hệ ông A theo Công giáo", "đời 3 vào chi Hai"... Trợ lý tự tìm đủ người theo con cháu, tổ tiên, đời, chi, giới tính, còn sống hay đã mất, nơi sinh, tôn giáo hoặc mục còn trống; một thẻ nêu từng người, đang ghi gì và sẽ ghi gì, bỏ chọn được ai không đúng, lưu xong vẫn **hoàn tác** được. Hồ sơ vừa có người khác sửa thì giữ nguyên, mỗi thay đổi có trong lịch sử.

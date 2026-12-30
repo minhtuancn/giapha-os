@@ -8,6 +8,7 @@ export const NOTICE_GROUPS = {
   posts: ["mention", "comment", "comment_other", "reaction"],
   records: ["proposal_edit", "proposal_self", "proposal_approved", "proposal_rejected"],
   people: ["invitation_used", "group_joined"],
+  care: ["care_accepted", "care_declined", "care_reported"],
   cemeteries: ["cemetery_waiting", "cemetery_approved", "cemetery_rejected"],
 } as const;
 

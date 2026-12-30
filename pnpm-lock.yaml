@@ -6,6 +6,7 @@ settings:
 
 overrides:
   '@tailwindcss/typography>postcss-selector-parser': ^6.1.6
+  js-yaml@>=4.0.0 <4.3.3: ^4.3.3
 
 importers:
 
@@ -4278,10 +4279,6 @@ packages:
 
   js-yaml@3.15.3:
     resolution: {integrity: sha512-QsPdBRWuIiRWy9ig+QjZEKaDTc89F1q8fvfiT2ZKPEm0iZbIxsL3zeivFQY0qyGNIartbFz2UEm8RGgMU5mVBQ==}
-    hasBin: true
-
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
     hasBin: true
 
   js-yaml@4.3.3:
@@ -11227,10 +11224,6 @@ snapshots:
       argparse: 1.0.10
       esprima: 4.0.1
 
-  js-yaml@4.3.2:
-    dependencies:
-      argparse: 2.0.1
-
   js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
@@ -12610,7 +12603,7 @@ snapshots:
       '@swaggerexpert/cookie': 2.2.0
       deepmerge: 4.3.1
       fast-json-patch: 3.2.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       neotraverse: 1.0.1
       node-abort-controller: 3.1.1
       openapi-path-templating: 2.3.0
@@ -12670,7 +12663,7 @@ snapshots:
       ieee754: 1.2.1
       immutable: 5.2.1
       js-file-download: 0.4.12
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       lodash: 4.18.1
       prop-types: 15.8.1
       randexp: 0.5.3

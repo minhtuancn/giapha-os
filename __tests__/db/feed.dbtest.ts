@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { getDb } from "@/lib/db";
 import { feedPage } from "@/lib/feed/page";
+import { anythingSince } from "@/lib/feed/activity";
 import { getReader } from "@/lib/feed/reader";
 
 // Reading the whole feed page by page, against a real database.
@@ -17,7 +18,7 @@ async function insert(table: string, rows: object | object[]) {
 }
 const clear = async () => {
   for (const id of [FAMILY, OTHER]) {
-    for (const table of ["posts", "persons", "family_members"]) await getDb().from(table).delete().eq("family_id", id).execute();
+    for (const table of ["posts", "grave_records", "persons", "family_members", "audit_log", "family_events"]) await getDb().from(table).delete().eq("family_id", id).execute();
     await getDb().from("families").delete().eq("id", id).execute();
   }
 };
@@ -46,4 +47,41 @@ it.each([1, 2, 15])("tells everything once, in order, %i at a time", async (limi
   }
   expect(before).toBeNull();
   expect(told).toEqual(["Bài 0", "added 950", "added 3", "Bài 3", "added 2", "Bài 6", "joined 1"]);
+});
+
+const eventsAtOnce = (count: number) => insert("family_events", Array.from({ length: count }, (_, index) => ({ family_id: FAMILY, title: `Việc ${index}`, event_type: "gathering", event_date: "2026-07-01", created_at: new Date(NOON - 4 * DAY).toISOString() })));
+
+it("loses nothing that was done at the same moment, and opens it in its own family", async () => {
+  await eventsAtOnce(5);
+  const reader = await getReader(USER);
+  const titles: string[] = [];
+  let before: string | null = null;
+  do {
+    const page = await feedPage(reader, { before, limit: 2 });
+    for (const item of page.items) if (item.kind === "activity" && item.what === "event") {
+      titles.push(item.title!);
+      expect(item.href).toBe("/f/feed-f1/family-events");
+    }
+    before = page.nextBefore;
+  } while (before);
+  expect(titles.sort()).toEqual([0, 1, 2, 3, 4].map((index) => `Việc ${index}`));
+});
+
+it("notices an edit, a grave and a new member, but only in the own family", async () => {
+  const reader = await getReader(USER);
+  const news = (days: number) => anythingSince(reader, [FAMILY], new Date(NOON + days * DAY).toISOString());
+  const { data } = await getDb().from("persons").select("id").eq("family_id", FAMILY).limit(1).execute();
+  const personId = (data as Array<{ id: string }>)[0].id;
+  const moment = (days: number) => new Date(NOON + days * DAY).toISOString();
+  expect(await news(1)).toBe(false);
+  await insert("family_members", { family_id: OTHER, user_id: USER, role: "member", created_at: moment(9) });
+  expect(await news(1)).toBe(false);
+  await insert("audit_log", { action: "update", person_id: personId, family_id: FAMILY, changed_at: moment(2) });
+  expect(await news(1)).toBe(true);
+  expect(await news(3)).toBe(false);
+  await insert("grave_records", { person_id: personId, family_id: FAMILY, created_at: moment(4) });
+  expect(await news(3)).toBe(true);
+  expect(await news(5)).toBe(false);
+  await insert("family_members", { family_id: FAMILY, user_id: "f0000000-0000-4000-8000-000000000002", role: "member", created_at: moment(6) });
+  expect(await news(5)).toBe(true);
 });

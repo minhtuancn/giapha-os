@@ -124,3 +124,10 @@ test("hidden posts and private groups stay with those they are for", async ({ pa
   await api(admin, "DELETE", `/groups?id=${group.id}`);
   await admin.context().close();
 });
+
+test("what is in the feed opens in the family it belongs to", async ({ page }) => {
+  for (const [section, target] of [["gallery", "gallery"], ["family-events", "family-events"]]) {
+    await page.goto(`/f/gia-pha-nguyen/${section}`);
+    await page.waitForURL(`**/dashboard/${target}`);
+  }
+});

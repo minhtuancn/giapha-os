@@ -44,6 +44,13 @@ const short = (text: string | null | undefined, length: number) => {
   return clean.length > length ? `${clean.slice(0, length).trimEnd()}…` : clean || null;
 };
 
+/** The first `limit`, and those of the same moment as the last: the next page starts before that moment. */
+export function wholeMoments<Item>(items: Item[], limit: number, momentOf: (item: Item) => string | number): Item[] {
+  let end = Math.min(limit, items.length);
+  while (end > 0 && end < items.length && momentOf(items[end]) === momentOf(items[end - 1])) end++;
+  return items.slice(0, end);
+}
+
 /** Puts the deeds of one day together, newest first. */
 export function gather(deeds: Deed[]): Array<{ time: number; deeds: Deed[] }> {
   const groups = new Map<string, { time: number; deeds: Deed[] }>();
@@ -145,7 +152,7 @@ export async function findActivity(reader: Reader, familyIds: string[], before: 
       return person ? [{ what: "photos", key: uploaded_by ?? "", familyId: person.family_id, time: at(created_at), actorId: uploaded_by, person, image: storage_path, href: `/dashboard/members/${person_id}` }] : [];
     }),
     ...gallery.map(({ family_id, storage_path, uploaded_by, created_at }): Deed => ({
-      what: "photos", key: uploaded_by, familyId: family_id, time: at(created_at), actorId: uploaded_by, image: storage_path, href: "/dashboard/gallery",
+      what: "photos", key: uploaded_by, familyId: family_id, time: at(created_at), actorId: uploaded_by, image: storage_path, href: `/f/${slug(family_id)}/gallery`,
     })),
     ...graves.flatMap(({ id, person_id, created_at }): Deed[] => {
       const person = people.get(person_id);
@@ -160,7 +167,7 @@ export async function findActivity(reader: Reader, familyIds: string[], before: 
       return person ? [{ what: "story", key: id, familyId: person.family_id, time: at(created_at), actorId: author_id, person, title, text: content, href: `/dashboard/members/${person_id}` }] : [];
     }),
     ...events.map(({ id, title, description, created_by, family_id, created_at }): Deed => ({
-      what: "event", key: id, familyId: family_id, time: at(created_at), actorId: created_by, title, text: description, href: "/dashboard/family-events",
+      what: "event", key: id, familyId: family_id, time: at(created_at), actorId: created_by, title, text: description, href: `/f/${slug(family_id)}/family-events`,
     })),
     ...news.map(({ id, title, content, author_id, family_id, created_at }): Deed => ({
       what: "news", key: id, familyId: family_id, time: at(created_at), actorId: author_id, title, text: content, href: `/f/${slug(family_id)}/dashboard`,
@@ -172,10 +179,10 @@ export async function findActivity(reader: Reader, familyIds: string[], before: 
 
   const limitTime = before ? at(before) : Infinity;
   const groups = gather(deeds).filter(({ time }) => time < limitTime && time >= horizon);
-  const shown = groups.slice(0, limit);
+  const shown = wholeMoments(groups, limit, ({ time }) => time);
   const accounts = await getAccounts(shown.map(({ deeds: [{ actorId }] }) => actorId));
   return {
-    more: groups.length > limit || horizon > 0,
+    more: groups.length > shown.length || horizon > 0,
     horizon,
     items: shown.map(({ time, deeds: group }) => {
       const [first] = group;
@@ -203,9 +210,14 @@ export async function findActivity(reader: Reader, familyIds: string[], before: 
 /** Whether anything was done in these families after a moment. */
 export async function anythingSince(reader: Reader, familyIds: string[], since: string): Promise<boolean> {
   const db = getDb(familyIds);
-  const newer = async (table: string) => {
-    const { data } = await db.from(table).select("id").gt("created_at", since).limit(1).execute();
+  const newer = async (table: string, time = "created_at") => {
+    let query = db.from(table).select("id").gt(time, since).limit(1);
+    if (table === "family_members") query = query.in("family_id", familyIds);
+    // Adding somebody is seen in the people themselves.
+    if (table === "audit_log") query = query.eq("action", "update");
+    const { data } = await query.execute();
     return (data?.length ?? 0) > 0;
   };
-  return (await Promise.all(["persons", "person_photos", "gallery_items", "grave_tributes", "stories", "family_events", "family_news"].map(newer))).some(Boolean);
+  const tables = ["persons", "person_photos", "gallery_items", "grave_records", "grave_tributes", "stories", "family_events", "family_news", "family_members"];
+  return (await Promise.all([newer("audit_log", "changed_at"), ...tables.map((table) => newer(table))])).some(Boolean);
 }

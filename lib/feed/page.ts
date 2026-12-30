@@ -1,6 +1,6 @@
 import "server-only";
 
-import { anythingSince, findActivity } from "./activity";
+import { anythingSince, findActivity, wholeMoments } from "./activity";
 import { findPost, findPosts, pulseOf } from "./posts";
 import type { Reader } from "./reader";
 import type { FeedItem, FeedPage, FeedPulse } from "./types";
@@ -40,8 +40,8 @@ async function readPage(reader: Reader, { familyId, before = null, search = "", 
     // Older than this one of the tables was not read to the end.
     .filter(({ created_at }) => new Date(created_at).getTime() >= done.horizon)
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const items = all.slice(0, limit);
-  const more = all.length > limit || written.more || done.more;
+  const items = wholeMoments(all, limit, ({ created_at }) => created_at);
+  const more = all.length > items.length || written.more || done.more;
   const last = items.at(-1)?.created_at ?? (done.horizon ? new Date(done.horizon - 1).toISOString() : null);
   return {
     items: linked ? [linked, ...items.filter(({ id }) => id !== linked.id)] : items,

@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { answer, AssistantError, type StoredMessage } from "@/lib/assistant/chat";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
   const { familyId, auth } = caller;
   const userId = auth.userId!;
 
-  const body = (await request.json().catch(() => null)) as { message?: unknown; conversation_id?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { message?: unknown; conversation_id?: unknown; viewing?: unknown } | null;
   const message = typeof body?.message === "string" ? body.message.trim() : "";
   if (!message || message.length > MAX_MESSAGE) return refuse(request, "message must have 1 to 6000 characters", "VALIDATION_ERROR", 400);
   if (!rateLimitMiddleware(`assistant:${userId}`, PER_MINUTE).allowed) return refuse(request, "Too many questions", "RATE_LIMITED", 429);
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await answer({ familyId, userId, canEdit: isFamilyEditor(auth), message, history });
+    const result = await answer({ familyId, userId, canEdit: isFamilyEditor(auth), message, history, viewing: typeof body?.viewing === "string" ? body.viewing : null, words: await getTranslations("assistant.command") });
     if (!conversationId) {
       const { data: created, error } = await db
         .from("assistant_conversations")

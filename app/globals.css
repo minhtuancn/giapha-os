@@ -46,6 +46,11 @@ body {
   color: hsl(var(--foreground));
 }
 
+/* The assistant makes the page narrower where there is room for both (AssistantPanel.tsx). */
+@media (min-width: 1536px) {
+  html[data-assistant="open"] body { padding-right: 28rem; }
+}
+
 /* Playfair Display draws old-style figures: years and counts read better level. */
 .font-serif, .title { font-variant-numeric: lining-nums; }
 

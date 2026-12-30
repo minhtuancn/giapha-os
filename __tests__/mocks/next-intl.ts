@@ -44,3 +44,7 @@ export function useFormatter() {
 export function useNow() {
   return new Date();
 }
+
+export function createTranslator({ locale, namespace }: { locale: Locale; namespace: string }) {
+  return (key: string, values?: Record<string, string | number>) => translate(namespace, key, values, locale);
+}

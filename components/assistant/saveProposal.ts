@@ -1,3 +1,4 @@
+import { sendProposal } from "@/app/actions/proposals";
 import type { Done, Fields, LinkRole, Option, Proposal, Who } from "@/lib/assistant/proposals";
 import { apiClient } from "@/utils/api/client";
 
@@ -17,6 +18,7 @@ export function resolve(who: Who, picked: string | undefined, proposals: Proposa
 
 /** Who has to be chosen or saved before this proposal can be. */
 export function waitingFor(proposal: Proposal, picks: Picks, proposals: Proposal[]): string | null {
+  if (proposal.kind === "event") return null;
   const people: Array<[Who, number | "who" | "other"]> =
     proposal.kind === "add"
       ? proposal.links.map((link, place) => [link, place])
@@ -56,7 +58,7 @@ export function newPerson(person: Fields, links: Array<{ role: LinkRole; person:
   };
 }
 
-type Result = { person: Saved } | { error: string };
+type Result = Done | { error: string };
 
 /** Writes a proposal through the same addresses as the forms, with the rights of the user. */
 export async function saveProposal(proposal: Proposal, picks: Picks, proposals: Proposal[]): Promise<Result> {
@@ -72,8 +74,16 @@ export async function saveProposal(proposal: Proposal, picks: Picks, proposals: 
     const person = response.data?.person;
     return person ? { person: { id: person.id, generation: person.generation, branch_id: person.branch_id } } : failed(response.error?.code);
   }
+  if (proposal.kind === "event") {
+    const response = await apiClient.post("/api/v1/events", proposal.event);
+    return response.error ? failed(response.error.code) : { person: null, event: true };
+  }
   const who = chosen(proposal.who, "who");
   if (!who) return failed("NOT_FOUND");
+  if (proposal.kind === "change" && proposal.review) {
+    const answer = await sendProposal(who.id, proposal.fields, "");
+    return answer.ok ? { person: who } : failed(answer.error.toUpperCase());
+  }
   if (proposal.kind === "change") {
     const response = await apiClient.patch(`/api/v1/persons/${who.id}`, proposal.fields);
     return response.error ? failed(response.error.code) : { person: who };

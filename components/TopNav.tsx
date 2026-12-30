@@ -137,7 +137,7 @@ export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false
           )}
         </div>
       </div>
-      <AssistantPanel open={aiChatOpen} onClose={closeAiChat} />
+      <AssistantPanel key={activeFamilyId} open={aiChatOpen} onClose={closeAiChat} />
     </header>
   );
 }

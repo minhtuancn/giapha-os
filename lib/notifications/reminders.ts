@@ -6,8 +6,8 @@ import { unseal } from "@/utils/encryption";
 import { escapeHtml } from "@/utils/email/resend";
 import { sendToFamily } from "./channels";
 import { sendAppEmail } from "./email";
-import { sendPushToUsers } from "./push";
 
+// Mail and groups; the bell and phones of members are served by days.ts.
 // Each family configures its own reminders, and only its own events, recipients
 // and bots are ever used for them.
 
@@ -27,7 +27,7 @@ export interface ReminderStats {
 }
 
 interface Delivery {
-  platform: "email" | "telegram" | "zalo" | "push";
+  platform: "email" | "telegram" | "zalo";
   ok: boolean;
   error?: string;
   botId?: string;
@@ -135,19 +135,6 @@ async function deliver(
     )),
   );
 
-  const { data: members } = await db.from("family_members").select("user_id").eq("family_id", family.id).execute();
-  const push = await sendPushToUsers(
-    ((members ?? []) as { user_id: string }[]).map(({ user_id }) => user_id),
-    {
-      title: family.name,
-      body: events.map((event) => `${event.personName} (${whenLabel(event.daysUntil)})`).join(", "),
-      data: { type: "reminder", family_id: family.id },
-    },
-  ).catch((error) => {
-    console.error("[reminders] push failed:", error);
-    return { sent: 0, failed: 1, configured: true };
-  });
-  if (push.sent + push.failed > 0) deliveries.push({ platform: "push", ok: push.sent > 0 });
   return deliveries;
 }
 

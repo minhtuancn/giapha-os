@@ -45,7 +45,7 @@ describe("navigation", () => {
     const family = shown.find(({ labelKey }) => labelKey === "nav.manageFamily")!;
     expect(visibleTabs(family, member).map(({ href }) => href)).toEqual(["/dashboard/families", "/families/new"]);
     const settings = shown.find(({ labelKey }) => labelKey === "nav.settings")!;
-    expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/account", "/dashboard/preferences", "/dashboard/plan"]);
+    expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/account", "/dashboard/preferences", "/dashboard/notifications", "/dashboard/plan"]);
   });
 
   it("has four places and the rest, for everyone", () => {

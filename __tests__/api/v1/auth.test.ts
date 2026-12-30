@@ -11,6 +11,7 @@
 
 import { makeRequest, makeMockDb } from '../../utils';
 
+jest.mock("@/lib/notifications/tell", () => ({ tell: jest.fn() }));
 jest.mock('@/lib/auth', () => ({
   getAuth: jest.fn(),
 }));

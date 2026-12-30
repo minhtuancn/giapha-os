@@ -27,6 +27,7 @@ const DIRECT_TABLES: Record<string, string> = {
   notification_log: "notificationLog",
   payment_orders: "paymentOrder",
   assistant_conversations: "assistantConversation",
+  assistant_memories: "assistantMemory",
   audit_log: "auditLog",
 };
 

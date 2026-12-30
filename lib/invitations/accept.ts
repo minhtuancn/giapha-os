@@ -1,3 +1,4 @@
+import { tell } from "@/lib/notifications/tell";
 import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 
@@ -95,13 +96,12 @@ export async function acceptInvitation(
   });
 
   if (!membership && inv.invited_by && inv.invited_by !== user.id) {
-    // In the language of the notifications already sent; the bell shows them as they are.
-    const name = userData.full_name?.trim() || profile.full_name || user.email || "Một người";
-    const { error } = await db
-      .from("notifications")
-      .insert({ user_id: inv.invited_by, title: "Có người vào gia phả", body: `${name} đã vào bằng lời mời của bạn.`, type: "invitation_used", link: "/dashboard/invitations" })
-      .execute();
-    if (error) console.error("[invitations] The inviter was not told:", error);
+    const { data: family } = await db.from("families").select("name").eq("id", familyId).maybeSingle();
+    await tell([inv.invited_by], {
+      kind: "invitation_used",
+      params: { name: userData.full_name?.trim() || profile.full_name || user.email || "", family: family?.name ?? "" },
+      link: "/dashboard/invitations",
+    });
   }
 
   return { family_id: familyId, branch_id: inv.branch_id };

@@ -27,6 +27,25 @@ export interface Family {
   links: Link[];
 }
 
+/** How somebody speaks of themselves, and of the person whose page is open. */
+const MYSELF = new Set(["toi", "minh", "ban than", "ban than toi", "me", "myself", "i"]);
+const THIS_ONE = new Set(["nguoi nay", "nguoi do", "ho so nay", "this person"]);
+
+export interface Pointers {
+  /** The person the asker is in this family. */
+  me?: string | null;
+  /** The person whose page is open. */
+  viewing?: string | null;
+}
+
+/** Whom a name means, also "tôi" and "người này". */
+export function peopleMeant(name: string, persons: KnownPerson[], { me, viewing }: Pointers): KnownPerson[] {
+  const plain = plainWords(name.slice(0, 200)).join(" ");
+  const id = MYSELF.has(plain) || name.trim() === "我" ? me : THIS_ONE.has(plain) || name.trim() === "此人" ? viewing : undefined;
+  if (id !== undefined) return persons.filter((person) => person.id === id);
+  return peopleNamed(name, persons);
+}
+
 /** An honorific before the name is how people speak, not a part of the name. */
 const TITLES = new Set(["cu", "ong", "ba", "bac", "chu", "co", "di", "cau", "mo", "thim", "anh", "chi", "em", "chau", "to", "ky"]);
 

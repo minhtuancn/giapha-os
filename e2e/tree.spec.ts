@@ -39,7 +39,14 @@ for (const [view, name] of [["tree", "Sơ đồ cây"], ["mindmap", "Sơ đồ t
 test("the tree can be dragged and enlarged, without opening the person under the finger", async ({ page }) => {
   await page.goto(`${TREE}?view=mindmap`);
   const founder = person(page, "Nguyễn Cụ Kỵ");
-  await expect(founder).toBeVisible();
+  // The tree is drawn again once it knows its size: wait until it stands still.
+  let last = "";
+  await expect.poll(async () => {
+    const now = JSON.stringify(await founder.boundingBox());
+    const still = now !== "null" && now === last;
+    last = now;
+    return still;
+  }).toBe(true);
   const before = (await founder.boundingBox())!;
   await page.mouse.move(before.x + 20, before.y + 10);
   await page.mouse.down();

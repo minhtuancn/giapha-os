@@ -108,7 +108,7 @@ export default function ModelForm({ id, title, children, initial, services = fal
     <form onSubmit={onSubmit} className={CARD} aria-labelledby={`ai-${id}`}>
       <div>
         <h2 id={`ai-${id}`} className="font-semibold text-stone-800 dark:text-stone-100">{title}</h2>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{children}</p>
+        <div className="mt-1 space-y-2 text-sm text-stone-600 dark:text-stone-300">{children}</div>
       </div>
       {services && (
         <label className={LABEL}>

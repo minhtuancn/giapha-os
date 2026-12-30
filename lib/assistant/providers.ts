@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { publicFetch, wasRefused } from "@/utils/publicFetch";
 import { familyModel } from "./own";
-import { getModel, operatorAddresses } from "./platform";
+import { getModel, modelsOn, operatorAddresses } from "./platform";
 
 /**
  * Whose model answers: the family's own key, the model on the operator's
@@ -40,10 +40,10 @@ const MAX_TOKENS = 1500;
 /** In the order they are tried. A family that entered its own key wants that one used. */
 export async function providersFor(familyId: string): Promise<Provider[]> {
   const found: Provider[] = [];
-  const [own, local, platform] = await Promise.all([familyModel(familyId), getModel("local"), getModel("platform")]);
+  const [own, local, platform, on] = await Promise.all([familyModel(familyId), getModel("local"), getModel("platform"), modelsOn()]);
   if (own) found.push({ source: "own", ...own });
-  if (local) found.push({ source: "local", ...local });
-  if (platform) found.push({ source: "platform", ...platform });
+  if (local && on.local) found.push({ source: "local", ...local });
+  if (platform && on.platform) found.push({ source: "platform", ...platform });
   return found;
 }
 

@@ -44,6 +44,20 @@ export async function getModel(place: ModelPlace): Promise<Model | null> {
   return { baseUrl, apiKey: key || known, model: model || LOCAL_AI_MODEL || "default" };
 }
 
+const OFF: Record<ModelPlace, string> = { local: "local_ai_off", platform: "platform_ai_off" };
+
+/** Whether the assistant may use each shared model. One that is off keeps its settings. */
+export async function modelsOn(): Promise<Record<ModelPlace, boolean>> {
+  const { data } = await getDb().from("family_settings").select("setting_key, setting_value").in("setting_key", Object.values(OFF)).execute();
+  const off = new Set(((data ?? []) as Array<{ setting_key: string; setting_value: string | null }>).filter((row) => row.setting_value === "true").map((row) => row.setting_key));
+  return { local: !off.has(OFF.local), platform: !off.has(OFF.platform) };
+}
+
+export async function switchModel(place: ModelPlace, on: boolean): Promise<boolean> {
+  const { error } = await getDb().from("family_settings").upsert({ setting_key: OFF[place], setting_value: on ? "false" : "true" }, { onConflict: "setting_key" }).execute();
+  return !error;
+}
+
 /** Addresses the super admin entered; a family may use them with its own key, even on a private network. */
 export async function operatorAddresses(): Promise<string[]> {
   const models = await Promise.all([getModel("local"), getModel("platform")]);

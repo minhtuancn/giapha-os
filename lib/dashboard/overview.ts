@@ -65,7 +65,7 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
       .select("id, full_name, gender, is_deceased, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, generation, avatar_url, created_at")
       .eq("family_id", family.id)
       .execute(),
-    db.from("custom_events").select("id, name, content, event_date, location, created_by").execute(),
+    db.from("custom_events").select("id, name, content, event_date, location, created_by, lunar_month, lunar_day").execute(),
     db.from("family_events").select("id, title, event_date").gte("event_date", new Date(Date.now() - 2 * 86_400_000).toISOString()).lt("event_date", new Date(Date.now() + (AHEAD + 2) * 86_400_000).toISOString()).execute(),
     db.from("relationships").select("id, person_a, person_b, type").eq("family_id", family.id).execute(),
     db.from("grave_records").select("person_id").execute(),
@@ -85,7 +85,8 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
 
   const found = await computeEventsAsync(people, (customEvents.data ?? []) as Parameters<typeof computeEventsAsync>[1]);
   const events: UpcomingEvent[] = found
-    .filter(({ daysUntil }) => daysUntil >= 0 && daysUntil <= AHEAD)
+    // Nobody celebrates the birthday of someone who has died.
+    .filter(({ daysUntil, type, isDeceased }) => daysUntil >= 0 && daysUntil <= AHEAD && !(type === "birthday" && isDeceased))
     .map((event, index) => ({ id: `${event.personId ?? "custom"}-${event.type}-${index}`, personId: event.personId ?? null, name: event.personName, date: event.eventDateLabel, type: event.type, daysUntil: event.daysUntil,
       subject: event.type === "death_anniversary" && event.personId ? `person:${event.personId}` : event.type === "custom_event" && event.eventId ? `custom:${event.eventId}` : null,
       occursOn: localDay(event.nextOccurrence),

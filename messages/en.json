@@ -391,6 +391,8 @@
       "localHelp": "Asked first. The family's data does not leave your machine.",
       "localTitle": "Model on your own machine",
       "model": "Model name",
+      "on": "Let the assistant use this model",
+      "onHint": "Off keeps the address and key. Families with their own key are not affected.",
       "openPlatform": "Open the system's AI settings",
       "platformHelp": "Used only when your own machine does not answer. Names of living people are not sent.",
       "platformTitle": "Outside service",
@@ -729,6 +731,21 @@
       "unblock": "Unblock",
       "unlinkSuccess": "User unlinked successfully.",
       "you": "You"
+    },
+    "aiUsage": {
+      "day": "Day",
+      "families": "By family",
+      "models": "By model",
+      "none": "No questions in the last 30 days.",
+      "own": "With own keys",
+      "people": "By user",
+      "perDay": "Questions per day",
+      "privacy": "Only counts are shown, never what was asked.",
+      "questions": "Questions",
+      "table": "Show as a table",
+      "title": "Use in the last 30 days",
+      "tokens": "Tokens",
+      "unknown": "Unknown"
     }
   },
   "age": {
@@ -885,16 +902,22 @@
     "changeTitle": "Change the details of {name}",
     "choose": "Choose the right {name}",
     "close": "Close the assistant",
+    "commands": "Quick commands",
     "dateUnknown": "date unknown",
     "delete": "Delete the conversation {title}",
     "dismiss": "Skip",
     "dismissed": "Skipped",
+    "eventTitle": "Create the event {name}",
     "field": {
       "birth": "Born",
       "birth_order": "Order of birth",
+      "content": "Details",
+      "date": "Date",
       "death": "Died",
       "full_name": "New name",
       "gender": "Gender",
+      "location": "Place",
+      "lunarDate": "Lunar date",
       "lunarDeath": "Death anniversary (lunar)",
       "note": "Note",
       "occupation_detail": "Occupation",
@@ -902,7 +925,8 @@
       "place_of_birth": "Place of birth"
     },
     "female": "Female",
-    "intro": "Tell about your relatives in your own words. The assistant fills in the details for you to check before anything is saved. You can also ask about the family tree.",
+    "forget": "Forget: {content}",
+    "intro": "Tell about your relatives in your own words; the assistant fills it in for you to check. You can also ask about the genealogy.",
     "left": "{count} questions left this month.",
     "linkTitle": "Link {name} with {other}",
     "male": "Male",
@@ -912,6 +936,7 @@
     "notFound": "Not in the family tree, so not linked yet.",
     "notice": "The assistant can be wrong. Check before saving.",
     "open": "Open the profile",
+    "openEvents": "Open events",
     "placeholder": "Tell or ask about the family...",
     "problem": {
       "NOT_CONFIGURED": "The assistant is not set up. Ask your family administrator to turn it on in Settings.",
@@ -919,6 +944,9 @@
       "RATE_LIMITED": "That was a little fast. Wait a minute and try again.",
       "UNAVAILABLE": "The assistant cannot answer right now. Send it again in a few minutes."
     },
+    "remembered": "What the assistant remembers",
+    "rememberedHint": "Only you see it. Say “remember…” or type /remember to add something.",
+    "reviewTitle": "Propose a change to {name}",
     "role": {
       "child": "Child:",
       "parent": "Parent:",
@@ -931,22 +959,84 @@
       "CONFLICT": "This is already recorded, or the child already has two parents.",
       "FORBIDDEN": "You may not change this family tree.",
       "OTHER": "Could not save. Try again.",
-      "PLAN_LIMIT": "The current plan has no room for more people or generations."
+      "PLAN_LIMIT": "The current plan has no room for more people or generations.",
+      "TOO_MANY": "This record already has many proposals waiting.",
+      "UNCHANGED": "The record already says so."
     },
     "saved": "Saved",
     "saving": "Saving...",
     "send": "Send",
-    "suggestion": {
-      "add": "Add Nguyễn Văn An, a man born in 1950, a child of...",
-      "days": "Which death anniversaries are coming up next month?",
-      "missing": "What is still missing in the family tree?",
-      "related": "What do I call Mr An?"
-    },
+    "sendOn": "Send",
+    "sent": "Sent, waiting for approval",
+    "slashHint": "Type / for quick commands, such as /days 30.",
     "talks": "Conversations",
     "thinking": "Looking in the family tree...",
     "title": "Family tree assistant",
     "waiting": "Choose or save {name} first.",
-    "who": "Person:"
+    "who": "Person:",
+    "suggest": {
+      "about": "Tell me about {name}",
+      "days": "Which memorial days are coming next month?",
+      "fill": "{name} was born in ",
+      "memorial": "{name}'s memorial day is {date}. What should we prepare?",
+      "missing": "What is missing in the genealogy?",
+      "numbers": "How many people and generations are there?",
+      "parents": "{name} is a child of ",
+      "related": "What do I call {name}?"
+    },
+    "commandHint": {
+      "add": "Add a person",
+      "days": "Coming memorial days and birthdays",
+      "event": "Create an event",
+      "find": "Find a person",
+      "grave": "Where somebody's grave is",
+      "link": "Link parents, spouses, children",
+      "missing": "What is missing",
+      "numbers": "People and generations",
+      "related": "What two people call each other",
+      "remember": "Ask the assistant to remember",
+      "update": "Correct a person's details"
+    },
+    "command": {
+      "birthday": "birthday of {name}",
+      "born": "born {date}",
+      "children": "children {names}",
+      "days": "In the next {days} days:",
+      "died": "died {date}",
+      "editorsOnly": "Only admins and editors of the family can use this command.",
+      "found": "Found {count}:",
+      "generation": "generation {count}",
+      "inDays": "{count, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+      "lunar": "memorial day {date} (lunar)",
+      "memorial": "memorial day of {name}",
+      "needName": "Write the name after the command.",
+      "needNames": "Write one name to learn what you call them, or two names with a comma.",
+      "needWords": "Write what you mean after the command.",
+      "nobody": "Nobody is called {name}.",
+      "noDays": "Nothing in the next {days} days.",
+      "noGrave": "No grave is recorded for {name}.",
+      "nothingMissing": "Nothing important is missing.",
+      "notRemembered": "It could not be remembered. There may be 30 things already.",
+      "numbers": "{members} people: {men} men, {women} women; {living} living, {deceased} deceased.",
+      "occasion": "{name}",
+      "parents": "child of {names}",
+      "relation": {
+        "calls": "{name} calls {other}: {word}",
+        "nobody": "Nobody is called {name}.",
+        "noPath": "The family tree does not link these two people yet.",
+        "notLinked": "Your account is not linked to anyone in the family tree yet. Link it on the My account page.",
+        "several": "{count} people are called {name}. Please be more precise:"
+      },
+      "remembered": "Remembered. See or delete it under your talks.",
+      "spouses": "spouse {names}",
+      "gap": {
+        "deceased_without_anniversary": "{count} deceased without a memorial day:",
+        "graves": "{count} graves without a position",
+        "not_linked_to_anyone": "{count} linked to nobody:",
+        "without_birth_year": "{count} without a birth year:",
+        "without_parents": "{count} without parents:"
+      }
+    }
   },
   "auth": {
     "accountDisabled": "This account is disabled. Please contact the administrator.",
@@ -3494,6 +3584,7 @@
     "moderation": "Moderation",
     "more": "More",
     "myFamilies": "My families",
+    "notifications": "My notifications",
     "overview": "Overview",
     "places": "Main",
     "plan": "Plan",
@@ -3511,6 +3602,8 @@
   },
   "notifications": {
     "add": "Add",
+    "again": "Try again",
+    "all": "All",
     "channels": {
       "bad_address": "The address must start with https://.",
       "bad_chat": "The group ID must be a number, or a group name starting with @.",
@@ -3539,6 +3632,10 @@
       "zaloHelp": "Paste the webhook address from n8n, Make or another service that passes messages on to the Zalo group.",
       "zaloSecret": "Webhook address"
     },
+    "choicesHint": "Untick what you do not need. It counts for the bell and for your phone.",
+    "choicesTitle": "What you want to hear of",
+    "clearConfirm": "Delete every notification you have read?",
+    "clearRead": "Delete those read",
     "days": "{count} days",
     "daysAgo": "{count} days ago",
     "deleteRecipient": "Remove email",
@@ -3551,9 +3648,13 @@
     "hoursAgo": "{count} hours ago",
     "justNow": "Just now",
     "leadTimeHelp": "Choose one or more times to receive a notification.",
+    "loadFailed": "The notifications could not be loaded.",
     "loading": "Loading...",
     "markAllRead": "Mark all read",
     "minutesAgo": "{count} min ago",
+    "myDescription": "What your family has told you lately.",
+    "myTitle": "My notifications",
+    "older": "Older ones",
     "qingmingDescription": "Send a grave-visiting reminder 7 days before and on the 3rd day of the 3rd lunar month",
     "qingmingTitle": "Qingming Festival reminder",
     "qingmingToggleAria": "Enable Qingming reminders",
@@ -3563,14 +3664,86 @@
     "reminderLeadTime": "Reminder before an event",
     "saveSettings": "Save settings",
     "saveSuccess": "Notification settings saved.",
+    "seeAll": "See all",
     "sendError": "Could not send the email",
     "sendTestEmail": "Send test email",
+    "show": "Filter notifications",
+    "someone": "A member",
     "testSent": "Test email sent to {recipients}.",
     "title": "Notifications",
+    "titleUnread": "Notifications, {count} unread",
     "told": {
-      "cemetery_approved": "Your cemetery contribution was approved",
-      "cemetery_rejected": "Your cemetery contribution was not approved",
-      "cemetery_waiting": "A cemetery contribution is waiting for approval"
+      "event_day": {
+        "body": "{family}: {days, plural, =0 {today} =1 {tomorrow} other {in # days}}.",
+        "title": "{what, select, death_anniversary {Memorial day of {name}} birthday {Birthday of {name}} other {{name}}}"
+      },
+      "mention": {
+        "body": "In a post of the family.",
+        "title": "{name} mentioned you"
+      },
+      "comment": {
+        "body": "Open it to read and answer.",
+        "title": "{name} commented on your post"
+      },
+      "comment_other": {
+        "body": "On a post you commented on.",
+        "title": "{name} commented too"
+      },
+      "reaction": {
+        "body": "To your post.",
+        "title": "{name} reacted"
+      },
+      "proposal_edit": {
+        "body": "{name} proposes a change to the record of {person}.",
+        "title": "A record has a proposal"
+      },
+      "proposal_self": {
+        "body": "{name} says they are {person}.",
+        "title": "Someone claims their record"
+      },
+      "proposal_approved": {
+        "body": "{about, select, self {You are {person}.} other {The record of {person} was changed.}} {note}",
+        "title": "Your proposal was approved"
+      },
+      "proposal_rejected": {
+        "body": "{about, select, self {You are {person}.} other {The record of {person}.}} {note}",
+        "title": "Your proposal was not approved"
+      },
+      "invitation_used": {
+        "body": "{name} joined {family} with your invitation.",
+        "title": "Someone joined the family"
+      },
+      "group_joined": {
+        "body": "{name} joined the group {group}.",
+        "title": "Someone joined your group"
+      },
+      "cemetery_waiting": {
+        "body": "{place}",
+        "title": "A cemetery contribution waits for you"
+      },
+      "cemetery_approved": {
+        "body": "{place} {note}",
+        "title": "Your cemetery contribution was approved"
+      },
+      "cemetery_rejected": {
+        "body": "{place} {note}",
+        "title": "Your cemetery contribution was not approved"
+      }
+    },
+    "unread": "Unread",
+    "group": {
+      "cemeteries": "Cemeteries",
+      "days": "Memorial days, events",
+      "people": "New people",
+      "posts": "Posts",
+      "records": "Record proposals"
+    },
+    "groupHint": {
+      "cemeteries": "When a contribution waits for you, or yours is answered.",
+      "days": "7 days and 1 day ahead.",
+      "people": "When someone uses your invitation or joins your group.",
+      "posts": "When someone mentions you, comments or reacts.",
+      "records": "When a proposal waits for you, or yours is answered."
     }
   },
   "personCard": {

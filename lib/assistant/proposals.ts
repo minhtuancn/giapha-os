@@ -23,12 +23,16 @@ export type Fields = Record<string, string | number | boolean | null>;
 /** What became of a proposal: the person it wrote to, or null when the user set it aside. */
 export interface Done {
   person: Pick<Option, "id" | "generation" | "branch_id"> | null;
+  /** An event was saved, which is no person. */
+  event?: true;
 }
 
 /** A change the assistant suggests. Nothing is saved until the user agrees to it. */
 export type Proposal = { id: string; done?: Done } & (
   | { kind: "add"; person: Fields; links: Array<Who & { role: LinkRole }>; same: Option[] }
-  | { kind: "change"; who: Who; fields: Fields }
+  /** `review`: from someone who may not edit; it goes to those who may. */
+  | { kind: "change"; who: Who; fields: Fields; review?: true }
+  | { kind: "event"; event: EventFields }
   /** `other` is the parent, spouse or child of `who`. */
   | { kind: "link"; role: LinkRole; who: Who; other: Who }
 );
@@ -55,6 +59,11 @@ export const details = z.object({
   occupation_detail: text(300),
   note: text(2000),
 });
+/** An event as its form sends it; models say `date`. */
+export const eventFields = z
+  .object({ name: z.string().trim().min(1).max(255), date: z.preprocess(blank, z.iso.date().optional()), lunar_day: number(1, 30), lunar_month: number(1, 12), location: text(300), content: text(2000) })
+  .transform(({ date, ...event }) => ({ ...event, ...(date && { event_date: date }) }));
+export type EventFields = z.infer<typeof eventFields>;
 export type Details = z.infer<typeof details>;
 
 /** Both calendars, as the member form stores them. Says what is wrong with a date that cannot be. */

@@ -391,6 +391,8 @@
       "localHelp": "优先使用，家谱数据不会离开您的机器。",
       "localTitle": "自有机器上的模型",
       "model": "模型名称",
+      "on": "允许助手使用此模型",
+      "onHint": "关闭后仍保留地址和密钥。使用自有密钥的家族不受影响。",
       "openPlatform": "打开系统 AI 设置",
       "platformHelp": "仅在自有机器无响应时使用，不会发送在世者的姓名。",
       "platformTitle": "外部服务",
@@ -729,6 +731,21 @@
       "unblock": "解除封锁",
       "unlinkSuccess": "成员关联已解除。",
       "you": "您"
+    },
+    "aiUsage": {
+      "day": "日期",
+      "families": "按家族",
+      "models": "按模型",
+      "none": "近 30 天没有提问。",
+      "own": "使用自有密钥",
+      "people": "按用户",
+      "perDay": "每日提问",
+      "privacy": "仅统计次数，不显示提问内容。",
+      "questions": "提问",
+      "table": "以表格查看",
+      "title": "近 30 天使用情况",
+      "tokens": "令牌",
+      "unknown": "未知"
     }
   },
   "age": {
@@ -885,16 +902,22 @@
     "changeTitle": "修改{name}的资料",
     "choose": "请选择正确的{name}",
     "close": "关闭助手",
+    "commands": "快捷命令",
     "dateUnknown": "日期不详",
     "delete": "删除对话：{title}",
     "dismiss": "跳过",
     "dismissed": "已跳过",
+    "eventTitle": "创建活动 {name}",
     "field": {
       "birth": "出生",
       "birth_order": "排行",
+      "content": "内容",
+      "date": "日期",
       "death": "去世",
       "full_name": "新姓名",
       "gender": "性别",
+      "location": "地点",
+      "lunarDate": "农历日期",
       "lunarDeath": "忌日（农历）",
       "note": "备注",
       "occupation_detail": "职业",
@@ -902,7 +925,8 @@
       "place_of_birth": "出生地"
     },
     "female": "女",
-    "intro": "用您自己的话讲述亲人的情况，助手会先填好内容，经您确认后才保存。您也可以询问族谱中的问题。",
+    "forget": "删除记忆：{content}",
+    "intro": "用您自己的话讲述亲人，助手会先填好供您核对。您也可以询问家谱。",
     "left": "本月还可提问 {count} 次。",
     "linkTitle": "关联{name}与{other}",
     "male": "男",
@@ -912,6 +936,7 @@
     "notFound": "族谱中尚无此人，暂不关联。",
     "notice": "助手可能出错，保存前请核对。",
     "open": "打开资料",
+    "openEvents": "打开活动",
     "placeholder": "讲述或询问家族情况……",
     "problem": {
       "NOT_CONFIGURED": "助手尚未设置，请家族管理员在设置中开启。",
@@ -919,6 +944,9 @@
       "RATE_LIMITED": "提问太快了，请等一分钟再试。",
       "UNAVAILABLE": "助手暂时无法回答，请几分钟后重新发送。"
     },
+    "remembered": "助手记住的内容",
+    "rememberedHint": "仅您可见。说“请记住……”或输入 /remember 添加。",
+    "reviewTitle": "建议修改 {name} 的资料",
     "role": {
       "child": "子女：",
       "parent": "父母：",
@@ -931,22 +959,84 @@
       "CONFLICT": "该信息已存在，或该子女已有父母双方。",
       "FORBIDDEN": "您没有修改族谱的权限。",
       "OTHER": "保存失败，请重试。",
-      "PLAN_LIMIT": "当前套餐的人数或代数已达上限。"
+      "PLAN_LIMIT": "当前套餐的人数或代数已达上限。",
+      "TOO_MANY": "该资料已有许多建议待审核。",
+      "UNCHANGED": "资料已是如此。"
     },
     "saved": "已保存",
     "saving": "正在保存……",
     "send": "发送",
-    "suggestion": {
-      "add": "添加阮文安，男，1950 年出生，是……的孩子",
-      "days": "下个月有哪些忌日？",
-      "missing": "族谱还缺少哪些信息？",
-      "related": "我该怎么称呼阮文安？"
-    },
+    "sendOn": "发送",
+    "sent": "已发送，等待审核",
+    "slashHint": "输入 / 选择快捷命令，例如 /days 30。",
     "talks": "对话记录",
     "thinking": "正在查阅族谱……",
     "title": "族谱助手",
     "waiting": "请先选择或保存{name}。",
-    "who": "人物："
+    "who": "人物：",
+    "suggest": {
+      "about": "介绍一下 {name}",
+      "days": "下个月有哪些忌日？",
+      "fill": "{name} 出生于 ",
+      "memorial": "{name} 的忌日是 {date}，需要准备什么？",
+      "missing": "家谱还缺少哪些信息？",
+      "numbers": "家族有多少人、多少代？",
+      "parents": "{name} 的父母是 ",
+      "related": "我该怎么称呼 {name}？"
+    },
+    "commandHint": {
+      "add": "添加成员",
+      "days": "即将到来的忌日和生日",
+      "event": "创建活动",
+      "find": "查找某人",
+      "grave": "某人的墓在哪里",
+      "link": "关联父母、配偶、子女",
+      "missing": "缺少的信息",
+      "numbers": "人数与代数",
+      "related": "两人如何称呼",
+      "remember": "让助手记住",
+      "update": "修改某人的资料"
+    },
+    "command": {
+      "birthday": "{name} 生日",
+      "born": "生于 {date}",
+      "children": "子女 {names}",
+      "days": "未来 {days} 天：",
+      "died": "卒于 {date}",
+      "editorsOnly": "只有家族管理员或编辑可以使用此命令。",
+      "found": "找到 {count} 人：",
+      "generation": "第 {count} 代",
+      "inDays": "{count, plural, =0 {今天} =1 {明天} other {还有 # 天}}",
+      "lunar": "忌日农历 {date}",
+      "memorial": "{name} 忌日",
+      "needName": "请在命令后写上姓名。",
+      "needNames": "写一个姓名可知您如何称呼对方，或写两个姓名并用逗号分隔。",
+      "needWords": "请在命令后写明内容。",
+      "nobody": "没有名为 {name} 的人。",
+      "noDays": "未来 {days} 天没有安排。",
+      "noGrave": "尚未记录 {name} 的墓。",
+      "nothingMissing": "没有缺少重要信息。",
+      "notRemembered": "未能记住，可能已满 30 条。",
+      "numbers": "共 {members} 人：男 {men}，女 {women}；在世 {living}，已故 {deceased}。",
+      "occasion": "{name}",
+      "parents": "父母 {names}",
+      "relation": {
+        "calls": "{name}称呼{other}为{word}",
+        "nobody": "没有名为 {name} 的人。",
+        "noPath": "家谱中这两人尚无关联。",
+        "notLinked": "您的账户尚未关联家谱中的任何人。请在“我的账户”页面关联。",
+        "several": "有 {count} 人名为 {name}。请写得更具体："
+      },
+      "remembered": "已记住。可在对话列表中查看或删除。",
+      "spouses": "配偶 {names}",
+      "gap": {
+        "deceased_without_anniversary": "{count} 位已故者没有忌日：",
+        "graves": "{count} 座墓没有坐标",
+        "not_linked_to_anyone": "{count} 人未关联任何人：",
+        "without_birth_year": "{count} 人没有出生年份：",
+        "without_parents": "{count} 人没有父母信息："
+      }
+    }
   },
   "auth": {
     "accountDisabled": "此账户已停用，请联系管理员。",
@@ -3494,6 +3584,7 @@
     "moderation": "内容审核",
     "more": "更多",
     "myFamilies": "我的家谱",
+    "notifications": "我的通知",
     "overview": "概览",
     "places": "主要",
     "plan": "套餐",
@@ -3511,6 +3602,8 @@
   },
   "notifications": {
     "add": "添加",
+    "again": "重试",
+    "all": "全部",
     "channels": {
       "bad_address": "地址必须以 https:// 开头。",
       "bad_chat": "群 ID 必须是数字，或以 @ 开头的群名。",
@@ -3539,6 +3632,10 @@
       "zaloHelp": "粘贴来自 n8n、Make 或其他可将消息转发到 Zalo 群的服务的 webhook 地址。",
       "zaloSecret": "Webhook 地址"
     },
+    "choicesHint": "取消勾选不需要的类别，适用于铃铛和手机。",
+    "choicesTitle": "想接收哪些通知",
+    "clearConfirm": "删除所有已读通知？",
+    "clearRead": "删除已读",
     "days": "{count} 天",
     "daysAgo": "{count} 天前",
     "deleteRecipient": "删除邮箱",
@@ -3551,9 +3648,13 @@
     "hoursAgo": "{count} 小时前",
     "justNow": "刚刚",
     "leadTimeHelp": "选择一个或多个接收通知的时间点。",
+    "loadFailed": "无法加载通知。",
     "loading": "正在加载…",
     "markAllRead": "全部已读",
     "minutesAgo": "{count} 分钟前",
+    "myDescription": "家族最近通知您的内容。",
+    "myTitle": "我的通知",
+    "older": "更早的",
     "qingmingDescription": "在清明节前 7 天及农历三月初三发送扫墓提醒",
     "qingmingTitle": "清明节提醒",
     "qingmingToggleAria": "启用清明提醒",
@@ -3563,14 +3664,86 @@
     "reminderLeadTime": "活动前提醒",
     "saveSettings": "保存设置",
     "saveSuccess": "通知设置已保存。",
+    "seeAll": "查看全部",
     "sendError": "发送邮件时发生错误",
     "sendTestEmail": "发送测试邮件",
+    "show": "筛选通知",
+    "someone": "一位成员",
     "testSent": "测试邮件已发送至 {recipients}。",
     "title": "通知",
+    "titleUnread": "通知，{count} 条未读",
     "told": {
-      "cemetery_approved": "您提交的墓园资料已通过",
-      "cemetery_rejected": "您提交的墓园资料未通过",
-      "cemetery_waiting": "有墓园资料待审核"
+      "event_day": {
+        "body": "{family}：{days, plural, =0 {今天} =1 {明天} other {还有 # 天}}。",
+        "title": "{what, select, death_anniversary {{name} 忌日} birthday {{name} 生日} other {{name}}}"
+      },
+      "mention": {
+        "body": "在家族的一篇帖子中。",
+        "title": "{name} 提到了您"
+      },
+      "comment": {
+        "body": "点击查看并回复。",
+        "title": "{name} 评论了您的帖子"
+      },
+      "comment_other": {
+        "body": "在您评论过的帖子中。",
+        "title": "{name} 也发表了评论"
+      },
+      "reaction": {
+        "body": "对您的帖子。",
+        "title": "{name} 作出了回应"
+      },
+      "proposal_edit": {
+        "body": "{name} 建议修改 {person} 的资料。",
+        "title": "有资料修改建议"
+      },
+      "proposal_self": {
+        "body": "{name} 表示自己是 {person}。",
+        "title": "有人认领自己的资料"
+      },
+      "proposal_approved": {
+        "body": "{about, select, self {您是 {person}。} other {{person} 的资料已修改。}} {note}",
+        "title": "您的建议已通过"
+      },
+      "proposal_rejected": {
+        "body": "{about, select, self {您是 {person}。} other {{person} 的资料。}} {note}",
+        "title": "您的建议未通过"
+      },
+      "invitation_used": {
+        "body": "{name} 通过您的邀请加入了 {family}。",
+        "title": "有人加入家谱"
+      },
+      "group_joined": {
+        "body": "{name} 加入了群组 {group}。",
+        "title": "群组有新成员"
+      },
+      "cemetery_waiting": {
+        "body": "{place}",
+        "title": "有墓园贡献待审核"
+      },
+      "cemetery_approved": {
+        "body": "{place} {note}",
+        "title": "您的墓园贡献已通过"
+      },
+      "cemetery_rejected": {
+        "body": "{place} {note}",
+        "title": "您的墓园贡献未通过"
+      }
+    },
+    "unread": "未读",
+    "group": {
+      "cemeteries": "墓园",
+      "days": "忌日与活动",
+      "people": "新成员",
+      "posts": "帖子",
+      "records": "资料建议"
+    },
+    "groupHint": {
+      "cemeteries": "有贡献待审核，或您的贡献得到答复时。",
+      "days": "提前 7 天和 1 天。",
+      "people": "有人使用您的邀请或加入您的群组时。",
+      "posts": "有人提到您、评论或回应时。",
+      "records": "有建议待审核，或您的建议得到答复时。"
     }
   },
   "personCard": {

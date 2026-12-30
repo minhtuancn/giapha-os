@@ -1,7 +1,11 @@
 /** What the assistant may read and suggest, without a model. */
 jest.mock("server-only", () => ({}));
+jest.mock("@/app/actions/proposals", () => ({ sendProposal: jest.fn() }));
 import { newPerson, resolve, waitingFor } from "@/components/assistant/saveProposal";
 import type { Proposal } from "@/lib/assistant/proposals";
+import { runCommand } from "@/lib/assistant/commands";
+import { readCommand } from "@/lib/assistant/slash";
+import { suggestionsFor } from "@/lib/assistant/suggestions";
 import { runTool, toolList, type ToolContext } from "@/lib/assistant/tools";
 
 const person = (id: string, full_name: string, extra: object = {}) => ({
@@ -59,10 +63,78 @@ describe("reading", () => {
   });
 });
 
+describe("who asks, and where", () => {
+  it("knows the reader and the person whose page is open", async () => {
+    const mine = context({ me: "cuong", viewing: "binh" });
+    expect((await run(mine, "find_person", { name: "tôi" })).people).toMatchObject([{ name: "Nguyễn Văn Cường" }]);
+    expect(JSON.stringify(await run(mine, "how_related", { from: "tôi", to: "người này" }))).toContain("Chú");
+    expect((await run(context(), "how_related", { from: "tôi", to: "Nguyễn Văn Bình" })).error).toContain("chưa nối");
+  });
+
+  it("lists and counts without naming the living to an outside service", async () => {
+    expect(await run(context(), "list_people", { generation: 2, gender: "male" })).toMatchObject({ count: 2, names: ["Nguyễn Văn An (1930)", "Nguyễn Văn Bình (1935)"] });
+    const outside = await run(context({ hideLiving: true }), "list_people", { living: true });
+    expect(outside).toMatchObject({ count: 2, names: [] });
+    expect(await run(context(), "family_numbers", {})).toMatchObject({ members: 6, living: 2 });
+  });
+
+  it("offers questions about what is there", async () => {
+    const found = await suggestionsFor(context({ me: "cuong", viewing: "binh" }));
+    expect(found.slice(0, 2)).toEqual([{ kind: "about", name: "Nguyễn Văn Bình" }, { kind: "related", name: "Nguyễn Văn Bình" }]);
+    expect(await suggestionsFor(context({ me: "cuong" }))).toContainEqual({ kind: "related", name: "Nguyễn Văn Bình" });
+  });
+});
+
+describe("a member who may only propose", () => {
+  it("proposes a whole day of death, which counts its lunar day when approved", async () => {
+    const member = context({ canEdit: false, mayPropose: true });
+    expect(await run(member, "propose_change", { name: "Nguyễn Văn An", death_year: 1990, death_month: 3, death_day: 4 })).toMatchObject({ ok: true });
+    expect(member.proposals).toMatchObject([{ kind: "change", review: true, fields: { death_year: 1990, death_month: 3, death_day: 4, is_deceased: true } }]);
+    expect(Object.keys((member.proposals[0] as { fields: object }).fields).filter((column) => column.startsWith("lunar_"))).toEqual([]);
+  });
+});
+
+describe("commands", () => {
+  const words = (key: string, params?: object) => `${key}${params ? JSON.stringify(params) : ""}`;
+  it("are read with and without accents, in both languages", () => {
+    expect(readCommand("/tìm  Nguyễn Văn An")).toEqual({ command: "find", rest: "Nguyễn Văn An" });
+    expect(readCommand("/days 30")).toEqual({ command: "days", rest: "30" });
+    expect(readCommand("/lạ")).toBeNull();
+    expect(readCommand("Tìm /tim")).toBeNull();
+  });
+
+  it("are answered from the genealogy, and left to a model when it has to be understood", async () => {
+    const mine = context({ me: "cuong" });
+    expect(await runCommand(words, mine, { command: "find", rest: "van an" })).toContain("Nguyễn Văn An");
+    expect(await runCommand(words, mine, { command: "related", rest: "Nguyễn Văn Bình" })).toContain("Chú");
+    expect(await runCommand(words, context(), { command: "related", rest: "Nguyễn Văn Bình" })).toBe('relation.notLinked{"name":"tôi","count":0}');
+    expect(await runCommand(words, mine, { command: "numbers", rest: "" })).toContain('"members":6');
+    expect(await runCommand(words, mine, { command: "missing", rest: "" })).toContain("gap.not_linked_to_anyone");
+    expect(await runCommand(words, mine, { command: "add", rest: "ông Cả" })).toBeNull();
+    expect(await runCommand(words, mine, { command: "add", rest: "" })).toBe("needWords");
+  });
+});
+
 describe("suggesting", () => {
+  it("sends on what a member proposes, in the fields that can be proposed", async () => {
+    const member = context({ canEdit: false, mayPropose: true });
+    expect(toolList(member).map((tool) => tool.function.name).filter((name) => name.startsWith("propose"))).toEqual(["propose_change"]);
+    await run(member, "propose_change", { name: "Nguyễn Văn An", birth_year: 1931 });
+    expect(member.proposals).toMatchObject([{ kind: "change", review: true, fields: { birth_year: 1931 } }]);
+    expect((await run(member, "propose_change", { name: "Nguyễn Văn An", occupation_detail: "Thợ mộc" })).error).toBeTruthy();
+    expect((await run(member, "propose_event", { name: "Họp họ", date: "2027-01-02" })).error).toBeTruthy();
+  });
+
+  it("proposes an event only with a day", async () => {
+    const ctx = context();
+    expect((await run(ctx, "propose_event", { name: "Họp họ" })).error).toBeTruthy();
+    await run(ctx, "propose_event", { name: "Họp họ", date: "2027-01-02", location: "Nhà thờ họ" });
+    expect(ctx.proposals).toMatchObject([{ kind: "event", event: { name: "Họp họ", event_date: "2027-01-02", location: "Nhà thờ họ" } }]);
+  });
+
   it("offers changes only to those who may make them", async () => {
     const reader = context({ canEdit: false });
-    expect(toolList(false).map((tool) => tool.function.name).filter((name) => name.startsWith("propose"))).toEqual([]);
+    expect(toolList(reader).map((tool) => tool.function.name).filter((name) => name.startsWith("propose"))).toEqual([]);
     expect((await run(reader, "propose_person", { full_name: "A", gender: "male" })).error).toBeTruthy();
     expect(reader.proposals).toEqual([]);
   });

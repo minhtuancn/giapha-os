@@ -66,7 +66,7 @@ it("changes a record only once an editor approves, with the lunar date following
   expect([person.birth_day, person.birth_month, person.birth_year]).toEqual([3, 2, 1980]);
   expect([person.lunar_birth_day, person.lunar_birth_month, person.lunar_birth_year]).toEqual([17, 12, 1979]);
   expect(person.generation).toBeNull();
-  const { data: told } = await db().from("notifications").select("user_id").eq("type", "person_proposal").in("user_id", [EDITOR, MEMBER]).execute();
+  const { data: told } = await db().from("notifications").select("user_id").in("type", ["proposal_edit", "proposal_approved"]).in("user_id", [EDITOR, MEMBER]).execute();
   expect(told!.map((row: { user_id: string }) => row.user_id).sort()).toEqual([EDITOR, MEMBER].sort());
 });
 

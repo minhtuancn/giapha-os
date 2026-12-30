@@ -93,6 +93,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Từ nửa đêm đến 7 giờ sáng, ngày giỗ và sinh nhật của hôm nay bị báo là "Ngày mai"; nay luôn tính theo giờ Việt Nam.
 - Tạo nhóm trong dòng họ luôn báo lỗi; nay tạo được. Thông báo nhắc tên không còn hiện mã tài khoản mà hiện tên người.
 - Bài của nhóm kín không còn lọt ra bảng tin của cả họ; bài bị ẩn không còn hiện ở trang nhóm và thư viện ảnh của nhóm.
 - Nút xem cây từ hồ sơ mộ nay mở đúng người đó.

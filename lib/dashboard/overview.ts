@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getDb } from "@/lib/db";
-import { dayInVietnam, localDay } from "@/lib/events/day";
+import { dayInVietnam, localDay, todayInVietnam } from "@/lib/events/day";
 import { nextAncestorDay } from "@/lib/family/ancestorDay";
 import { generationsOf } from "@/lib/tree/generations";
 import type { Person } from "@/types";
@@ -86,14 +86,14 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
       subject: event.type === "death_anniversary" && event.personId ? `person:${event.personId}` : event.type === "custom_event" && event.eventId ? `custom:${event.eventId}` : null,
       occursOn: localDay(event.nextOccurrence),
     }));
-  const now = new Date();
+  const now = todayInVietnam();
   const today = localDay(now);
   for (const { id, title, event_date } of (familyEvents.data ?? []) as Array<{ id: string; title: string; event_date: string | Date }>) {
     const day = dayInVietnam(event_date);
     const daysUntil = Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
     if (daysUntil >= 0 && daysUntil <= AHEAD) events.push({ id: `event-${id}`, personId: null, name: title, date: day.split("-").reverse().join("/"), type: "custom_event", daysUntil, subject: `event:${id}`, occursOn: day });
   }
-  const founder = nextAncestorDay(family.gio_to_lunar_month ?? 1, family.gio_to_lunar_day ?? 12);
+  const founder = nextAncestorDay(family.gio_to_lunar_month ?? 1, family.gio_to_lunar_day ?? 12, now);
   if (founder && founder.daysUntil <= AHEAD) events.push({ id: "gio-to", personId: null, name: family.gio_to_name || ancestorDay, date: founder.label, type: "death_anniversary", daysUntil: founder.daysUntil, subject: "founder", occursOn: localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + founder.daysUntil)) });
   events.sort((a, b) => a.daysUntil - b.daysUntil);
 

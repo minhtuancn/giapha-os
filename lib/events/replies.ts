@@ -18,7 +18,9 @@ export async function isOccasion(familyId: string, { subject, occursOn }: Occasi
   const day = /^\d{4}-\d{2}-\d{2}$/.test(occursOn) ? new Date(`${occursOn}T00:00:00Z`) : null;
   if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== occursOn) return false;
   const now = Date.now();
-  if (occursOn < dayInVietnam(now - 86_400_000) || occursOn > dayInVietnam(now + 400 * 86_400_000)) return false;
+  if (occursOn < dayInVietnam(now - 86_400_000)) return false;
+  // An event has its own date, however far away; the others come back every year.
+  if (!subject.startsWith("event:") && occursOn > dayInVietnam(now + 400 * 86_400_000)) return false;
   if (subject === "founder") return true;
   const [, kind, id] = /^(event|custom|person):([0-9a-f-]{36})$/.exec(subject) ?? [];
   if (!kind) return false;

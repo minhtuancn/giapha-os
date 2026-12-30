@@ -2,6 +2,7 @@
 import { getDb } from "@/lib/db";
 import { feedPage } from "@/lib/feed/page";
 import { anythingSince } from "@/lib/feed/activity";
+import { familyOverview } from "@/lib/dashboard/overview";
 import { onThisDay } from "@/lib/dashboard/onThisDay";
 import { dayInVietnam } from "@/lib/events/day";
 import { isOccasion, repliesFor } from "@/lib/events/replies";
@@ -115,6 +116,13 @@ it("answers only to days of the own family", async () => {
   const idOf = async (family: string) => ((await getDb().from("persons").select("id").eq("family_id", family).limit(1).execute()).data as Array<{ id: string }>)[0].id;
   expect(await isOccasion(FAMILY, { subject: `person:${await idOf(FAMILY)}`, occursOn: today })).toBe(true);
   expect(await isOccasion(FAMILY, { subject: `person:${await idOf(OTHER)}`, occursOn: today })).toBe(false);
+  // An event is planned as early as one likes, and answered to on its own date only.
+  await insert("family_events", { family_id: FAMILY, title: "Đại hội dòng họ", event_type: "reunion", event_date: "2099-05-01T00:00:00Z" });
+  const { data: far } = await getDb().from("family_events").select("id").eq("family_id", FAMILY).eq("title", "Đại hội dòng họ").single();
+  const subject = `event:${(far as { id: string }).id}`;
+  expect(await isOccasion(FAMILY, { subject, occursOn: "2099-05-01" })).toBe(true);
+  expect(await isOccasion(FAMILY, { subject, occursOn: "2099-05-02" })).toBe(false);
+  expect(await isOccasion(FAMILY, { subject: "founder", occursOn: "2099-05-01" })).toBe(false);
   expect(await isOccasion(FAMILY, { subject: "founder", occursOn: "2020-01-01" })).toBe(false);
   expect(await isOccasion(FAMILY, { subject: "founder", occursOn: "2026-02-31" })).toBe(false);
   expect(await isOccasion(FAMILY, { subject: "anything", occursOn: today })).toBe(false);
@@ -127,4 +135,20 @@ it("remembers this day of earlier years", async () => {
   await insert("family_events", { family_id: FAMILY, title: "Họp họ năm ngoái", event_type: "reunion", event_date: "2025-08-21T00:00:00Z" });
   expect((await onThisDay({ id: FAMILY, slug: "x" }, now)).map(({ kind, title, years }) => [kind, title, years])).toEqual([["event", "Họp họ năm ngoái", 1], ["birth", "Cụ sinh hôm nay", 106]]);
   expect(await onThisDay({ id: OTHER, slug: "x" }, now)).toEqual([]);
+});
+
+it("counts the days from the date in Vietnam, not from that of the server", async () => {
+  // One in the morning of 11 October in Vietnam; still the 10th in UTC.
+  jest.useFakeTimers({ now: new Date("2026-10-10T18:00:00Z"), doNotFake: ["nextTick", "setImmediate", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "queueMicrotask"] });
+  try {
+    const event = (title: string, event_date: string) => ({ family_id: FAMILY, title, event_type: "reunion", event_date });
+    await insert("family_events", [event("Hôm qua", "2026-10-10T00:00:00Z"), event("Hôm nay", "2026-10-11T00:00:00Z")]);
+    await insert("persons", { full_name: "Sinh nhật hôm nay", gender: "male", family_id: FAMILY, birth_year: 1990, birth_month: 10, birth_day: 11, is_deceased: false });
+    const { events } = await familyOverview({ id: FAMILY }, "Giỗ tổ");
+    const days = Object.fromEntries(events.map(({ name, daysUntil }) => [name, daysUntil]));
+    expect(days).toMatchObject({ "Hôm nay": 0, "Sinh nhật hôm nay": 0 });
+    expect(days).not.toHaveProperty("Hôm qua");
+  } finally {
+    jest.useRealTimers();
+  }
 });

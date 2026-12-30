@@ -17,16 +17,22 @@ const KEYS: Record<string, Step> = {
 const EYES = 1.62;
 const SPEED = 3;
 
+/** Where somebody on foot begins, and where they can go. */
+export interface WalkGround {
+  start: { x: number; z: number; yaw: number; pitch: number };
+  free: (x: number, z: number) => boolean;
+  /** Straight into something one is to walk around: which way to step aside. */
+  around?: (x: number, z: number) => -1 | 0 | 1;
+}
+
 interface WalkProps {
-  layout: CemeteryLayout;
+  ground: WalkGround;
   /** Buttons held down on the screen. */
   held: RefObject<Set<Step>>;
-  /** The grave to stand in front of; from the gate when there is none. */
-  selected: CemeteryLayout["spots"][number] | undefined;
 }
 
 /** Through the cemetery on foot: around the graves, not through them, and not close to those of others. */
-export default function Walk({ layout, held, selected }: WalkProps) {
+export default function Walk({ ground, held }: WalkProps) {
   const camera = useThree((state) => state.camera);
   const canvas = useThree((state) => state.gl.domElement);
   const invalidate = useThree((state) => state.invalidate);
@@ -43,11 +49,11 @@ export default function Walk({ layout, held, selected }: WalkProps) {
   }, [camera, invalidate]);
 
   useEffect(() => {
-    if (selected) camera.position.set(selected.x, EYES, selected.z + 3.1);
-    else camera.position.set(0, EYES, layout.depth / 2 + 4);
-    look.current = { yaw: 0, pitch: selected ? -0.14 : 0 };
+    const { x, z, yaw, pitch } = ground.start;
+    camera.position.set(x, EYES, z);
+    look.current = { yaw, pitch };
     turn.current();
-  }, [camera, layout, selected]);
+  }, [camera, ground]);
 
   useEffect(() => {
     const keys = pressed.current;
@@ -114,11 +120,11 @@ export default function Walk({ layout, held, selected }: WalkProps) {
     const { x, z } = walker.position;
     const nextX = x + (Math.cos(yaw) * aside - Math.sin(yaw) * ahead) * length;
     const nextZ = z - (Math.sin(yaw) * aside + Math.cos(yaw) * ahead) * length;
-    // Slide along whatever is in the way.
-    const toX = free(layout, nextX, z) ? nextX : x;
-    const toZ = free(layout, toX, nextZ) ? nextZ : z;
-    // Straight into the altar behind the gate: walk around it.
-    const around = layout.altarZ !== null && toZ === z && nextZ !== z && Math.abs(z - layout.altarZ) < 2 && Math.abs(toX) < layout.altarHalf + 0.4 ? (toX < 0 ? -length : length) : 0;
+    // Slide along whatever is in the way; whoever began between two close graves can step out.
+    const stuck = !ground.free(x, z);
+    const toX = stuck || ground.free(nextX, z) ? nextX : x;
+    const toZ = stuck || ground.free(toX, nextZ) ? nextZ : z;
+    const around = toZ === z && nextZ !== z ? (ground.around?.(toX, z) ?? 0) * length : 0;
     walker.position.set(toX + around, EYES, toZ);
     invalidate();
   });
@@ -126,6 +132,14 @@ export default function Walk({ layout, held, selected }: WalkProps) {
 }
 
 const GATE = 2;
+
+/** The cemetery laid out by its plan. From the gate, or from the grave that was chosen. */
+export const layoutGround = (layout: CemeteryLayout, selected: CemeteryLayout["spots"][number] | undefined): WalkGround => ({
+  start: selected ? { x: selected.x, z: selected.z + 3.1, yaw: 0, pitch: -0.14 } : { x: 0, z: layout.depth / 2 + 4, yaw: 0, pitch: 0 },
+  free: (x, z) => free(layout, x, z),
+  // The altar behind the gate.
+  around: (x, z) => (layout.altarZ !== null && Math.abs(z - layout.altarZ) < 2 && Math.abs(x) < layout.altarHalf + 0.4 ? (x < 0 ? -1 : 1) : 0),
+});
 
 function free({ width, depth, spots, strangers, built, altarZ, altarHalf }: CemeteryLayout, x: number, z: number): boolean {
   const [halfWidth, halfDepth] = [width / 2 - 0.6, depth / 2];

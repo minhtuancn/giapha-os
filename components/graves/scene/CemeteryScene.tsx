@@ -4,7 +4,6 @@ import { CameraControls, CameraControlsImpl, Html, Instance, Instances, useTextu
 import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
 import { type RefObject, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { RepeatWrapping } from "three";
-import { createCanvasTexture, pageFont } from "@/components/three/canvasText";
 import type { Light } from "@/components/three/light";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import { type CemeteryLayout, layoutCemetery, layoutPlan, MONUMENT_DEPTH, type PlacedTomb } from "@/lib/graves/cemetery";
@@ -13,33 +12,28 @@ import type { Plan } from "@/lib/graves/plan";
 import type { AreaDesign } from "@/lib/graves/design";
 import { isForTwo, type Region, tombSize } from "@/lib/graves/tomb";
 import Altar from "./Altar";
-import { CurvedRoof, paleStone } from "./Architecture";
 import Fence from "./Fence";
+import Gate, { GATES } from "./Gate";
 import Floor, { NorthStone } from "./Floor";
 import { Monument, StarStones } from "./Monument";
 import Tomb from "./Tomb";
-import { useStone } from "./TombParts";
+import { Meadow, Sky, SKY, Trees } from "./Nature";
 import type { Visitor } from "@/lib/graves/visitors";
 import type { Pose } from "@/hooks/useVisitors";
 import Visitors from "./Visitors";
-import Walk, { type Step } from "./Walk";
+import Walk, { layoutGround, type Step } from "./Walk";
 
 /** From a corner, straight from above, in through the gate, on foot, or from grave to grave. */
 export type CemeteryView = "overview" | "above" | "gate" | "altar" | "walk" | "tour";
 
-const SKY: Record<Light, { air: string; from: string; ground: string; glow: number; sun: string; strength: number; at: [number, number, number] }> = {
-  day: { air: "#cfe3ea", from: "#ffffff", ground: "#8a9a6a", glow: 1.3, sun: "#fff0d6", strength: 2.4, at: [18, 26, 16] },
-  dusk: { air: "#eebd97", from: "#ffd9bd", ground: "#6f6a58", glow: 0.9, sun: "#ff9d5c", strength: 2.6, at: [-26, 11, 18] },
-  night: { air: "#141c2e", from: "#7d8fc0", ground: "#1d2a22", glow: 0.9, sun: "#a9bdf0", strength: 0.7, at: [18, 26, 16] },
-};
-const FOV = 42;
+export const FOV = 42;
 /** Metres in front of the altar from which its words can be read. */
 const ALTAR_VIEW = 5.6;
 const PLAIN = { width: null, length: null, height: null, color: null, bench: false, roof: null };
 /** With more graves than this the names would cover each other. */
-const MAX_NAMES = 60;
+export const MAX_NAMES = 60;
 
-interface CemeterySceneProps {
+export interface CemeterySceneProps {
   title: string;
   tombs: PlacedTomb[];
   selectedId: string | null;
@@ -84,64 +78,8 @@ function treePositions(width: number, depth: number) {
   return positions;
 }
 
-const FOLIAGE = [
-  { position: [0, 2.5, 0], size: 1.15, color: "#5d8f4e" },
-  { position: [0.7, 2.1, 0.3], size: 0.8, color: "#6c9d58" },
-  { position: [-0.6, 2.2, -0.35], size: 0.85, color: "#4f8047" },
-] as const;
-
-function Trees({ width, depth }: { width: number; depth: number }) {
-  const trees = useMemo(() => treePositions(width, depth), [width, depth]);
-  return (
-    <>
-      <Instances limit={60} castShadow>
-        <cylinderGeometry args={[0.12, 0.2, 2, 8]} />
-        <meshStandardMaterial color="#6b4a2f" roughness={1} />
-        {trees.map(({ x, z, size }) => (
-          <Instance key={`${x}`} position={[x, size, z]} scale={size} />
-        ))}
-      </Instances>
-      <Instances limit={180} castShadow>
-        <icosahedronGeometry args={[1, 2]} />
-        <meshStandardMaterial roughness={1} />
-        {trees.flatMap(({ x, z, size }) =>
-          FOLIAGE.map(({ position: [dx, y, dz], size: leaf, color }) => (
-            <Instance key={`${x}${dx}`} position={[x + dx * size, y * size, z + dz * size]} scale={leaf * size} color={color} />
-          )),
-        )}
-      </Instances>
-    </>
-  );
-}
-
-/** Stone gates in the north, glazed ones around Huế, plain red tiles in the south. */
-const GATES: Record<Region, { post: string; wall: string; roof: string; ridge: string; lift: number; tiled: boolean }> = {
-  north: { post: "#aeb8ba", wall: "#b9c0bf", roof: "#98a3a6", ridge: "#828d90", lift: 0.42, tiled: false },
-  central: { post: "#efe4cd", wall: "#e3d6bb", roof: "#d59a2f", ridge: "#2f7f86", lift: 0.5, tiled: true },
-  south: { post: "#f3efe6", wall: "#e8e1d4", roof: "#b4472f", ridge: "#8f3524", lift: 0.08, tiled: true },
-};
-
 /** Low wall with the gate that carries the name of the cemetery. */
 function Enclosure({ title, region, fence, width, depth, gateless }: { title: string; region: Region; fence: AreaDesign["fence"]; width: number; depth: number; gateless: boolean }) {
-  const { wood } = useStone();
-  const sign = useMemo(
-    () =>
-      createCanvasTexture(1024, 160, (context) => {
-        context.fillStyle = "#4a1c14";
-        context.fillRect(0, 0, 1024, 160);
-        context.strokeStyle = "#d9a441";
-        context.lineWidth = 6;
-        context.strokeRect(10, 10, 1004, 140);
-        context.fillStyle = "#f1d08a";
-        context.textAlign = "center";
-        context.textBaseline = "middle";
-        context.font = `700 78px ${pageFont("--font-playfair", "Georgia, serif")}`;
-        context.fillText(title, 512, 84, 950);
-      }),
-    [title],
-  );
-  useEffect(() => () => sign.dispose(), [sign]);
-
   const look = GATES[region];
   const gate = 5;
 
@@ -149,23 +87,9 @@ function Enclosure({ title, region, fence, width, depth, gateless }: { title: st
     <group>
       <Fence design={fence} width={width} depth={depth} opening={gate} wall={look.wall} />
       <group visible={!gateless}>
-      {[-gate / 2, gate / 2].map((x) => (
-        <mesh key={x} position={[x, 1.75, depth / 2]} castShadow>
-          <boxGeometry args={[0.6, 3.5, 0.6]} />
-          <meshStandardMaterial map={paleStone()} color={look.post} roughness={0.8} />
-        </mesh>
-      ))}
-      <mesh position={[0, 3.35, depth / 2]} castShadow>
-        <boxGeometry args={[gate, 0.95, 0.3]} />
-        <meshStandardMaterial map={wood} roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 3.35, depth / 2 + 0.17]}>
-        <planeGeometry args={[4.6, 0.72]} />
-        <meshStandardMaterial map={sign} roughness={0.5} />
-      </mesh>
-      <group position={[0, 0, depth / 2]}>
-        <CurvedRoof width={gate + 2} depth={2} y={3.9} rise={0.75} lift={look.lift} color={look.roof} ridge={look.ridge} tiled={look.tiled} />
-      </group>
+        <group position={[0, 0, depth / 2]}>
+          <Gate title={title} region={region} width={gate} />
+        </group>
       </group>
     </group>
   );
@@ -206,18 +130,12 @@ function Strangers({ places, kind }: { places: CemeteryLayout["strangers"]; kind
 }
 
 function Ground({ width, depth, size, rows, altarZ, floor }: { floor: AreaDesign["floor"]; width: number; depth: number; size: number; rows: number[]; altarZ: number | null }) {
-  const [grass, path] = useTexture(["/textures/grass.webp", "/textures/marble.webp"], (textures) => {
-    const [lawn, stone] = textures as unknown as Array<import("three").Texture>;
-    lawn.wrapS = lawn.wrapT = RepeatWrapping;
-    lawn.repeat.set(40, 40);
+  const path = useTexture("/textures/marble.webp", (stone) => {
     stone.wrapS = stone.wrapT = RepeatWrapping;
   });
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[Math.max(140, size * 1.7), 48]} />
-        <meshStandardMaterial map={grass} color="#dcf5b0" roughness={1} />
-      </mesh>
+      <Meadow radius={Math.max(140, size * 1.7)} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, depth / 2 + 4]} receiveShadow>
         <planeGeometry args={[3, 13]} />
         <meshStandardMaterial map={path} roughness={0.9} />
@@ -254,9 +172,11 @@ function SceneContent({ title, tombs, plan, design, north, region, kind, view, s
     () => ({ id: "", name: "", lines: [], row: 0, order: 0, line: 0, prepared: true, style: design.tomb.style ?? "slab", options: { ...PLAIN, color: design.tomb.color } }),
     [design.tomb],
   );
+  const plants = useMemo(() => treePositions(width, depth), [width, depth]);
   const size = Math.max(width, depth);
   const rows = useMemo(() => [...new Set([...spots, ...strangers, ...built].map(({ z }) => z))], [spots, strangers, built]);
   const selected = spots.find(({ tomb }) => tomb.id === selectedId);
+  const ground = useMemo(() => layoutGround(layout, selected), [layout, selected]);
   // The details cover the right side of a wide view.
   const wide = useThree(({ size }) => size.width > 640);
   const tall = useThree(({ size }) => size.height > size.width);
@@ -323,7 +243,7 @@ function SceneContent({ title, tombs, plan, design, north, region, kind, view, s
 
   return (
     <>
-      <color attach="background" args={[sky.air]} />
+      <Sky light={light} />
       <fog attach="fog" args={[sky.air, Math.max(40, size, above ? high : 0), Math.max(105, size * 2.8, above ? high * 2.5 : 0)]} />
       <hemisphereLight args={[sky.from, sky.ground, sky.glow]} />
       <directionalLight
@@ -350,7 +270,7 @@ function SceneContent({ title, tombs, plan, design, north, region, kind, view, s
       {design.facing !== null && <NorthStone facing={design.facing} label={north} position={[5, 0.02, depth / 2 + 3]} />}
       {kind === "martyrs" && <Monument z={-depth / 2 + 5.5} night={night} />}
       <Enclosure title={title} region={region} fence={design.fence} width={width} depth={depth} gateless={underGate || !design.gate} />
-      <Trees width={width} depth={depth} />
+      <Trees plants={plants} />
       {altarZ !== null && <Altar z={altarZ} design={design.altar} burning={tombs.some(({ burning }) => burning)} night={night} />}
 
       {spots.map(({ tomb, x, z }) => (
@@ -385,7 +305,7 @@ function SceneContent({ title, tombs, plan, design, north, region, kind, view, s
       <Visitors visitors={visitors} layout={layout} selected={selected} walking={walking} poseRef={pose} still={reducedMotion} />
 
       {walking ? (
-        <Walk layout={layout} held={steps} selected={selected} />
+        <Walk ground={ground} held={steps} />
       ) : (
         <CameraControls
           ref={controls}

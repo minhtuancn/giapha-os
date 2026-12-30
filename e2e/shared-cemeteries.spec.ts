@@ -99,6 +99,23 @@ test("a drawing with a path and a gate is reviewed on a map, then seen by all", 
   await guest.goto(editor.url());
   await expect(guest.locator(".leaflet-tooltip", { hasText: "Lối chính" })).toBeVisible();
   await expect(guest.getByRole("button", { name: "Vẽ trên bản đồ" })).toHaveCount(0);
+
+  // The same drawing, built in 3D for anyone.
+  const failures: string[] = [];
+  guest.on("pageerror", (error) => failures.push(error.message));
+  await guest.getByRole("button", { name: "Xem 3D", exact: true }).click();
+  const scene = guest.locator("canvas");
+  await expect(scene).toBeVisible();
+  await expect(guest.locator(".leaflet-container")).toHaveCount(0);
+  await guest.getByRole("button", { name: "Đi bộ thăm mộ" }).click();
+  await expect(guest.getByRole("button", { name: "Đi tới" })).toBeVisible();
+  await guest.getByRole("button", { name: "Dừng đi bộ" }).click();
+  await guest.getByRole("button", { name: "Kiểu xem" }).click();
+  await guest.getByRole("button", { name: "Từ trên cao" }).click();
+  await expect(guest.getByText("Lối chính")).toBeVisible();
+  await guest.getByRole("button", { name: "Bản đồ", exact: true }).click();
+  await expect(guest.locator(".leaflet-container")).toBeVisible();
+  expect(failures).toEqual([]);
 });
 
 test("a family chooses a shared cemetery and its area is linked to it", async ({ browser }) => {

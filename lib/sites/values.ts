@@ -3,6 +3,7 @@
 import { CEMETERY_KINDS, type CemeteryKind, cemeteryKey } from "@/lib/graves/overview";
 import { BOXES, type Drawing, type DrawingChange, type Placed, readShapes, type Shape, turn } from "@/lib/graves/drawing";
 import { isDay } from "@/lib/photos/facts";
+import type { TombOptions, TombStyle } from "@/lib/graves/tomb";
 import { boundaryCenter, type Corner, isLatitude, isLongitude, readBoundary } from "@/lib/graves/plan";
 
 export type ProposalKind = "site" | "details" | "drawing" | "grave" | "photo";
@@ -78,6 +79,10 @@ export interface PublicGrave {
   note: string;
   /** Its sides on the ground, once the way it faces is known. */
   tomb: Omit<Placed, "at"> | null;
+  /** What was built there, as any visitor sees it. */
+  stone: { style: TombStyle; options: TombOptions | null; partnerOnLeft: boolean };
+  /** The grave in whose tomb this person lies too. */
+  liesWith: string | null;
   family: { id: string; name: string } | null;
   /** Whose memorial page the family opened. */
   memorial: string | null;

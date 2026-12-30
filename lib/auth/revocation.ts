@@ -16,7 +16,7 @@ export async function revokeToken(userId: string, token: string, expiresAt: numb
 /** Ends every token handed out until now: the password was changed. */
 export async function revokeAllTokens(userId: string): Promise<void> {
   try {
-    await getRedis().set(all(userId), String(Math.floor(Date.now() / 1000)), "EX", TOKEN_DAYS * 86_400);
+    await getRedis().set(all(userId), String(Date.now()), "EX", TOKEN_DAYS * 86_400);
   } catch (error) {
     // Refresh tokens are gone from the database; only what is left of an access token stays usable.
     console.error("Access tokens could not be revoked:", error);
@@ -24,10 +24,11 @@ export async function revokeAllTokens(userId: string): Promise<void> {
 }
 
 /** Without Redis the signature alone decides, or nobody could sign in. */
-export async function isRevoked(userId: string, token: string, issuedAt: number | undefined): Promise<boolean> {
+export async function isRevoked(userId: string, token: string, claims: { iat?: number; at?: unknown }): Promise<boolean> {
   try {
     const [ended, before] = await getRedis().mget(one(userId, token), all(userId));
-    return Boolean(ended) || (before !== null && (issuedAt ?? 0) < Number(before));
+    const issuedAt = typeof claims.at === "number" ? claims.at : (claims.iat ?? 0) * 1000;
+    return Boolean(ended) || (before !== null && issuedAt <= Number(before));
   } catch {
     return false;
   }

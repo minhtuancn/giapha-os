@@ -20,7 +20,7 @@ export async function verifyLocalToken(token: string): Promise<TokenUser | null>
 
     if (process.env.NEXT_RUNTIME !== "edge") {
       const { isRevoked } = await import("@/lib/auth/revocation");
-      if (await isRevoked(payload.sub, token, payload.iat)) return null;
+      if (await isRevoked(payload.sub, token, payload)) return null;
     }
 
     return {

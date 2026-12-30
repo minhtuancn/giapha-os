@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { type Answer, askerIn, claimPerson } from "@/lib/proposals/server";
 import { actionError } from "@/utils/actionError";
-import { getActiveFamilyId } from "@/utils/auth/family-access";
+import { getScopedDb } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
 
 const text = (value: unknown, longest: number) => String(value ?? "").trim().slice(0, longest);
@@ -25,9 +25,10 @@ export async function updateMyProfile(given: { full_name: string; phone_number: 
   return {};
 }
 
-/** "This is me", in the family being viewed. */
+/** "This is me", in whichever of their families the person belongs to. */
 export async function claimMyself(personId: string): Promise<Answer<{ linked: boolean }>> {
-  const who = await askerIn((await getUser())?.id, await getActiveFamilyId());
+  const { data: person } = await (await getScopedDb()).from("persons").select("family_id").eq("id", String(personId)).maybeSingle();
+  const who = await askerIn((await getUser())?.id, person?.family_id);
   if (!who) return { ok: false, error: "forbidden" };
   const answer = await claimPerson(who, String(personId));
   if (answer.ok) revalidatePath("/dashboard", "layout");

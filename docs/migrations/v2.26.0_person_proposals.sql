@@ -3,7 +3,17 @@
 -- are paused, and accounts without a password. Only additions, which
 -- `prisma db push` makes as well.
 
-ALTER TABLE auth_users ADD COLUMN IF NOT EXISTS has_password BOOLEAN NOT NULL DEFAULT true;
+-- Accounts that Google or Facebook made and nobody changed since have a random
+-- password their owner never saw. Only looked at once, when the column is new.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'auth_users' AND column_name = 'has_password') THEN
+    ALTER TABLE auth_users ADD COLUMN has_password BOOLEAN NOT NULL DEFAULT true;
+    UPDATE auth_users u SET has_password = false
+    WHERE u.updated_at < u.created_at + INTERVAL '1 minute'
+      AND EXISTS (SELECT 1 FROM accounts a WHERE a.user_id = u.id AND a.created_at < u.created_at + INTERVAL '1 minute');
+  END IF;
+END $$;
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS paused_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS invitation_uses (

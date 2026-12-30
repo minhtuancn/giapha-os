@@ -135,10 +135,10 @@ describe("proxy.ts", () => {
     });
 
     test("returns null for a token from before the password was changed", async () => {
-      mockRedisGet.mockResolvedValue([null, "2000"]);
+      mockRedisGet.mockResolvedValue([null, "2000000"]); // milliseconds
       mockJwtVerify.mockResolvedValue({ payload: { sub: "u1", email: "a@b.com", iat: 1999 } });
       expect(await verifyLocalToken("old-token")).toBeNull();
-      mockJwtVerify.mockResolvedValue({ payload: { sub: "u1", email: "a@b.com", iat: 2000 } });
+      mockJwtVerify.mockResolvedValue({ payload: { sub: "u1", email: "a@b.com", iat: 2000, at: 2_000_001 } });
       expect(await verifyLocalToken("new-token")).toEqual({ id: "u1", email: "a@b.com" });
     });
 

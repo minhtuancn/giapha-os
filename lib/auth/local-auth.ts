@@ -59,7 +59,8 @@ export async function generateAccessToken(
   user: AuthUser,
   profileClaims?: Record<string, unknown>,
 ): Promise<string> {
-  const claims: Record<string, unknown> = { sub: user.id, email: user.email };
+  // `at`: iat counts whole seconds, too coarse to tell a token from the one that replaces it.
+  const claims: Record<string, unknown> = { sub: user.id, email: user.email, at: Date.now() };
   if (profileClaims) Object.assign(claims, profileClaims);
   return new SignJWT(claims)
     .setProtectedHeader({ alg: "HS256" })
@@ -166,7 +167,7 @@ export class LocalAuthProvider implements AuthProvider {
       const { payload } = await jwtVerify(token, getJwtSecret());
       if (!payload.sub || !payload.email)
         return { user: null, error: "Invalid token" };
-      if (await isRevoked(payload.sub, token, payload.iat))
+      if (await isRevoked(payload.sub, token, payload))
         return { user: null, error: "Invalid or expired token" };
       return {
         user: { id: payload.sub, email: payload.email as string },

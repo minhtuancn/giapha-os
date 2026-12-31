@@ -132,6 +132,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Thẻ thêm người của trợ lý: khi gia phả đã có người cùng tên, bạn chọn được "Là người đã có" để ghi điều vừa kể (địa chỉ, năm sinh...) vào hồ sơ đó thay vì tạo thêm một người trùng.
 - **Trợ lý gia phả** ghi được địa chỉ nơi ở (một người, cả nhà hoặc cả nhóm), không còn nhét địa chỉ vào ghi chú hay thêm trùng người đã có.
 - Trợ lý sửa cả nhóm (ví dụ con cháu trực hệ theo Công giáo) không còn báo lỗi khi mô hình ghi tôn giáo vào điều kiện lọc.
 - Trợ lý không còn nói "đã đề nghị, bấm Lưu" khi chưa tạo thẻ nào; hỏi "có bao nhiêu công cụ" thì kể đúng các công cụ đang có.

@@ -20,7 +20,6 @@ function isOcrProvider(value: unknown): value is OcrProviderName {
 }
 
 export async function OPTIONS() {
-  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, {
     status: 204,
     headers: getCorsHeaders(new Request("http://localhost"), "GET, PUT, OPTIONS"),

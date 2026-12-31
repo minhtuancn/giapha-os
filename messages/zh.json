@@ -885,7 +885,10 @@
       "parent": "父母：",
       "spouse": "配偶："
     },
+    "sameIs": "已有的{name}：写入该档案",
     "sameName": "族谱中已有 {count} 位同名的人，请核对以免重复：",
+    "sameNew": "新的人，加入族谱",
+    "sameWho": "此人是：",
     "save": "保存",
     "saveAll": "保存全部 {count} 条建议",
     "saveError": {
@@ -897,6 +900,7 @@
       "TOO_MANY": "该资料已有许多建议待审核。",
       "UNCHANGED": "资料已是如此。"
     },
+    "saveToSame": "写入已有档案",
     "saved": "已保存",
     "saving": "正在保存……",
     "send": "发送",

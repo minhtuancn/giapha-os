@@ -885,7 +885,10 @@
       "parent": "Parent:",
       "spouse": "Spouse:"
     },
+    "sameIs": "{name}, already there: write it into that record",
     "sameName": "{count, plural, one {# person} other {# people}} of this name already in the tree. Check that it is not the same person:",
+    "sameNew": "Somebody new, add to the tree",
+    "sameWho": "This person is:",
     "save": "Save",
     "saveAll": "Save all {count} suggestions",
     "saveError": {
@@ -897,6 +900,7 @@
       "TOO_MANY": "This record already has many proposals waiting.",
       "UNCHANGED": "The record already says so."
     },
+    "saveToSame": "Write into the existing record",
     "saved": "Saved",
     "saving": "Saving...",
     "send": "Send",

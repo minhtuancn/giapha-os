@@ -280,6 +280,10 @@ describe("changes of many", () => {
       const ctx = context();
       expect(await run(ctx, "propose_group_change", { group, set: { religion: "Công giáo" } })).toMatchObject({ ok: true, to_change: 4 });
     }
+    // With something else to write, the faith stays a condition: nobody is Catholic yet, so nobody is reached.
+    const kept = context();
+    expect((await run(kept, "propose_group_change", { group: { descendants_of: "cụ Tổ", religion: "Công giáo" }, set: { religion: "Công giáo", address: "Thôn 7" } })).error).toBeTruthy();
+    expect(kept.proposals).toEqual([]);
     const wrong = await run(context(), "propose_group_change", { group: { descendants_of: "cụ Tổ", religion: "đạo lạ" }, set: { religion: "Công giáo" } });
     expect(wrong.error).toContain("set");
   });

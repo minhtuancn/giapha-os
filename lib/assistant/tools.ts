@@ -526,7 +526,9 @@ export const TOOLS = [
     edits: true,
     run: async (context, { group: given, set: { branch, clear: emptied = [], ...rest }, shift_generation: shift, only_empty, whole_family }) => {
       // Models often repeat the faith to write as a condition, which would leave only those who have it already.
-      const group = given.religion && given.religion === rest.religion ? { ...given, religion: undefined } : given;
+      // That is only so when the faith is all that is written: with anything else the condition may be meant.
+      const onlyFaith = Object.entries({ ...rest, branch, shift }).every(([key, value]) => key === "religion" || value === undefined) && !emptied.length;
+      const group = onlyFaith && given.religion && given.religion === rest.religion ? { ...given, religion: undefined } : given;
       if (!isNarrowed(group) && !whole_family) return { error: "Chưa rõ sửa cho nhóm nào, hãy hỏi lại người dùng." };
       const [family, branches, moved] = await Promise.all([familyOf(context), branchesOf(context), branchField(context, branch)]);
       const fields: Fields = { ...cleared(emptied), ...personFields(rest), ...moved.fields };

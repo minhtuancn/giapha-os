@@ -885,7 +885,10 @@
       "parent": "Cha mẹ là",
       "spouse": "Vợ chồng là"
     },
+    "sameIs": "Là {name} đã có: ghi vào hồ sơ đó",
     "sameName": "Gia phả đã có {count} người cùng tên. Kiểm tra để không nhập trùng:",
+    "sameNew": "Người mới, thêm vào gia phả",
+    "sameWho": "Người này là:",
     "save": "Lưu",
     "saveAll": "Lưu cả {count} đề nghị",
     "saveError": {
@@ -897,6 +900,7 @@
       "TOO_MANY": "Hồ sơ này đang có nhiều đề xuất chờ duyệt.",
       "UNCHANGED": "Hồ sơ đã ghi đúng như vậy rồi."
     },
+    "saveToSame": "Ghi vào hồ sơ đã có",
     "saved": "Đã lưu",
     "saving": "Đang lưu...",
     "send": "Gửi",

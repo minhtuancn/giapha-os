@@ -2,7 +2,7 @@
 jest.mock("server-only", () => ({}));
 jest.mock("@/app/actions/proposals", () => ({ sendProposal: jest.fn() }));
 jest.mock("@/app/dashboard/members/[id]/grave/actions", () => ({ upsertGraveRecord: jest.fn() }));
-import { chosenRows, leftOutKey, newPerson, resolve, waitingFor } from "@/components/assistant/saveProposal";
+import { chosenRows, leftOutKey, newPerson, resolve, sameAs, sameKey, toldAbout, waitingFor } from "@/components/assistant/saveProposal";
 import type { Proposal } from "@/lib/assistant/proposals";
 import { runCommand } from "@/lib/assistant/commands";
 import { readCommand } from "@/lib/assistant/slash";
@@ -194,6 +194,20 @@ describe("saving", () => {
     const [proposal] = ctx.proposals;
     expect(waitingFor(proposal, {}, ctx.proposals)).toBe("Trần Thị Lan");
     expect(waitingFor(proposal, { [`${proposal.id}:0`]: "lan2" }, ctx.proposals)).toBeNull();
+  });
+});
+
+describe("a new person who is somebody already there", () => {
+  it("writes what was told into the record the user picked, and waits for no relative", async () => {
+    const ctx = context();
+    await run(ctx, "propose_person", { full_name: "Nguyễn Văn Bình", gender: "male", parents: ["Ai Đó"], address: "Thôn 7", birth_year: 1935 });
+    const [proposal] = ctx.proposals as Array<Extract<Proposal, { kind: "add" }>>;
+    expect(proposal.same).toMatchObject([{ id: "binh" }]);
+    expect(sameAs(proposal, {})).toBeNull();
+    const picks = { [sameKey(proposal)]: "binh" };
+    expect(sameAs(proposal, picks)).toMatchObject({ id: "binh" });
+    expect(waitingFor(proposal, picks, ctx.proposals)).toBeNull();
+    expect(toldAbout(proposal)).toEqual({ address: "Thôn 7", birth_year: 1935 });
   });
 });
 

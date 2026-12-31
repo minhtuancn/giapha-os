@@ -8,6 +8,14 @@ export type Saved = NonNullable<Done["person"]>;
 export type Picks = Record<string, string>;
 
 export const linkKey = (proposal: Proposal, place: number | "who" | "other") => `${proposal.id}:${place}`;
+/** Where the user said that a new person is somebody already in the tree. */
+export const sameKey = (proposal: Proposal) => `${proposal.id}:same`;
+
+type Add = Extract<Proposal, { kind: "add" }>;
+/** The person already in the tree that the user took a new one for, if any. */
+export const sameAs = (proposal: Proposal, picks: Picks): Option | null => (proposal.kind === "add" ? (proposal.same.find(({ id }) => id === picks[sameKey(proposal)]) ?? null) : null);
+/** What was told of a new person, as a correction of the one already there: the name and where they stand stay as they are. */
+export const toldAbout = ({ person }: Add): Fields => Object.fromEntries(Object.entries(person).filter(([key, value]) => !["full_name", "gender", "generation", "branch_id", "is_in_law"].includes(key) && value !== undefined));
 
 type Many = Extract<Proposal, { kind: "many" }>;
 /** Everybody is chosen until the user leaves them out. */
@@ -24,7 +32,7 @@ export function resolve(who: Who, picked: string | undefined, proposals: Proposa
 
 /** Who has to be chosen or saved before this proposal can be. */
 export function waitingFor(proposal: Proposal, picks: Picks, proposals: Proposal[]): string | null {
-  if (proposal.kind === "event" || proposal.kind === "many" || proposal.kind === "unlink") return null;
+  if (proposal.kind === "event" || proposal.kind === "many" || proposal.kind === "unlink" || sameAs(proposal, picks)) return null;
   const people: Array<[Who, number | "who" | "other"]> =
     proposal.kind === "add"
       ? proposal.links.map((link, place) => [link, place])
@@ -102,6 +110,15 @@ export async function saveProposal(proposal: Proposal, picks: Picks, proposals: 
   const chosen = (who: Who, place: number | "who" | "other") => resolve(who, picks[linkKey(proposal, place)], proposals);
   const failed = (code: string | undefined): Result => ({ error: code ?? "UNKNOWN" });
 
+  const existing = sameAs(proposal, picks);
+  if (proposal.kind === "add" && existing) {
+    const fields = toldAbout(proposal);
+    if (Object.keys(fields).length) {
+      const response = await apiClient.patch(`/api/v1/persons/${existing.id}`, fields);
+      if (response.error) return failed(response.error.code);
+    }
+    return { person: { id: existing.id, generation: existing.generation, branch_id: existing.branch_id } };
+  }
   if (proposal.kind === "add") {
     const links = proposal.links.flatMap((link, place) => {
       const person = chosen(link, place);

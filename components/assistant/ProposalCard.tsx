@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useDates } from "@/components/DisplayProvider";
 import type { EventFields, Fields, GraveFields, Proposal, Who } from "@/lib/assistant/proposals";
 import ManyRows from "./ManyRows";
-import { chosenRows, linkKey, type Picks, resolve, stillComing, waitingFor } from "./saveProposal";
+import { chosenRows, linkKey, type Picks, resolve, sameAs, sameKey, stillComing, waitingFor } from "./saveProposal";
 
 const ICONS = { add: UserPlus, change: PencilSimple, many: UsersThree, link: LinkSimple, unlink: LinkBreak, event: CalendarPlus, grave: MapPin };
 const FAITHS = ["buddhist", "catholic", "protestant", "islam", "cao_dai", "hoa_hao", "none", "other"] as const;
@@ -151,11 +151,11 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onU
             {label} <span className="font-semibold text-stone-900 dark:text-stone-100">{value}</span>
           </p>
         ))}
-        {proposal.kind === "add" && proposal.links.map((link, place) => person(link, place, t(`role.${link.role}`)))}
+        {proposal.kind === "add" && !sameAs(proposal, picks) && proposal.links.map((link, place) => person(link, place, t(`role.${link.role}`)))}
         {proposal.kind === "add" && proposal.same.length > 0 && !proposal.done && (
           <div className="flex gap-1.5 rounded-xl bg-amber-50 p-2.5 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
             <Warning weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <div>
+            <div className="min-w-0 flex-1">
               {t("sameName", { count: proposal.same.length })}
               <ul className="mt-1 space-y-0.5">
                 {proposal.same.map((same) => (
@@ -165,6 +165,15 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onU
                   </li>
                 ))}
               </ul>
+              <fieldset className="mt-2 space-y-1">
+                <legend className="font-medium">{t("sameWho")}</legend>
+                {[{ id: "", name: t("sameNew"), about: "" }, ...proposal.same].map((option) => (
+                  <label key={option.id || "new"} className="flex min-h-11 items-center gap-2">
+                    <input type="radio" name={sameKey(proposal)} checked={(picks[sameKey(proposal)] ?? "") === option.id} onChange={() => onPick(sameKey(proposal), option.id)} disabled={busy} className="size-5 accent-teal-600" />
+                    <span>{option.id ? t("sameIs", { name: option.name }) : option.name}{option.about && <span className="text-amber-800/80 dark:text-amber-200/80">, {option.about}</span>}</span>
+                  </label>
+                ))}
+              </fieldset>
             </div>
           </div>
         )}
@@ -201,7 +210,7 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onU
           {waiting && <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{t("waiting", { name: waiting })}</p>}
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={onDismiss} disabled={busy} className="btn-secondary min-h-11 flex-1">{t("dismiss")}</button>
-            <button type="button" onClick={onSave} disabled={busy || waiting !== null || chosen === 0} className="btn-primary min-h-11 flex-1 disabled:opacity-50">{busy ? t("saving") : t(proposal.kind === "change" && proposal.review ? "sendOn" : "save")}{proposal.kind === "many" && !busy && ` (${chosen})`}</button>
+            <button type="button" onClick={onSave} disabled={busy || waiting !== null || chosen === 0} className="btn-primary min-h-11 flex-1 disabled:opacity-50">{busy ? t("saving") : t(proposal.kind === "change" && proposal.review ? "sendOn" : sameAs(proposal, picks) ? "saveToSame" : "save")}{proposal.kind === "many" && !busy && ` (${chosen})`}</button>
           </div>
         </>
       )}

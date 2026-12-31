@@ -19,7 +19,9 @@ concurrency:
 
 jobs:
   update:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    # The query service may turn GitHub's own machines away: set the repository
+    # variable CEMETERIES_RUNS_ON (for example ["self-hosted"]) to read from a runner of yours.
+    runs-on: ${{ fromJSON(vars.CEMETERIES_RUNS_ON || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4

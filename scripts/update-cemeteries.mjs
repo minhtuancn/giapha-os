@@ -17,7 +17,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const SERVICE = "https://qlever.dev/api/osm-planet";
+// The same service at two addresses; QLEVER_URL picks another.
+const SERVICES = process.env.QLEVER_URL ? [process.env.QLEVER_URL] : ["https://qlever.dev/api/osm-planet", "https://qlever.cs.uni-freiburg.de/api/osm-planet"];
+const AGENT = "giapha-os cemetery list (+https://github.com/minhtuancn/giapha-os)";
 const PLACES = new URL("../data/places/vietnam.json", import.meta.url);
 const KNOWN = new URL("../data/places/cemeteries-known.json", import.meta.url);
 const FILE = new URL("../data/places/cemeteries.json", import.meta.url);
@@ -39,10 +41,11 @@ async function ask(name) {
   const kept = cache && join(cache, `${name}.tsv`);
   if (kept && existsSync(kept)) return rows(readFileSync(kept, "utf8"));
   for (let turn = 0; turn < 20; turn++) {
-    const response = await fetch(SERVICE, {
+    const service = SERVICES[turn % SERVICES.length];
+    const response = await fetch(service, {
       method: "POST",
       body: new URLSearchParams({ query: `${PREFIXES}\n${QUESTIONS[name]}` }),
-      headers: { Accept: "text/tab-separated-values" },
+      headers: { Accept: "text/tab-separated-values", "User-Agent": AGENT },
       signal: AbortSignal.timeout(300_000),
     });
     const text = await response.text();
@@ -51,7 +54,11 @@ async function ask(name) {
       return rows(text);
     }
     const wait = Number(text.match(/retry in (\d+)s/)?.[1] ?? 0);
-    if (!wait) throw new Error(`${name}: HTTP ${response.status} ${text.slice(0, 300)}`);
+    if (!wait && turn + 1 < SERVICES.length) {
+      console.log(`${name}: ${service} answered HTTP ${response.status}, trying the next address`);
+      continue;
+    }
+    if (!wait) throw new Error(`${name}: HTTP ${response.status} from ${service}. The service may refuse cloud machines: run the workflow on your own runner (variable CEMETERIES_RUNS_ON).`);
     console.log(`${name}: waiting ${wait + 15} s for the service`);
     await new Promise((done) => setTimeout(done, (wait + 15) * 1000));
   }

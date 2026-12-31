@@ -1013,6 +1013,24 @@
       "none": "Không theo tôn giáo",
       "other": "Tôn giáo khác",
       "protestant": "Tin Lành"
+    },
+    "voice": {
+      "browser": "Nghe bằng trình duyệt",
+      "browserHint": "Nhanh, không phải tải gì. Giọng nói được gửi tới Google hoặc Apple để nhận dạng.",
+      "change": "Đổi cách nghe",
+      "choose": "Bạn muốn trợ lý nghe giọng nói bằng cách nào?",
+      "device": "Nghe ngay trên máy (TinyASR)",
+      "deviceHint": "Giọng nói không rời khỏi máy. Lần đầu tải khoảng 38 MB, sau đó dùng ngay. Chỉ nhận tiếng Việt.",
+      "downloading": "Đang tải mô hình giọng nói {got}/{total} MB, chỉ lần đầu…",
+      "listening": "Đang nghe… Nói xong bấm nút dừng rồi gửi.",
+      "problem": {
+        "denied": "Trình duyệt chưa cho dùng micro. Hãy cho phép micro cho trang này rồi thử lại.",
+        "failed": "Chưa nghe được lúc này. Hãy thử lại hoặc gõ câu hỏi.",
+        "unavailable": "Cách nghe này chưa dùng được trên máy hay trình duyệt này. Hãy chọn cách khác hoặc gõ câu hỏi."
+      },
+      "start": "Nói thay gõ",
+      "starting": "Đang mở micro…",
+      "stop": "Dừng nghe"
     }
   },
   "auth": {

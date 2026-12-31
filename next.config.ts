@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // The speech model on the device: its folder is named for the version, so a copy never goes old.
+        source: "/tinyasr/:version/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/:path*",
         headers: [
           {
@@ -55,7 +60,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), interest-cohort=()",
+            value: "camera=(), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), interest-cohort=()",
           },
           {
             key: "Content-Security-Policy",

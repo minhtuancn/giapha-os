@@ -366,3 +366,16 @@ test("a photo of a family book is read, and what it says goes with the question"
     await expect(panel.getByRole("textbox")).toHaveValue("Đây là trang gia phả");
   }
 });
+
+test("the assistant offers to listen, in the browser or on the device", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Chromium has both ways of listening");
+  const response = await page.goto("/dashboard");
+  expect(response?.headers()["permissions-policy"]).toContain("microphone=(self)");
+  await page.getByRole("banner").getByRole("button", { name: "Trợ lý gia phả" }).click();
+  const panel = page.getByRole("dialog", { name: "Trợ lý gia phả" });
+  await panel.getByRole("button", { name: "Nói thay gõ" }).click();
+  await expect(panel.getByRole("button", { name: /Nghe bằng trình duyệt/ })).toBeVisible();
+  await expect(panel.getByRole("button", { name: /Nghe ngay trên máy/ })).toBeVisible();
+  expect((await page.request.get("/tinyasr/worker.js")).ok()).toBe(true);
+  expect((await page.request.get("/tinyasr/mic.js")).ok()).toBe(true);
+});

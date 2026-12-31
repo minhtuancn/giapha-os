@@ -10,6 +10,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Bảo mật
+- Nâng `glob` (qua next-swagger-doc) lên bản đã vá năm lỗ hổng mức thấp và trung bình; `pnpm audit --prod` không còn cảnh báo nào.
 - Thành viên thường không còn xóa hay thêm được ảnh hồ sơ của người khác qua API; nay cần quyền biên tập, đúng như giao diện.
 - Bỏ địa chỉ ghi thẳng một mục thư viện ảnh với đường dẫn tự khai: xóa mục đó từng xóa được tệp của dòng họ khác.
 - **Đổi mật khẩu** phải nhập mật khẩu cũ; các thiết bị khác bị đăng xuất ngay. Trước đây ai cầm máy đang đăng nhập cũng đổi được mật khẩu.

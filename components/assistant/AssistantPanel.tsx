@@ -301,6 +301,7 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
 
   const startNew = () => {
     shownRef.current++;
+    setDraft(null);
     setAsking(false);
     setReading(false);
     setTalkId(null);
@@ -428,10 +429,10 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
     setPicture(null);
     setMessages((list) => [...list, { role: "user", content: message, proposals: [], ...(sent && { picture: sent }) }]);
     const { data, error } = await askInPieces({ message, conversation_id: talkId, viewing, ...(sent && { picture: sent }) }, (text) => talk === shownRef.current && setDraft(text));
-    setDraft(null);
     onBusy(false);
     // The answer is stored with its own talk and can be opened from the list.
     if (talk !== shownRef.current) return void loadTalks();
+    setDraft(null);
     setAsking(false);
     if (!openRef.current) onNews();
     if (!data) {

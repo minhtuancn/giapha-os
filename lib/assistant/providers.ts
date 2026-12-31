@@ -139,18 +139,22 @@ export async function readPieces(body: ReadableStream<Uint8Array>, onText: (piec
   let content = "";
   let tokens = 0;
   let finish: string | null = null;
+  let ended = false;
   const calls: ToolCall[] = [];
   let rest = "";
   const take = (line: string) => {
     if (!line.startsWith("data:")) return;
     const data = line.slice(5).trim();
+    if (data === "[DONE]") ended = true;
     if (!data || data === "[DONE]") return;
-    let chunk: { choices?: Array<{ delta?: { content?: string | null; tool_calls?: Array<{ index?: number; id?: string; type?: string; function?: { name?: string; arguments?: string } }> }; finish_reason?: string | null }>; usage?: { total_tokens?: number } | null };
+    let chunk: { error?: unknown; choices?: Array<{ delta?: { content?: string | null; tool_calls?: Array<{ index?: number; id?: string; type?: string; function?: { name?: string; arguments?: string } }> }; finish_reason?: string | null }>; usage?: { total_tokens?: number } | null };
     try {
       chunk = JSON.parse(data);
     } catch {
       return;
     }
+    // A service may fail half way and say so in the stream: the answer is then not taken as given.
+    if (chunk.error) throw new Error(`Model failed while answering: ${JSON.stringify(chunk.error).slice(0, 200)}`);
     if (chunk.usage?.total_tokens) tokens = chunk.usage.total_tokens;
     const choice = chunk.choices?.[0];
     if (!choice) return;
@@ -168,14 +172,21 @@ export async function readPieces(body: ReadableStream<Uint8Array>, onText: (piec
       if (part.function?.arguments) call.function.arguments += part.function.arguments;
     }
   };
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    const lines = (rest + decoder.decode(value, { stream: true })).split(/\r?\n/);
-    rest = lines.pop() ?? "";
-    lines.forEach(take);
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const lines = (rest + decoder.decode(value, { stream: true })).split(/\r?\n/);
+      rest = lines.pop() ?? "";
+      lines.forEach(take);
+    }
+    take(rest);
+  } catch (error) {
+    void reader.cancel().catch(() => undefined);
+    throw error;
   }
-  take(rest);
+  // Broken off before it said it was done: not an answer.
+  if (!finish && !ended) throw new Error("Model answer broke off");
   const tool_calls = calls.filter(Boolean).map((call, index) => ({ ...call, id: call.id || `call_${index}` }));
   return {
     turn: { role: "assistant", content: content || null, ...(tool_calls.length && { tool_calls }) },

@@ -106,6 +106,13 @@ describe("an answer in pieces", () => {
     expect(result).toEqual({ turn: { role: "assistant", content: "Ông Tổ", tool_calls: [{ id: "c1", type: "function", function: { name: "find_person", arguments: '{"name":"Tổ"}' } }] }, tokens: 42 });
   });
 
+  it("does not take as an answer one that failed or broke off half way", async () => {
+    const { readPieces } = jest.requireActual("@/lib/assistant/providers");
+    const piece = JSON.stringify({ choices: [{ delta: { content: "Ông" } }] });
+    await expect(readPieces(body(piece, JSON.stringify({ error: { message: "overloaded" } })), () => undefined)).rejects.toThrow("failed while answering");
+    await expect(readPieces(new Response(`data: ${piece}\n\n`).body!, () => undefined)).rejects.toThrow("broke off");
+  });
+
   it("knows an answer that was cut", async () => {
     const { readPieces } = jest.requireActual("@/lib/assistant/providers");
     expect(await readPieces(body(JSON.stringify({ choices: [{ delta: { content: "Dài" }, finish_reason: "length" }] })), () => undefined)).toMatchObject({ cut: true });

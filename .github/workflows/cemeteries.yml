@@ -1,0 +1,50 @@
+name: Cemeteries from the open map
+
+# Once a month, reads the cemeteries, graveyards and tombs of Vietnam from
+# OpenStreetMap (ODbL) with scripts/update-cemeteries.mjs: name, kind, place,
+# area and outline. When the list changed, a pull request carries it, to be
+# looked over and merged like any other change.
+on:
+  schedule:
+    - cron: "0 20 1 * *" # 03:00 in Vietnam on the 2nd of each month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: cemeteries-from-the-open-map
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the open map
+        run: node scripts/update-cemeteries.mjs --cache "$RUNNER_TEMP/osm"
+      - name: Open a pull request when the list changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A new date alone is no change.
+          if [ -z "$(git diff -U0 -- data/places/cemeteries.json | grep '^[+-] ' | grep -v '"asOf"')" ]; then
+            echo "The open map holds nothing new."
+            exit 0
+          fi
+          day=$(date -u +%Y-%m-%d)
+          branch="data/cemeteries-$day"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -qam "data: cemeteries from the open map ($day)"
+          git push -u origin "$branch"
+          summary=$(git diff --stat HEAD~1 -- data/places/cemeteries.json | tail -1)
+          gh pr create --base main --head "$branch" \
+            --title "data: cemeteries from the open map ($day)" \
+            --body "The monthly read of OpenStreetMap (ODbL) by \`scripts/update-cemeteries.mjs\`: cemeteries, graveyards and tombs with their area and outline where the map draws one. ${summary}. Look over the names before merging."

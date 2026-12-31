@@ -1300,6 +1300,7 @@
   "cemeteryFinder": {
     "adopt": "Add to our cemeteries",
     "anyKind": "All",
+    "area": "about {hectares} ha",
     "away": "{km} km away",
     "count": "{count, plural, one {# place} other {# places}} found",
     "description": "Type the name of a cemetery, or a hometown (old and new commune names both work) to see the nearest ones.",
@@ -1309,6 +1310,7 @@
     "nearPlace": "Nearest to {place}, as the crow flies",
     "noLocation": "The location of this device is not available.",
     "nothing": "No cemetery matches. You can add one yourself with the button above.",
+    "onOpenMap": "See on the open map",
     "placeholder": "E.g. liệt sĩ Trường Sơn, or xã Giao Thủy",
     "query": "Cemetery name or hometown",
     "search": "Search",

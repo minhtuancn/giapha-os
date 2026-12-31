@@ -1300,6 +1300,7 @@
   "cemeteryFinder": {
     "adopt": "Thêm vào gia phả",
     "anyKind": "Tất cả",
+    "area": "rộng khoảng {hectares} ha",
     "away": "cách {km} km",
     "count": "Tìm thấy {count} nơi",
     "description": "Gõ tên nghĩa trang, hoặc quê quán (tên xã cũ hay mới đều được) để xem các nghĩa trang gần nhất.",
@@ -1309,6 +1310,7 @@
     "nearPlace": "Gần {place} nhất, tính theo đường chim bay",
     "noLocation": "Không lấy được vị trí của thiết bị.",
     "nothing": "Chưa có nghĩa trang nào khớp. Bạn có thể tự thêm bằng nút Thêm nghĩa trang ở trên.",
+    "onOpenMap": "Xem trên bản đồ mở",
     "placeholder": "VD: liệt sĩ Trường Sơn, hoặc xã Giao Thủy",
     "query": "Tên nghĩa trang hoặc quê quán",
     "search": "Tìm",

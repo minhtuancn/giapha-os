@@ -13,8 +13,12 @@ const file = data as unknown as {
   asOf: string;
   /** Code of the commune, latitude and longitude of its middle. */
   communes: [number, number, number][];
-  /** Name, kind, latitude, longitude, code of the commune, 1 when only the commune is known. */
-  cemeteries: [string, CemeteryKind, number, number, number, 0 | 1][];
+  /**
+   * Name, kind, latitude, longitude, code of the commune, 1 when only the commune is known;
+   * then the area in square metres (0 unknown), the object on the open map ("way/123") and,
+   * when the map draws it, a simplified outline of [latitude, longitude].
+   */
+  cemeteries: [string, CemeteryKind, number, number, number, 0 | 1, number?, string?, [number, number][]?][];
 };
 
 export const DIRECTORY_SOURCE = { name: file.source, url: file.sourceUrl, asOf: file.asOf };
@@ -25,6 +29,12 @@ export interface ListedCemetery extends Coordinates {
   address: string;
   /** Only the commune is known: the coordinates are its middle. */
   approximate: boolean;
+  /** Square metres, as drawn on the open map; null when it is not drawn. */
+  area: number | null;
+  /** Where it is on the open map, to see who drew it and when. */
+  source: string | null;
+  /** The outline drawn on the open map, simplified: [latitude, longitude]. */
+  outline: [number, number][];
   /** Kilometres from the place asked about. */
   km: number | null;
 }
@@ -35,9 +45,20 @@ interface Entry extends Omit<ListedCemetery, "km"> {
 
 let entries: Entry[] | null = null;
 const index = () =>
-  (entries ??= file.cemeteries.map(([name, kind, lat, lng, commune, approximate]) => {
+  (entries ??= file.cemeteries.map(([name, kind, lat, lng, commune, approximate, area, osm, outline]) => {
     const address = communeName(commune) ?? "";
-    return { name, kind, lat, lng, approximate: approximate === 1, address, words: plainWords(`${name} ${address}`) };
+    return {
+      name,
+      kind,
+      lat,
+      lng,
+      approximate: approximate === 1,
+      address,
+      area: area || null,
+      source: osm ? `https://www.openstreetmap.org/${osm}` : null,
+      outline: outline ?? [],
+      words: plainWords(`${name} ${address}`),
+    };
   }));
 
 let middles: Map<string, Coordinates> | null = null;

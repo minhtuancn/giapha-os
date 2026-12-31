@@ -1300,6 +1300,7 @@
   "cemeteryFinder": {
     "adopt": "加入家谱",
     "anyKind": "全部",
+    "area": "约 {hectares} 公顷",
     "away": "距离 {km} 公里",
     "count": "找到 {count} 处",
     "description": "输入墓地名称或籍贯（新旧乡镇名均可），查看最近的墓地。",
@@ -1309,6 +1310,7 @@
     "nearPlace": "距 {place} 最近（直线距离）",
     "noLocation": "无法获取设备位置。",
     "nothing": "没有匹配的墓地。您可以用上方按钮自行添加。",
+    "onOpenMap": "在开放地图上查看",
     "placeholder": "例如：liệt sĩ Trường Sơn 或 xã Giao Thủy",
     "query": "墓地名称或籍贯",
     "search": "搜索",

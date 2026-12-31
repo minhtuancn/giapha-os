@@ -4555,7 +4555,17 @@
     "viewCoupleTree": "Xem gia đình & con cháu",
     "weddingUnknown": "Chưa rõ năm cưới",
     "weddingYear": "Kết hôn",
-    "years": "năm"
+    "years": "năm",
+    "insight": {
+      "ask": "Nhờ trợ lý phân tích",
+      "failed": "Trợ lý chưa trả lời được lúc này. Hãy thử lại sau ít phút.",
+      "notSetUp": "Dòng họ chưa cài trợ lý AI. Hãy nhờ quản trị dòng họ mở trong phần Cài đặt.",
+      "note": "Trợ lý đọc các con số đang hiện ở trang này (không có tên ai) rồi nêu điều nổi bật, điều cần chú ý và việc nên làm.",
+      "quota": "Dòng họ đã dùng hết số câu hỏi của tháng này.",
+      "title": "Trợ lý nhận xét số liệu",
+      "tooFast": "Bạn hỏi hơi nhanh, hãy đợi một phút rồi thử lại.",
+      "waiting": "Đang phân tích…"
+    }
   },
   "time": {
     "birthYear": "Năm sinh",
@@ -4694,6 +4704,7 @@
       "title": "Lời khuyên của trợ lý",
       "waiting": "Đang xem…"
     },
+    "adviceMonth": "Xin lời khuyên cho tháng",
     "apart": "Chênh nhau tối đa",
     "apartYears": "{years} tuổi",
     "avoidedDay": "Ngày {name}: nhiều nhà kiêng việc lớn.",

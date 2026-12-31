@@ -4,7 +4,7 @@ import type { DatabaseAdapter } from "@/lib/db/types";
 import { CHILD_TYPES, MARRIAGE_TYPES } from "@/lib/kinship/links";
 import type { AuthResult } from "@/utils/api/auth";
 import { logAudit } from "@/utils/auditLog";
-import { PERSON_FIELDS, updatePerson } from "./update";
+import { announceUpdate, PERSON_FIELDS, valuesOf } from "./update";
 
 type Row = Record<string, any>;
 interface Link {
@@ -33,7 +33,9 @@ export function factsFrom(keep: Row, drop: Row): Row {
   const facts: Row = {};
   for (const field of PERSON_FIELDS) if (!OWN.has(field) && empty(keep[field]) && !empty(drop[field])) facts[field] = drop[field];
   for (const columns of Object.values(DATES)) {
-    if (columns.every((column) => empty(keep[column])) && columns.some((column) => !empty(drop[column]) && drop[column] !== false)) {
+    // The leap-month flag is false on a record with no date at all, so only the date's own parts say whether it is there.
+    const parts = columns.filter((column) => !column.endsWith("_is_leap_month"));
+    if (parts.every((column) => empty(keep[column])) && parts.some((column) => !empty(drop[column]))) {
       for (const column of columns) facts[column] = drop[column] ?? null;
     }
   }
@@ -77,13 +79,13 @@ export function refusalOf(keepId: string, dropId: string, links: Link[]): MergeR
 /** The links of the other record, moved to the kept one: those it has already, and those between the two, go. */
 export function movedLinks(keepId: string, dropId: string, links: Link[]): { move: Array<{ id: string; person_a: string; person_b: string }>; remove: string[] } {
   const swap = (id: string) => (id === dropId ? keepId : id);
-  const kept = new Set(links.filter(({ person_a, person_b }) => person_a !== dropId && person_b !== dropId).map(({ type, person_a, person_b }) => key(type, person_a, person_b)));
+  const kept = new Set(links.filter(({ person_a, person_b }) => person_a !== dropId && person_b !== dropId).map(({ type, person_a, person_b, marriage_order }) => key(type, person_a, person_b, marriage_order)));
   const move: Array<{ id: string; person_a: string; person_b: string }> = [];
   const remove: string[] = [];
   for (const link of links) {
     if (link.person_a !== dropId && link.person_b !== dropId) continue;
     const [a, b] = [swap(link.person_a), swap(link.person_b)];
-    const named = key(link.type, a, b);
+    const named = key(link.type, a, b, link.marriage_order);
     if (a === b || kept.has(named)) {
       remove.push(link.id);
       continue;
@@ -93,7 +95,8 @@ export function movedLinks(keepId: string, dropId: string, links: Link[]): { mov
   }
   return { move, remove };
 }
-const key = (type: string, a: string, b: string) => (MARRIAGE_TYPES.includes(type) ? `m:${[a, b].sort().join(":")}` : `${type}:${a}:${b}`);
+/** Two marriages of the same two people are one only when they are the same marriage: its order tells them apart. */
+const key = (type: string, a: string, b: string, order: number | null) => (MARRIAGE_TYPES.includes(type) ? `m:${[a, b].sort().join(":")}:${order ?? 1}` : `${type}:${a}:${b}`);
 
 /** Rows that point at a person, as `table.column`, moved to the kept record. */
 const POINTERS: Array<[string, string]> = [
@@ -110,7 +113,6 @@ const POINTERS: Array<[string, string]> = [
   ["grave_records", "caretaker_person_id"],
   ["grave_records", "partner_person_id"],
   ["grave_records", "branch_head_person_id"],
-  ["tuvi_charts", "member_id"],
 ];
 
 /** The adapter answers with an error rather than throwing; in a transaction it has to throw, so that all is undone. */
@@ -129,6 +131,10 @@ async function moveRows(tx: DatabaseAdapter, keepId: string, dropId: string) {
     if (taken.length) await must(tx.from(table).delete().eq(column, dropId).in(other, taken).execute());
     await must(tx.from(table).update({ [column]: keepId }).eq(column, dropId).execute());
   }
+  // One chart a person: the kept one's stays, and the other's goes with the record.
+  const { data: chart } = await must(tx.from("tuvi_charts").select("id").eq("member_id", keepId).limit(1).execute());
+  if ((chart ?? []).length) await must(tx.from("tuvi_charts").delete().eq("member_id", dropId).execute());
+  else await must(tx.from("tuvi_charts").update({ member_id: keepId }).eq("member_id", dropId).execute());
   for (const column of ["source_person_id", "target_person_id"] as const) {
     const other = column === "source_person_id" ? "target_person_id" : "source_person_id";
     const { data } = await must(tx.from("family_links").select(other).eq(column, keepId).execute());
@@ -165,17 +171,12 @@ export async function mergePeople(auth: AuthResult, familyId: string, keepId: st
   const refusal = refusalOf(keepId, dropId, links);
   if (refusal) return { error: refusal };
 
-  // First what the kept record learns, with its own line in the history: harmless should the rest fail.
-  const facts = factsFrom(keep, drop);
+  const facts = valuesOf(factsFrom(keep, drop));
   let person = keep;
-  if (Object.keys(facts).length) {
-    const written = await updatePerson(auth, keep, facts);
-    if ("error" in written) return { error: "DB_ERROR" };
-    person = written.person;
-  }
-
   try {
     await db.transaction(async (tx) => {
+      // What the kept record learns is written with the rest, so that a failure leaves both records as they were.
+      if (Object.keys(facts).length) person = (await must(tx.from("persons").update(facts).eq("id", keepId).select("*").single())).data as Row;
       const { move, remove } = movedLinks(keepId, dropId, links);
       if (remove.length) await must(tx.from("relationships").delete().in("id", remove).execute());
       for (const { id, person_a, person_b } of move) await must(tx.from("relationships").update({ person_a, person_b }).eq("id", id).execute());
@@ -196,6 +197,8 @@ export async function mergePeople(auth: AuthResult, familyId: string, keepId: st
     return { error: "DB_ERROR" };
   }
 
+  // Its history, the caller's other families and the webhooks hear of it only once it is done.
+  if (person !== keep) await announceUpdate(auth, keep, person);
   await logAudit(
     { userId: auth.userId, familyId },
     { personId: dropId, personName: drop.full_name, action: "delete", changes: [{ field: "merged_into", before: drop.full_name ?? null, after: keep.full_name ?? null }] },

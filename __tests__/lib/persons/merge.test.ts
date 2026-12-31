@@ -18,6 +18,15 @@ describe("two records of one person", () => {
     expect(facts).not.toHaveProperty("full_name");
   });
 
+  it("takes a date the kept one lacks, though the database says its leap month is false", () => {
+    const keep = { full_name: "A", birth_year: null, lunar_birth_is_leap_month: false, death_year: null, death_month: null, lunar_death_is_leap_month: false };
+    const drop = { full_name: "A", death_year: 1990, death_month: 4, lunar_death_is_leap_month: false, lunar_birth_is_leap_month: false };
+    const facts = factsFrom(keep, drop);
+    expect(facts).toMatchObject({ death_year: 1990, death_month: 4, lunar_death_is_leap_month: false });
+    expect(facts).not.toHaveProperty("birth_year");
+    expect(facts).not.toHaveProperty("lunar_birth_is_leap_month");
+  });
+
   it("refuses an ancestor, and more than two parents", () => {
     const links = [link("1", "biological_child", "cha", "keep"), link("2", "biological_child", "me", "drop"), link("3", "biological_child", "keep", "con")];
     expect(refusalOf("keep", "drop", links)).toBeNull();
@@ -35,5 +44,10 @@ describe("two records of one person", () => {
       link("6", "marriage", "vo", "keep"),
     ];
     expect(movedLinks("keep", "drop", links)).toEqual({ move: [{ id: "5", person_a: "keep", person_b: "con" }], remove: ["2", "3", "4"] });
+  });
+
+  it("keeps each marriage of the same two people when their order tells them apart", () => {
+    const links = [{ ...link("1", "marriage", "drop", "vo"), marriage_order: 1 }, { ...link("2", "divorced", "drop", "vo"), marriage_order: 2 }, { ...link("3", "marriage", "vo", "keep"), marriage_order: 1 }];
+    expect(movedLinks("keep", "drop", links)).toEqual({ move: [{ id: "2", person_a: "keep", person_b: "vo" }], remove: ["1"] });
   });
 });

@@ -4557,7 +4557,17 @@
     "viewCoupleTree": "查看家庭与后代",
     "weddingUnknown": "结婚年份未知",
     "weddingYear": "结婚",
-    "years": "年"
+    "years": "年",
+    "insight": {
+      "ask": "请助手分析",
+      "failed": "助手暂时无法回答，请几分钟后再试。",
+      "notSetUp": "本家族尚未设置 AI 助手。请家族管理员在设置中开启。",
+      "note": "助手读取本页显示的数字（不含任何姓名），指出亮点、需要注意的地方和下一步可做的事。",
+      "quota": "本家族本月的提问次数已用完。",
+      "title": "助手解读数据",
+      "tooFast": "提问太快了，请稍等一分钟再试。",
+      "waiting": "正在分析…"
+    }
   },
   "time": {
     "birthYear": "出生年份",
@@ -4696,6 +4706,7 @@
       "title": "助手建议",
       "waiting": "解读中…"
     },
+    "adviceMonth": "本月建议",
     "apart": "最多相差",
     "apartYears": "{years} 岁",
     "avoidedDay": "{name}日：许多人家忌办大事。",

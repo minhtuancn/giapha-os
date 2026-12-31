@@ -66,8 +66,10 @@ export default function CemeteryFinder({ canEdit }: { canEdit: boolean }) {
   const adopt = (place: ListedCemetery) =>
     startTransition(async () => {
       setError(null);
-      const { name, address, kind, lat, lng, approximate } = place;
-      const result = await saveCemetery(null, { ...NEW_CEMETERY, name, address, kind, ...(!approximate && { lat, lng }), region: regionAt(lat) }).catch(() => ({ ok: false, error: "failed" }) as const);
+      const { name, address, kind, lat, lng, approximate, area, outline } = place;
+      // What the open map draws comes along: the outline, or at least the area.
+      const drawn = { area: outline.length >= 3 ? null : area, boundary: outline };
+      const result = await saveCemetery(null, { ...NEW_CEMETERY, ...drawn, name, address, kind, ...(!approximate && { lat, lng }), region: regionAt(lat) }).catch(() => ({ ok: false, error: "failed" }) as const);
       if (result.ok) router.push(`/dashboard/cemeteries/${result.id}`);
       else setError(tCemetery(`errors.${result.error}`));
     });
@@ -146,7 +148,7 @@ export default function CemeteryFinder({ canEdit }: { canEdit: boolean }) {
                       {index + 1}. {place.name}
                     </p>
                     <p className="text-sm text-stone-600 dark:text-stone-300">
-                      {[tCemetery(`kinds.${place.kind}`), place.address, !place.approximate && place.km !== null && t("away", { km: format.number(place.km) })].filter(Boolean).join(" · ")}
+                      {[tCemetery(`kinds.${place.kind}`), place.address, place.area && t("area", { hectares: format.number(place.area / 10_000, { maximumFractionDigits: place.area < 10_000 ? 2 : 1 }) }), !place.approximate && place.km !== null && t("away", { km: format.number(place.km) })].filter(Boolean).join(" · ")}
                     </p>
                     {place.approximate && <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">{t("approximate")}</p>}
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -155,6 +157,11 @@ export default function CemeteryFinder({ canEdit }: { canEdit: boolean }) {
                           <Plus weight="bold" className="size-4" aria-hidden="true" />
                           {t("adopt")}
                         </button>
+                      )}
+                      {place.source && (
+                        <a href={place.source} target="_blank" rel="noopener noreferrer" className="btn min-h-11">
+                          {t("onOpenMap")}
+                        </a>
                       )}
                       {!place.approximate && (
                         <a href={directionsUrl(place.lat, place.lng)} target="_blank" rel="noopener noreferrer" className="btn min-h-11 gap-2">

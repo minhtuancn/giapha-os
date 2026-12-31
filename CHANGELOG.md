@@ -28,6 +28,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- Danh mục nghĩa trang từ bản đồ mở OpenStreetMap nay có diện tích, đường bao rút gọn và liên kết tới chỗ trên bản đồ; thêm vào nghĩa trang của dòng họ thì mang theo đường bao. Mỗi tháng một lượt tự động đọc lại bản đồ và mở yêu cầu cập nhật khi có thay đổi.
 - **Trợ lý nhận xét số liệu** ở trang Thống kê: đọc các con số đang hiện (cả họ, một chi hay con cháu một người), nêu điều nổi bật, điều cần chú ý (dữ liệu thiếu, hồ sơ có thể ghi sai) và việc nên làm. Chỉ con số được gửi đi, không có tên ai.
 - **Tử vi**: lời khuyên chọn vợ, chọn chồng theo tuổi hợp, và lời khuyên cho từng tháng âm lịch trong năm. Mô hình chỉ biết tuổi hơn kém, không biết năm sinh.
 - **Trả lời hiện dần**: câu trả lời của trợ lý hiện từng chữ khi mô hình đang viết, thay vì chờ viết xong. Khi mô hình chuyển sang tra cứu, phần đã hiện được thay bằng câu trả lời sau cùng. Dịch vụ không gửi được từng phần thì vẫn trả lời cả câu như trước.

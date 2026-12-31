@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /**
  * Renews data/places/cemeteries.json from OpenStreetMap (ODbL), through the
- * public query service of the University of Freiburg, and adds the cemeteries
+ * public query service of the University of Freiburg: name, kind and place, and
+ * where the map draws one, the area, a simplified outline and the object on the
+ * map. The workflow "Cemeteries from the open map" runs it every month.
+ * It also adds the cemeteries
  * of data/places/cemeteries-known.json: with coordinates when somebody who knows
  * the place gave them, otherwise only the commune is known.
  *
@@ -27,9 +30,9 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>`;
 const GRAVES = "[Nn]gh[iĩ]a|[Ll]iệt [Ss]|[ĐđD]ất [Tt]hánh|[Mm]ộ |[Ll]ăng ";
 const QUESTIONS = {
   communes: `SELECT ?o ?n ?g WHERE { ?o osmkey:boundary "administrative" ; osmkey:name ?n ; geo:hasGeometry/geo:asWKT ?g . FILTER(REGEX(?n,"^(Xã|Phường|Đặc khu) ")) }`,
-  cemeteries: `SELECT ?o ?n (geof:centroid(?g) AS ?c) WHERE { ?o osmkey:landuse "cemetery" ; osmkey:name ?n ; geo:hasGeometry/geo:asWKT ?g . FILTER(REGEX(?n,"${GRAVES}")) }`,
-  graveyards: `SELECT ?o ?n (geof:centroid(?g) AS ?c) WHERE { ?o osmkey:amenity "grave_yard" ; osmkey:name ?n ; geo:hasGeometry/geo:asWKT ?g . FILTER(REGEX(?n,"${GRAVES}")) }`,
-  tombs: `SELECT ?o ?n (geof:centroid(?g) AS ?c) WHERE { ?o osmkey:historic ?k ; osmkey:name ?n ; geo:hasGeometry/geo:asWKT ?g . FILTER(REGEX(?n,"^(Lăng|Mộ|Khu mộ|Khu lăng|Quần thể lăng|Nghĩa trủng) ")) }`,
+  cemeteries: `SELECT ?o ?n (geof:centroid(?g) AS ?c) ?g WHERE { ?o osmkey:landuse "cemetery" ; osmkey:name ?n ; geo:hasGeometry/geo:asWKT ?g . FILTER(REGEX(?n,"${GRAVES}")) }`,
+  graveyards: `SELECT ?o ?n (geof:centroid(?g) AS ?c) ?g WHERE { ?o osmkey:amenity "grave_yard" ; osmkey:name ?n ; geo:hasGeometry/geo:asWKT ?g . FILTER(REGEX(?n,"${GRAVES}")) }`,
+  tombs: `SELECT ?o ?n (geof:centroid(?g) AS ?c) ?g WHERE { ?o osmkey:historic ?k ; osmkey:name ?n ; geo:hasGeometry/geo:asWKT ?g . FILTER(REGEX(?n,"^(Lăng|Mộ|Khu mộ|Khu lăng|Quần thể lăng|Nghĩa trủng) ")) }`,
 };
 
 async function ask(name) {
@@ -144,9 +147,66 @@ const PRIVATE = /dòng họ|gia tộc|gia đình|mộ tổ|(?<!\p{L})họ (?!đ�
 /** Temples of the whale, a lagoon, a flower: "Lăng" is not always a tomb. */
 const NOT_A_GRAVE = /nam hải|lăng ông(?! bà chiểu)|lăng cô|bằng lăng|thủy tướng|đài tưởng niệm|nhà bia|đền |nhà tưởng niệm|nhà tang lễ|tượng đài|bia tưởng niệm|^trường |quán/i;
 
+/** Square metres inside a ring of [lng, lat], on a sphere: accurate enough for a cemetery. */
+const EARTH = 6_371_008.8;
+function ringArea(ring) {
+  let sum = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[j];
+    const [bx, by] = ring[i];
+    sum += ((bx - ax) * Math.PI) / 180 * (2 + Math.sin((ay * Math.PI) / 180) + Math.sin((by * Math.PI) / 180));
+  }
+  return Math.abs((sum * EARTH * EARTH) / 2);
+}
+/** A few corners of an outline that keep its shape (Ramer, Douglas, Peucker), as [lat, lng]. */
+const MOST_CORNERS = 16;
+function fewCorners(ring) {
+  const open = ring.length > 1 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1] ? ring.slice(0, -1) : ring;
+  const away = ([px, py], [ax, ay], [bx, by]) => {
+    const [dx, dy] = [bx - ax, by - ay];
+    const length = dx * dx + dy * dy;
+    const t = length ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / length)) : 0;
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  };
+  const keep = (points, tolerance) => {
+    if (points.length < 3) return points;
+    let [far, at] = [0, 0];
+    for (let index = 1; index < points.length - 1; index++) {
+      const distance = away(points[index], points[0], points.at(-1));
+      if (distance > far) [far, at] = [distance, index];
+    }
+    return far <= tolerance ? [points[0], points.at(-1)] : [...keep(points.slice(0, at + 1), tolerance).slice(0, -1), ...keep(points.slice(at), tolerance)];
+  };
+  const closed = [...open, open[0]];
+  let tolerance = 0.000005;
+  let kept = closed;
+  while (kept.length - 1 > MOST_CORNERS) {
+    kept = keep(closed, tolerance);
+    tolerance *= 2;
+  }
+  kept = kept.slice(0, -1);
+  if (kept.length < 3) return null;
+  return kept.map(([lng, lat]) => [round(lat, 6), round(lng, 6)]);
+}
+/** Each part of a (multi)polygon: its outer ring first, then the holes cut out of it. */
+const polygons = (wkt) => [...wkt.matchAll(/\(\s*(\([^()]*\)(?:\s*,\s*\([^()]*\))*)\s*\)/g)].map(([, part]) => rings(part));
+const netArea = ([outer, ...holes]) => Math.max(0, ringArea(outer) - holes.reduce((sum, hole) => sum + ringArea(hole), 0));
+/**
+ * The largest part, its area without its holes, and where it is on the open map.
+ * The outline is kept only for a part with no holes: a family's cemetery has one
+ * outline, and its area is worked out from it, so a holed one keeps the area alone.
+ */
+function shapeOf(object, wkt) {
+  const osm = /openstreetmap\.org\/((?:way|relation|node)\/\d+)/.exec(object ?? "")?.[1] ?? "";
+  if (!/^(MULTI)?POLYGON/.test(wkt ?? "")) return { osm, area: 0, outline: null };
+  const largest = polygons(wkt).filter((part) => part[0]?.length >= 4).sort((a, b) => netArea(b) - netArea(a))[0];
+  const area = largest ? Math.round(netArea(largest)) : 0;
+  return { osm, area, outline: area > 0 && largest.length === 1 ? fewCorners(largest[0]) : null };
+}
+
 const found = [];
 for (const source of ["cemeteries", "graveyards", "tombs"]) {
-  for (const [, written, point] of answers[source]) {
+  for (const [object, written, point, wkt] of answers[source]) {
     const name = written.replace(/\p{Script=Han}/gu, "").replace(/\s+/g, " ").trim().replace(/(l)iệt s[iỹy](?!\p{L})/giu, "$1iệt sĩ");
     const [at] = pairs(point ?? "");
     if (!at || NOT_A_GRAVE.test(name) || PRIVATE.test(name)) continue;
@@ -155,14 +215,15 @@ for (const source of ["cemeteries", "graveyards", "tombs"]) {
     if (!commune) continue;
     // Drawn as an area and marked with a point, or once by each of two people.
     if (found.some((other) => key(other[0]) === key(name) && Math.hypot(other[2] - lat, other[3] - lng) < 0.01)) continue;
-    found.push([name, kindOf(name, source === "tombs"), round(lat), round(lng), commune.code, 0]);
+    const { osm, area, outline } = shapeOf(object, wkt);
+    found.push([name, kindOf(name, source === "tombs"), round(lat), round(lng), commune.code, 0, area, osm, ...(outline ? [outline] : [])]);
   }
 }
 for (const { name, kind, commune, lat, lng } of JSON.parse(readFileSync(KNOWN, "utf8"))) {
   if (found.some((other) => other[4] === commune && key(other[0]) === key(name))) continue;
   const middle = communes.get(commune);
   if (!middle) throw new Error(`No commune ${commune} for ${name}`);
-  found.push(lat && lng ? [name, kind, round(lat), round(lng), commune, 0] : [name, kind, middle[1], middle[2], commune, 1]);
+  found.push(lat && lng ? [name, kind, round(lat), round(lng), commune, 0, 0, ""] : [name, kind, middle[1], middle[2], commune, 1, 0, ""]);
 }
 found.sort((a, b) => a[4] - b[4] || a[0].localeCompare(b[0], "vi"));
 

@@ -24,8 +24,10 @@ export const canReadHere = () => (installed ??= run(["--list-langs"]).then((lang
 export class TesseractOcrProvider implements OcrProvider {
   readonly name = "tesseract" as const;
 
+  /** 11: words anywhere, as on a stone; 3: the lines of a page of text. */
+  constructor(private readonly layout = 11) {}
+
   async recognize(input: OcrImageInput): Promise<OcrResult> {
-    // 11: words anywhere, as on a stone, instead of a page of text.
-    return { rawText: (await run(["stdin", "stdout", "-l", "vie", "--psm", "11"], input.buffer)).trim() };
+    return { rawText: (await run(["stdin", "stdout", "-l", "vie", "--psm", String(this.layout)], input.buffer)).trim() };
   }
 }

@@ -50,6 +50,13 @@ RUN pnpm build --webpack
 # ---------------------------------------------------------------------------
 # Stage 3: Production runner (minimal image)
 # ---------------------------------------------------------------------------
+# Speech recognition on the device (TinyASR): fetched pinned and checked, in a stage of its own so that
+# a build of the app reuses it.
+FROM node:22-bookworm-slim AS tinyasr
+RUN apt-get update && apt-get install -y ca-certificates curl && rm -rf /var/lib/apt/lists/*
+COPY scripts/fetch-tinyasr.sh /fetch-tinyasr.sh
+RUN sh /fetch-tinyasr.sh /out && mkdir -p /out/tinyasr
+
 FROM node:22-bookworm-slim AS runner
 
 RUN apt-get update && apt-get install -y ca-certificates curl tesseract-ocr-vie && rm -rf /var/lib/apt/lists/*
@@ -69,6 +76,7 @@ RUN addgroup --system --gid 1001 nodejs && \
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=tinyasr --chown=nextjs:nodejs /out/tinyasr ./public/tinyasr
 
 # Copy Prisma generated client (needed at runtime)
 COPY --from=builder --chown=nextjs:nodejs /app/apps/api/prisma ./apps/api/prisma

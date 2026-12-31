@@ -40,7 +40,7 @@ function matchesRoute(pathname: string, routes: string[]): boolean {
 function isStaticFile(pathname: string): boolean {
   return (
     !matchesRoute(pathname, ["/dashboard", "/admin", "/f"]) &&
-    /\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|json|txt|xml|webmanifest)$/.test(pathname)
+    /\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|json|txt|xml|webmanifest|wasm|gz)$/.test(pathname)
   );
 }
 

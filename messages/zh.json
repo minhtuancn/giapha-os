@@ -878,13 +878,24 @@
     "notice": "助手可能出错，保存前请核对。",
     "open": "打开资料",
     "openEvents": "打开活动",
+    "pictureAdd": "发送族谱、墓碑或文件的照片",
+    "pictureAsk": "请帮我读这张照片，并告诉我族谱里有哪些人。",
+    "pictureChosen": "将发送的照片",
+    "pictureRead": "从照片读出的文字",
+    "pictureRemove": "移除照片",
+    "pictureSent": "已发送的照片",
     "placeholder": "讲述或询问家族情况……",
     "problem": {
       "NOT_CONFIGURED": "助手尚未设置，请家族管理员在设置中开启。",
+      "NO_READER": "这里还不能读取照片。请家族管理员设置可识图的专属 AI 模型，或直接输入文字。",
+      "PICTURE_UNREAD": "暂时无法读取照片，请几分钟后再试。",
+      "PICTURE_UNREADABLE": "无法打开此文件，请选择 JPG 或 PNG 照片。",
       "QUOTA": "本家族本月的提问次数已用完。您可以升级套餐或使用自己的 AI 密钥。",
       "RATE_LIMITED": "提问太快了，请等一分钟再试。",
+      "READER_BUSY": "正在读取很多照片，请稍等后再发送。",
       "UNAVAILABLE": "助手暂时无法回答，请几分钟后重新发送。"
     },
+    "readingPicture": "正在读取照片…",
     "remembered": "助手记住的内容",
     "rememberedHint": "仅您可见。说“请记住……”或输入 /remember 添加。",
     "restore": "恢复为小窗口",
@@ -1002,6 +1013,24 @@
       "none": "无宗教",
       "other": "其他宗教",
       "protestant": "新教"
+    },
+    "voice": {
+      "browser": "使用浏览器听写",
+      "browserHint": "快速，无需下载。语音会发送给 Google 或 Apple 进行识别。",
+      "change": "更改听写方式",
+      "choose": "希望助手用哪种方式听取语音？",
+      "device": "在本机听写 (TinyASR)",
+      "deviceHint": "语音不会离开本机。首次需下载约 38 MB。仅支持越南语。",
+      "downloading": "正在下载语音模型 {got}/{total} MB，仅首次…",
+      "listening": "正在听… 说完后按停止再发送。",
+      "problem": {
+        "denied": "浏览器未允许使用麦克风。请为本网站允许麦克风后重试。",
+        "failed": "暂时无法听写。请重试或直接输入。",
+        "unavailable": "此听写方式在本设备或浏览器上不可用。请选择其他方式或直接输入。"
+      },
+      "start": "用语音代替打字",
+      "starting": "正在打开麦克风…",
+      "stop": "停止听写"
     }
   },
   "auth": {

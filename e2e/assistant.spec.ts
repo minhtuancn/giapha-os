@@ -342,3 +342,40 @@ test("on a phone the talk is kept in the bubble while another page is open", asy
   await page.getByTestId("assistant-bubble").click();
   await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
 });
+
+test("a photo of a family book is read, and what it says goes with the question", async ({ page }) => {
+  const sharp = (await import("sharp")).default;
+  const photo = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160"><rect width="100%" height="100%" fill="#fff"/><text x="20" y="100" font-size="56" font-family="sans-serif">NGUYEN VAN TO</text></svg>`)).png().toBuffer();
+  await page.goto("/dashboard");
+  await page.getByRole("banner").getByRole("button", { name: "Trợ lý gia phả" }).click();
+  const panel = page.getByRole("dialog", { name: "Trợ lý gia phả" });
+  await panel.getByTestId("assistant-picture").setInputFiles({ name: "trang.png", mimeType: "image/png", buffer: photo });
+  await expect(panel.getByRole("img", { name: "Ảnh sẽ gửi kèm" })).toBeVisible();
+  await panel.getByRole("textbox").fill("Đây là trang gia phả");
+  await panel.getByRole("button", { name: "Gửi" }).click();
+  // The server reads it with the program it brings along; where that is missing, the question and the photo stay to be sent again.
+  const read = panel.getByText("Chữ đọc được từ ảnh");
+  const none = panel.getByRole("alert").filter({ hasText: "Chưa có cách đọc ảnh ở đây" });
+  await expect(read.or(none)).toBeVisible({ timeout: 45_000 });
+  if (await read.isVisible()) {
+    await expect(panel.getByRole("img", { name: "Ảnh đã gửi" })).toBeVisible();
+    await expect(panel.getByText(/^Đã đọc/)).toBeVisible();
+    expect(asked.at(-1)!.at(-1)!.content).toContain("[Chữ đọc từ ảnh]");
+  } else {
+    await expect(panel.getByRole("img", { name: "Ảnh sẽ gửi kèm" })).toBeVisible();
+    await expect(panel.getByRole("textbox")).toHaveValue("Đây là trang gia phả");
+  }
+});
+
+test("the assistant offers to listen, in the browser or on the device", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Chromium has both ways of listening");
+  const response = await page.goto("/dashboard");
+  expect(response?.headers()["permissions-policy"]).toContain("microphone=(self)");
+  await page.getByRole("banner").getByRole("button", { name: "Trợ lý gia phả" }).click();
+  const panel = page.getByRole("dialog", { name: "Trợ lý gia phả" });
+  await panel.getByRole("button", { name: "Nói thay gõ" }).click();
+  await expect(panel.getByRole("button", { name: /Nghe bằng trình duyệt/ })).toBeVisible();
+  await expect(panel.getByRole("button", { name: /Nghe ngay trên máy/ })).toBeVisible();
+  expect((await page.request.get("/tinyasr/worker.js")).ok()).toBe(true);
+  expect((await page.request.get("/tinyasr/mic.js")).ok()).toBe(true);
+});

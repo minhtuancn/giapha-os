@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, ArrowsIn, ArrowsOut, CircleNotch, ClockCounterClockwise, Minus, NotePencil, PaperPlaneRight, Robot, Trash } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowsIn, ArrowsOut, Camera, CircleNotch, ClockCounterClockwise, Microphone, Minus, NotePencil, PaperPlaneRight, Robot, Stop, Trash, X } from "@phosphor-icons/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type PointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useLoad } from "@/hooks/useLoad";
 import type { Memory } from "@/lib/assistant/memory";
+import { splitPicture } from "@/lib/assistant/picture";
 import type { Source } from "@/lib/assistant/providers";
 import type { Done, Proposal } from "@/lib/assistant/proposals";
 import { type Command, COMMAND_NAMES, COMMANDS, FOR_EDITORS } from "@/lib/assistant/slash";
@@ -15,7 +16,9 @@ import { apiClient } from "@/utils/api/client";
 import { toPlain } from "@/utils/plain";
 import Bubble from "./Bubble";
 import ProposalCard from "./ProposalCard";
+import { shrinkPicture } from "./shrinkPicture";
 import { closeAssistant, keep, kept, openAssistant, useAssistantOpen } from "./store";
+import { type Engine, enginesHere, listen, type Listening } from "./voice";
 import { type Picks, saveProposal, undoMany, waitingFor } from "./saveProposal";
 
 interface Message {
@@ -23,6 +26,8 @@ interface Message {
   content: string;
   source?: Source;
   proposals: Proposal[];
+  /** The picture sent with it, shown in this tab only: the server keeps only what it says. */
+  picture?: string;
 }
 /** What the server knows of the talks, the reader and the page. */
 interface Desk {
@@ -42,10 +47,12 @@ interface Reply {
   source: Source;
   left: number | null;
   conversation_id: string;
+  /** The question as kept, with what its picture says. */
+  asked: string;
 }
 
 const ADDRESS = "/api/v1/ai/conversations";
-const PROBLEMS = ["NOT_CONFIGURED", "QUOTA", "UNAVAILABLE", "RATE_LIMITED"] as const;
+const PROBLEMS = ["NOT_CONFIGURED", "QUOTA", "UNAVAILABLE", "RATE_LIMITED", "PICTURE_UNREADABLE", "NO_READER", "READER_BUSY", "PICTURE_UNREAD"] as const;
 
 /** Beside the page, which stays in use; the widest screens make room for it (globals.css). */
 const WIDE = "(min-width: 1024px)";
@@ -61,6 +68,8 @@ type Mode = "window" | "full";
 const MODE = "giapha.assistant.mode";
 const WINDOW = "giapha.assistant.window";
 /** The talk shown, for this tab: it comes back after a reload or on a page of another layout. */
+/** How the reader chose to be heard, on this device. */
+const VOICE = "giapha.assistant.voice";
 const talkKey = (familyId: string | undefined) => `giapha.assistant.talk.${familyId ?? "none"}`;
 /** Where the window stands on a computer, from the bottom right corner. */
 interface Spot {
@@ -129,6 +138,14 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
   }, [familyId]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [picture, setPicture] = useState<string | null>(null);
+  const [engines, setEngines] = useState<Engine[]>([]);
+  const [choosing, setChoosing] = useState(false);
+  const [hearing, setHearing] = useState<"loading" | "on" | null>(null);
+  const [loaded, setLoaded] = useState<[number, number] | null>(null);
+  const listeningRef = useRef<Listening | null>(null);
+  const [sendWhenHeard, setSendWhenHeard] = useState(false);
+  const pictureRef = useRef<HTMLInputElement>(null);
   const [asking, setAsking] = useState(false);
   /** A talk being read back: nothing is sent into it before it is there. */
   const [reading, setReading] = useState(false);
@@ -301,16 +318,78 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
   const typed = /^\/([^\s]*)$/.exec(input)?.[1];
   const commands = typed === undefined ? [] : COMMAND_NAMES.filter((name) => (desk?.can_edit || !FOR_EDITORS.includes(name)) && wordOf(name).startsWith(toPlain(typed)));
 
+  useEffect(() => {
+    // What the browser can do is known only in the browser.
+    void Promise.resolve().then(() => setEngines(enginesHere(locale)));
+  }, [locale]);
+  useEffect(() => () => listeningRef.current?.stop(), []);
+  // Folded into the bubble, or on another page on a phone, it stops listening: nobody sees that it still hears.
+  useEffect(() => {
+    if (open) return;
+    listeningRef.current?.stop();
+    listeningRef.current = null;
+  }, [open]);
+
+  const stopHearing = () => {
+    listeningRef.current?.stop();
+    listeningRef.current = null;
+  };
+  const hear = async (how: Engine) => {
+    keep(VOICE, { how });
+    setChoosing(false);
+    setProblem(null);
+    setHearing("loading");
+    const before = input.trim() ? `${input.trim()} ` : "";
+    listeningRef.current = await listen(how, locale, {
+      onText: ({ text }) => setInput(`${before}${text}`),
+      onProgress: (got, total) => setLoaded([got, total]),
+      onListening: () => {
+        setLoaded(null);
+        setHearing("on");
+      },
+      onEnd: (why) => {
+        listeningRef.current = null;
+        setHearing(null);
+        setLoaded(null);
+        if (why) setProblem(t(`voice.problem.${why}`));
+        fieldRef.current?.focus();
+      },
+    });
+  };
+  const onMic = () => {
+    if (hearing) return stopHearing();
+    const chosen = kept<{ how?: Engine }>(VOICE, {}).how;
+    if (chosen && engines.includes(chosen)) return void hear(chosen);
+    if (engines.length === 1) return void hear(engines[0]);
+    setChoosing((now) => !now);
+  };
+
+  const choosePicture = async (file: File | undefined) => {
+    if (pictureRef.current) pictureRef.current.value = "";
+    if (!file) return;
+    const small = await shrinkPicture(file);
+    if (!small) return setProblem(t("problem.PICTURE_UNREADABLE"));
+    setProblem(null);
+    setPicture(small);
+    fieldRef.current?.focus();
+  };
+
   const ask = async (text: string) => {
     const message = text.trim();
-    if (!message || asking || reading) return;
+    const sent = picture;
+    if (hearing) {
+      setSendWhenHeard(true);
+      return stopHearing();
+    }
+    if ((!message && !sent) || asking || reading) return;
     const talk = shownRef.current;
     setAsking(true);
     onBusy(true);
     setProblem(null);
     setInput("");
-    setMessages((list) => [...list, { role: "user", content: message, proposals: [] }]);
-    const { data, error } = await apiClient.post<Reply>("/api/v1/ai/chat", { message, conversation_id: talkId, viewing });
+    setPicture(null);
+    setMessages((list) => [...list, { role: "user", content: message, proposals: [], ...(sent && { picture: sent }) }]);
+    const { data, error } = await apiClient.post<Reply>("/api/v1/ai/chat", { message, conversation_id: talkId, viewing, ...(sent && { picture: sent }) });
     onBusy(false);
     // The answer is stored with its own talk and can be opened from the list.
     if (talk !== shownRef.current) return void loadTalks();
@@ -322,14 +401,25 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
       // Not lost: it can be sent again.
       setMessages((list) => list.slice(0, -1));
       setInput(message);
+      setPicture(sent);
       return;
     }
-    setMessages((list) => [...list, { role: "assistant", content: data.reply, source: data.source, proposals: data.proposals }]);
+    setMessages((list) => [...list.slice(0, -1), { ...list[list.length - 1], content: data.asked ?? message }, { role: "assistant", content: data.reply, source: data.source, proposals: data.proposals }]);
     if (data.left !== null) setLeft(data.left);
     setTalkId(data.conversation_id);
     // Also what it was just asked to remember.
     void loadTalks();
   };
+
+  // Sent while it was still listening: it is sent once the last words have come.
+  useEffect(() => {
+    if (hearing || !sendWhenHeard) return;
+    void Promise.resolve().then(() => {
+      setSendWhenHeard(false);
+      void ask(input);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when listening has ended
+  }, [hearing, sendWhenHeard]);
 
   /** Remembered with the talk, so that opening it again does not offer the same change. */
   const finish = (id: string, done: Done) => {
@@ -469,12 +559,23 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
               )}
               {messages.map((message, index) => {
                 const open = message.proposals.filter(({ done }) => !done);
+                const { words, picture: letters } = message.role === "user" ? splitPicture(message.content) : { words: message.content, picture: null };
                 return (
                   <div key={index} className="space-y-3">
-                    {message.content && (
+                    {message.picture && (
+                      // eslint-disable-next-line @next/next/no-img-element -- a picture made in this browser, never on a server
+                      <img src={message.picture} alt={t("pictureSent")} className="ml-auto max-h-48 w-auto max-w-[70%] rounded-2xl border border-stone-200 object-contain dark:border-stone-700" />
+                    )}
+                    {words && (
                       <div className={`w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-base ${message.role === "user" ? "ml-auto bg-teal-700 text-white" : "bg-white text-stone-800 shadow-sm dark:bg-stone-800 dark:text-stone-100"}`}>
-                        {message.content}
+                        {words}
                       </div>
+                    )}
+                    {letters !== null && (
+                      <details className="ml-auto w-fit max-w-[88%] rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-base text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200">
+                        <summary className="cursor-pointer font-medium">{t("pictureRead")}</summary>
+                        <p className="mt-2 whitespace-pre-wrap break-words text-sm">{letters}</p>
+                      </details>
                     )}
                     {message.proposals.map((proposal) => (
                       <ProposalCard
@@ -501,7 +602,7 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
               {asking && (
                 <p className="flex w-fit items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-base text-stone-600 shadow-sm dark:bg-stone-800 dark:text-stone-300">
                   <CircleNotch className="size-5 animate-spin" aria-hidden="true" />
-                  {t("thinking")}
+                  {messages[messages.length - 1]?.picture ? t("readingPicture") : t("thinking")}
                 </p>
               )}
               {problem && <p role="alert" className="rounded-2xl bg-rose-50 p-3 text-base text-rose-800 dark:bg-rose-900/30 dark:text-rose-200">{problem}</p>}
@@ -520,7 +621,55 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
                   ))}
                 </ul>
               )}
+              {picture && (
+                <div className="relative mb-2 w-fit">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a picture made in this browser, never on a server */}
+                  <img src={picture} alt={t("pictureChosen")} className="max-h-28 rounded-xl border border-stone-200 dark:border-stone-700" />
+                  <button type="button" onClick={() => setPicture(null)} aria-label={t("pictureRemove")} className="absolute -right-2 -top-2 inline-flex size-8 items-center justify-center rounded-full bg-stone-800 text-white shadow">
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              {choosing && (
+                <div className="mb-2 space-y-2 rounded-2xl border border-stone-200 p-3 dark:border-stone-700">
+                  <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{t("voice.choose")}</p>
+                  {engines.map((how) => (
+                    <button key={how} type="button" onClick={() => void hear(how)} className="block min-h-11 w-full rounded-xl border border-stone-200 p-3 text-left hover:border-teal-400 dark:border-stone-700">
+                      <span className="block text-base font-medium text-stone-800 dark:text-stone-100">{t(`voice.${how}`)}</span>
+                      <span className="block text-sm text-stone-600 dark:text-stone-300">{t(`voice.${how}Hint`)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {hearing && (
+                <p className="mb-2 flex items-center gap-2 text-sm text-stone-600 dark:text-stone-300" aria-live="polite">
+                  {hearing === "loading" ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <span className="size-2.5 animate-pulse rounded-full bg-rose-600" aria-hidden="true" />}
+                  {hearing === "on" ? t("voice.listening") : loaded && loaded[1] > 0 ? t("voice.downloading", { got: Math.round(loaded[0] / 1e6), total: Math.round(loaded[1] / 1e6) }) : t("voice.starting")}
+                  {hearing === "on" && engines.length > 1 && (
+                    <button type="button" onClick={() => (stopHearing(), setChoosing(true))} className="ml-auto underline">
+                      {t("voice.change")}
+                    </button>
+                  )}
+                </p>
+              )}
               <div className="flex items-end gap-2">
+                <input ref={pictureRef} type="file" accept="image/*" hidden data-testid="assistant-picture" onChange={(event) => void choosePicture(event.target.files?.[0])} />
+                <button type="button" onClick={() => pictureRef.current?.click()} disabled={asking || reading} aria-label={t("pictureAdd")} title={t("pictureAdd")} className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl text-stone-600 hover:bg-stone-100 disabled:opacity-50 dark:text-stone-300 dark:hover:bg-stone-800">
+                  <Camera className="size-6" aria-hidden="true" />
+                </button>
+                {engines.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={onMic}
+                    disabled={asking || reading}
+                    aria-label={hearing ? t("voice.stop") : t("voice.start")}
+                    aria-pressed={hearing !== null}
+                    title={hearing ? t("voice.stop") : t("voice.start")}
+                    className={`inline-flex size-12 shrink-0 items-center justify-center rounded-xl disabled:opacity-50 ${hearing ? "bg-rose-600 text-white" : "text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"}`}
+                  >
+                    {hearing ? <Stop weight="fill" className="size-5" aria-hidden="true" /> : <Microphone className="size-6" aria-hidden="true" />}
+                  </button>
+                )}
                 <textarea
                   ref={fieldRef}
                   rows={2}
@@ -537,7 +686,7 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
                   placeholder={t("placeholder")}
                   className="input-base max-h-40 min-h-12 flex-1 resize-none text-base [field-sizing:content]"
                 />
-                <button type="submit" disabled={asking || reading || !input.trim()} aria-label={t("send")} className="btn-primary size-12 shrink-0 justify-center px-0 disabled:opacity-50">
+                <button type="submit" disabled={asking || reading || (!input.trim() && !picture)} aria-label={t("send")} className="btn-primary size-12 shrink-0 justify-center px-0 disabled:opacity-50">
                   <PaperPlaneRight weight="fill" className="size-5" aria-hidden="true" />
                 </button>
               </div>

@@ -878,13 +878,24 @@
     "notice": "Trợ lý có thể nhầm, hãy kiểm tra trước khi lưu.",
     "open": "Mở hồ sơ",
     "openEvents": "Mở sự kiện",
+    "pictureAdd": "Thêm ảnh gia phả, bia mộ hay giấy tờ",
+    "pictureAsk": "Đọc giúp tôi ảnh này và cho biết có những ai trong gia phả.",
+    "pictureChosen": "Ảnh sẽ gửi kèm",
+    "pictureRead": "Chữ đọc được từ ảnh",
+    "pictureRemove": "Bỏ ảnh",
+    "pictureSent": "Ảnh đã gửi",
     "placeholder": "Kể hoặc hỏi về dòng họ...",
     "problem": {
       "NOT_CONFIGURED": "Trợ lý chưa được cài đặt. Hãy nhờ quản trị dòng họ mở trong phần Cài đặt.",
+      "NO_READER": "Chưa có cách đọc ảnh ở đây. Hãy nhờ quản trị dòng họ cài mô hình AI riêng có xem ảnh, hoặc gõ lại chữ trên ảnh.",
+      "PICTURE_UNREAD": "Chưa đọc được ảnh lúc này. Hãy thử gửi lại sau ít phút.",
+      "PICTURE_UNREADABLE": "Không mở được tệp này. Hãy chọn một ảnh JPG hoặc PNG.",
       "QUOTA": "Dòng họ đã dùng hết số câu hỏi của tháng này. Bạn có thể nâng gói hoặc dùng khóa AI riêng.",
       "RATE_LIMITED": "Bạn hỏi hơi nhanh, hãy đợi một phút rồi thử lại.",
+      "READER_BUSY": "Máy đang đọc nhiều ảnh, hãy đợi một chút rồi gửi lại.",
       "UNAVAILABLE": "Trợ lý chưa trả lời được lúc này. Hãy thử gửi lại sau ít phút."
     },
+    "readingPicture": "Đang đọc ảnh…",
     "remembered": "Điều trợ lý ghi nhớ",
     "rememberedHint": "Chỉ bạn thấy. Bảo trợ lý “hãy nhớ…” hoặc gõ /nho để thêm.",
     "restore": "Thu về cửa sổ nhỏ",
@@ -1002,6 +1013,24 @@
       "none": "Không theo tôn giáo",
       "other": "Tôn giáo khác",
       "protestant": "Tin Lành"
+    },
+    "voice": {
+      "browser": "Nghe bằng trình duyệt",
+      "browserHint": "Nhanh, không phải tải gì. Giọng nói được gửi tới Google hoặc Apple để nhận dạng.",
+      "change": "Đổi cách nghe",
+      "choose": "Bạn muốn trợ lý nghe giọng nói bằng cách nào?",
+      "device": "Nghe ngay trên máy (TinyASR)",
+      "deviceHint": "Giọng nói không rời khỏi máy. Lần đầu tải khoảng 38 MB, sau đó dùng ngay. Chỉ nhận tiếng Việt.",
+      "downloading": "Đang tải mô hình giọng nói {got}/{total} MB, chỉ lần đầu…",
+      "listening": "Đang nghe… Nói xong bấm nút dừng rồi gửi.",
+      "problem": {
+        "denied": "Trình duyệt chưa cho dùng micro. Hãy cho phép micro cho trang này rồi thử lại.",
+        "failed": "Chưa nghe được lúc này. Hãy thử lại hoặc gõ câu hỏi.",
+        "unavailable": "Cách nghe này chưa dùng được trên máy hay trình duyệt này. Hãy chọn cách khác hoặc gõ câu hỏi."
+      },
+      "start": "Nói thay gõ",
+      "starting": "Đang mở micro…",
+      "stop": "Dừng nghe"
     }
   },
   "auth": {

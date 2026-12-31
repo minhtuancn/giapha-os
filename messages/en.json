@@ -878,13 +878,24 @@
     "notice": "The assistant can be wrong. Check before saving.",
     "open": "Open the profile",
     "openEvents": "Open events",
+    "pictureAdd": "Add a photo of a family book, headstone or document",
+    "pictureAsk": "Please read this picture and tell me who is in it.",
+    "pictureChosen": "Photo to send",
+    "pictureRead": "Text read from the photo",
+    "pictureRemove": "Remove photo",
+    "pictureSent": "Photo sent",
     "placeholder": "Tell or ask about the family...",
     "problem": {
       "NOT_CONFIGURED": "The assistant is not set up. Ask your family administrator to turn it on in Settings.",
+      "NO_READER": "Photos cannot be read here yet. Ask a family admin to set up an own AI model that can see pictures, or type the text instead.",
+      "PICTURE_UNREAD": "The photo could not be read right now. Please try again in a few minutes.",
+      "PICTURE_UNREADABLE": "This file cannot be opened. Please choose a JPG or PNG photo.",
       "QUOTA": "The family has used all questions of this month. You can upgrade the plan or use your own AI key.",
       "RATE_LIMITED": "That was a little fast. Wait a minute and try again.",
+      "READER_BUSY": "Many photos are being read. Please wait a moment and send it again.",
       "UNAVAILABLE": "The assistant cannot answer right now. Send it again in a few minutes."
     },
+    "readingPicture": "Reading the photo…",
     "remembered": "What the assistant remembers",
     "rememberedHint": "Only you see it. Say “remember…” or type /remember to add something.",
     "restore": "Back to a small window",
@@ -1002,6 +1013,24 @@
       "none": "None",
       "other": "Other",
       "protestant": "Protestant"
+    },
+    "voice": {
+      "browser": "Listen with the browser",
+      "browserHint": "Fast, nothing to download. Your voice is sent to Google or Apple to be recognized.",
+      "change": "Change how it listens",
+      "choose": "How should the assistant listen to your voice?",
+      "device": "Listen on this device (TinyASR)",
+      "deviceHint": "Your voice never leaves the device. About 38 MB to download the first time. Vietnamese only.",
+      "downloading": "Downloading the speech model {got}/{total} MB, only the first time…",
+      "listening": "Listening… Press stop when you are done, then send.",
+      "problem": {
+        "denied": "The browser has not allowed the microphone. Allow it for this site and try again.",
+        "failed": "Could not listen right now. Try again or type your question.",
+        "unavailable": "This way of listening does not work on this device or browser. Choose another or type your question."
+      },
+      "start": "Speak instead of typing",
+      "starting": "Opening the microphone…",
+      "stop": "Stop listening"
     }
   },
   "auth": {

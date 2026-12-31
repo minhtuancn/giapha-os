@@ -2,7 +2,8 @@
 jest.mock("server-only", () => ({}));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
 jest.mock("@/lib/assistant/providers", () => ({ complete: jest.fn() }));
-import { ask, instructions } from "@/lib/assistant/chat";
+import { ask, forOutside, instructions, readQuestion } from "@/lib/assistant/chat";
+import { withPicture } from "@/lib/assistant/picture";
 import { outcomeOf, type Proposal } from "@/lib/assistant/proposals";
 import { complete, type Provider } from "@/lib/assistant/providers";
 import type { ToolContext } from "@/lib/assistant/tools";
@@ -46,4 +47,17 @@ it("says what it can do from the tools it has", () => {
   const told = instructions({ family: "Nguyễn", canEdit: true, tools: ["find_person: Tìm người.", "propose_change: Sửa một người."] });
   expect(told).toContain("Bạn đang có 2 công cụ");
   expect(told).toContain("địa chỉ");
+});
+
+it("never tells an outside service what a picture said, and tells a model of ours to read it with care", () => {
+  const asked = withPicture("Đây là trang gia phả", "Nguyễn Văn Sống, sinh 1990");
+  expect(forOutside(asked)).not.toContain("Nguyễn Văn Sống");
+  expect(forOutside(asked)).toContain("Đây là trang gia phả");
+  expect(forOutside("Không có ảnh")).toBe("Không có ảnh");
+  expect(instructions({ family: "Họ Nguyễn", canEdit: true })).toContain("[Chữ đọc từ ảnh]");
+  // Also after a command, which is read from the words alone.
+  const { command, message } = readQuestion(withPicture("/them", "Nguyễn Văn Sống, sinh 1990"), true);
+  expect(command?.command).toBe("add");
+  expect(forOutside(message)).not.toContain("Nguyễn Văn Sống");
+  expect(message).toContain("Nguyễn Văn Sống");
 });

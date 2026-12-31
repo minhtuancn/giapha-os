@@ -68,3 +68,4 @@ node_modules/
 # Pictures kept on disk when STORAGE_PROVIDER=local
 /public/uploads/
 apps/api/dist/
+/public/tinyasr/c2e03f2/

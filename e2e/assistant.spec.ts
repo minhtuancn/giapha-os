@@ -17,7 +17,7 @@ const asked: Turn[][] = [];
 
 const call = (id: string, name: string, args: object) => ({ id, type: "function", function: { name, arguments: JSON.stringify(args) } });
 
-function reply(turns: Turn[]) {
+function reply(turns: Turn[]): { role: string; content: string | null; tool_calls?: Array<ReturnType<typeof call>> } {
   const last = turns.at(-1)!;
   if (last.role === "user" && last.content?.startsWith("Thêm")) {
     return {
@@ -40,11 +40,23 @@ test.beforeAll(async () => {
     request.on("data", (part) => (body += part));
     request.on("end", () => {
       if (request.url?.endsWith("/models")) return void response.end(JSON.stringify({ data: [{ id: "cx/one" }, { id: "cx/two" }] }));
-      const { messages } = JSON.parse(body) as { messages: Turn[] };
+      const { messages, stream } = JSON.parse(body) as { messages: Turn[]; stream?: boolean };
       asked.push(messages);
-      response.setHeader("Content-Type", "application/json");
       const slow = messages.at(-1)?.content?.startsWith("Chậm");
-      setTimeout(() => response.end(JSON.stringify({ choices: [{ message: reply(messages) }], usage: { total_tokens: 10 } })), slow ? 1500 : 0);
+      const message = reply(messages);
+      setTimeout(() => {
+        if (!stream) {
+          response.setHeader("Content-Type", "application/json");
+          return void response.end(JSON.stringify({ choices: [{ message }], usage: { total_tokens: 10 } }));
+        }
+        // As the services that answer in pieces do: the words a few at a time, the tool calls in one piece.
+        response.setHeader("Content-Type", "text/event-stream");
+        const send = (chunk: object) => response.write(`data: ${JSON.stringify(chunk)}\n\n`);
+        for (const piece of Array.from({ length: Math.ceil((message.content ?? "").length / 6) }, (_, index) => (message.content ?? "").slice(index * 6, index * 6 + 6))) send({ choices: [{ delta: { content: piece } }] });
+        if (message.tool_calls) send({ choices: [{ delta: { tool_calls: message.tool_calls.map((call, index) => ({ index, ...call })) } }] });
+        send({ choices: [{ delta: {}, finish_reason: message.tool_calls ? "tool_calls" : "stop" }], usage: { total_tokens: 10 } });
+        response.end("data: [DONE]\n\n");
+      }, slow ? 1500 : 0);
     });
   });
   await new Promise<void>((done) => server.listen(PORT, "127.0.0.1", done));
@@ -145,7 +157,8 @@ test("an answer does not land in another talk", async ({ page }) => {
   const answered = page.waitForResponse((response) => response.url().endsWith("/ai/chat"));
   await panel.getByRole("button", { name: "Gửi" }).click();
   await panel.getByRole("button", { name: "Cuộc trò chuyện mới" }).click();
-  await answered;
+  // The answer comes in pieces: the talk is stored once the last has come.
+  await (await answered).finished();
   await panel.getByRole("button", { name: "Các cuộc trò chuyện" }).click();
   await expect(panel.getByRole("button", { name: `Chậm ${stamp}`, exact: true })).toBeVisible();
   await panel.getByRole("button", { name: "Quay lại" }).click();

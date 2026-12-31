@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { answer, AssistantError, type StoredMessage } from "@/lib/assistant/chat";
+import { answer, AssistantError, type StoredMessage, type Telling } from "@/lib/assistant/chat";
 import { pictureBytes, splitPicture, withPicture } from "@/lib/assistant/picture";
 import { getDb } from "@/lib/db";
 import { readLetters, ReaderBusy } from "@/lib/ocr/readStone";
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
   const { familyId, auth } = caller;
   const userId = auth.userId!;
 
-  const body = (await request.json().catch(() => null)) as { message?: unknown; conversation_id?: unknown; viewing?: unknown; picture?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { message?: unknown; conversation_id?: unknown; viewing?: unknown; picture?: unknown; stream?: unknown } | null;
   const picture = body?.picture === undefined || body.picture === null ? null : pictureBytes(body.picture);
   if (body?.picture && !picture) return refuse(request, "picture must be a JPEG, PNG or WebP data address of at most 6 MB", "VALIDATION_ERROR", 400);
   const typed = typeof body?.message === "string" ? body.message.trim() : "";
@@ -68,8 +68,11 @@ export async function POST(request: NextRequest) {
     history = ((data ?? []) as StoredMessage[]).reverse();
   }
 
-  try {
-    const result = await answer({ familyId, userId, canEdit: isFamilyEditor(auth), message, history, viewing: typeof body?.viewing === "string" ? body.viewing : null, words: await getTranslations("assistant.command") });
+  const canEdit = isFamilyEditor(auth);
+  const viewing = typeof body?.viewing === "string" ? body.viewing : null;
+  const words = await getTranslations("assistant.command");
+  const run = async (told?: Telling) => {
+    const result = await answer({ familyId, userId, canEdit, message, history, viewing, words, told });
     if (!conversationId) {
       const { data: created, error } = await db
         .from("assistant_conversations")
@@ -90,10 +93,42 @@ export async function POST(request: NextRequest) {
       ])
       .execute();
     if (error) throw new Error("Could not store the messages");
-    return json(request, { ...result, conversation_id: conversationId, asked: message });
-  } catch (error) {
-    if (error instanceof AssistantError) return refuse(request, error.message, error.code.toUpperCase(), STATUS[error.code]);
+    return { ...result, conversation_id: conversationId, asked: message };
+  };
+  const failure = (error: unknown) => {
+    if (error instanceof AssistantError) return { error: error.message, code: error.code.toUpperCase(), status: STATUS[error.code] };
     console.error("[assistant]", error);
-    return refuse(request, "Internal server error", "INTERNAL_ERROR", 500);
+    return { error: "Internal server error", code: "INTERNAL_ERROR", status: 500 };
+  };
+
+  if (body?.stream === true) {
+    // Lines of JSON: the words as they are written, then the whole answer as without `stream`.
+    const encoder = new TextEncoder();
+    const lines = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const say = (event: object) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        try {
+          say({ type: "done", ...(await run({ text: (text) => say({ type: "text", text }), reset: () => say({ type: "reset" }) })) });
+        } catch (error) {
+          say({ type: "error", ...failure(error) });
+        }
+        controller.close();
+      },
+    });
+    return new Response(lines, {
+      headers: {
+        ...getCorsHeaders(request, METHODS),
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        // Nothing on the way may hold the words back to compress or keep them.
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+      },
+    });
+  }
+  try {
+    return json(request, await run());
+  } catch (error) {
+    const { status, ...refused } = failure(error);
+    return json(request, refused, status);
   }
 }

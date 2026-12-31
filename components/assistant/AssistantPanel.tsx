@@ -83,6 +83,42 @@ const clampSpot = ({ right, bottom }: Spot, width: number, height: number): Spot
 const noWatch = () => () => {};
 
 /**
+ * Asks, and shows the answer as it is written: the server sends lines of JSON, the words and at the end
+ * the whole answer. `onDraft` hears the answer as far as it has come.
+ */
+async function askInPieces(body: object, onDraft: (text: string) => void): Promise<{ data?: Reply; error?: { code?: string } }> {
+  const response = await apiClient.postStream("/api/v1/ai/chat", { ...body, stream: true }).catch(() => null);
+  if (!response) return { error: { code: "UNAVAILABLE" } };
+  if (!response.ok || !response.body) return { error: ((await response.json().catch(() => null)) as { code?: string } | null) ?? {} };
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let rest = "";
+  let draft = "";
+  let result: { data?: Reply; error?: { code?: string } } = { error: { code: "UNAVAILABLE" } };
+  const take = (line: string) => {
+    if (!line.trim()) return;
+    const event = JSON.parse(line) as { type: "text"; text: string } | { type: "reset" } | ({ type: "done" } & Reply) | { type: "error"; code?: string };
+    if (event.type === "text") onDraft((draft += event.text));
+    else if (event.type === "reset") onDraft((draft = ""));
+    else if (event.type === "done") result = { data: event };
+    else result = { error: { code: event.code } };
+  };
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const lines = (rest + decoder.decode(value, { stream: true })).split("\n");
+      rest = lines.pop() ?? "";
+      lines.forEach(take);
+    }
+    take(rest);
+  } catch {
+    // A line that broke off: what came before it stands.
+  }
+  return result;
+}
+
+/**
  * Once opened it stays: folding it into the bubble or going to another page keeps the talk.
  * It lives beside the layouts of the site, so a page of another layout keeps it too.
  */
@@ -139,6 +175,8 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [picture, setPicture] = useState<string | null>(null);
+  /** The answer as far as it is written. */
+  const [draft, setDraft] = useState<string | null>(null);
   const [engines, setEngines] = useState<Engine[]>([]);
   const [choosing, setChoosing] = useState(false);
   const [hearing, setHearing] = useState<"loading" | "on" | null>(null);
@@ -256,13 +294,14 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, asking, problem, open]);
+  }, [messages.length, asking, problem, open, draft]);
 
   const all = messages.flatMap(({ proposals }) => proposals);
 
 
   const startNew = () => {
     shownRef.current++;
+    setDraft(null);
     setAsking(false);
     setReading(false);
     setTalkId(null);
@@ -389,10 +428,11 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
     setInput("");
     setPicture(null);
     setMessages((list) => [...list, { role: "user", content: message, proposals: [], ...(sent && { picture: sent }) }]);
-    const { data, error } = await apiClient.post<Reply>("/api/v1/ai/chat", { message, conversation_id: talkId, viewing, ...(sent && { picture: sent }) });
+    const { data, error } = await askInPieces({ message, conversation_id: talkId, viewing, ...(sent && { picture: sent }) }, (text) => talk === shownRef.current && setDraft(text));
     onBusy(false);
     // The answer is stored with its own talk and can be opened from the list.
     if (talk !== shownRef.current) return void loadTalks();
+    setDraft(null);
     setAsking(false);
     if (!openRef.current) onNews();
     if (!data) {
@@ -599,7 +639,13 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
                   </div>
                 );
               })}
-              {asking && (
+              {asking && draft && (
+                <div data-testid="assistant-draft" className="w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl bg-white px-4 py-2.5 text-base text-stone-800 shadow-sm dark:bg-stone-800 dark:text-stone-100">
+                  {draft}
+                  <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-teal-600 align-middle" aria-hidden="true" />
+                </div>
+              )}
+              {asking && !draft && (
                 <p className="flex w-fit items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-base text-stone-600 shadow-sm dark:bg-stone-800 dark:text-stone-300">
                   <CircleNotch className="size-5 animate-spin" aria-hidden="true" />
                   {messages[messages.length - 1]?.picture ? t("readingPicture") : t("thinking")}

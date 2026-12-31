@@ -248,6 +248,13 @@ class ApiClient {
   }
 
   /**
+   * POST whose answer is read as it comes; the caller reads the body (and its error, when not ok).
+   */
+  async postStream(endpoint: string, body: unknown): Promise<Response> {
+    return this.fetchWithAuth(endpoint, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  /**
    * POST request
    */
   async post<T>(

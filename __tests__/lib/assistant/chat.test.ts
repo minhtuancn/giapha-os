@@ -61,3 +61,14 @@ it("never tells an outside service what a picture said, and tells a model of our
   expect(forOutside(message)).not.toContain("Nguyễn Văn Sống");
   expect(message).toContain("Nguyễn Văn Sống");
 });
+
+it("passes the words on as they come, and takes back those said before looking something up", async () => {
+  const told = { text: jest.fn(), reset: jest.fn() };
+  answers
+    .mockReset()
+    .mockResolvedValueOnce({ turn: { role: "assistant", content: "Để tôi tìm.", tool_calls: [{ id: "1", type: "function", function: { name: "nope", arguments: "{}" } }] }, tokens: 1 })
+    .mockResolvedValueOnce({ turn: { role: "assistant", content: "Không thấy." }, tokens: 1 });
+  expect((await ask({} as Provider, [], context, undefined, told)).reply).toBe("Không thấy.");
+  expect(answers.mock.calls[0][3]).toBe(told.text);
+  expect(told.reset).toHaveBeenCalledTimes(1);
+});

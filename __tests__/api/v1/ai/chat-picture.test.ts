@@ -65,3 +65,27 @@ describe("a picture sent to the assistant", () => {
     expect(answer).not.toHaveBeenCalled();
   });
 });
+
+describe("an answer that shows as it is written", () => {
+  it("comes as lines: the words, a take-back, then the whole answer", async () => {
+    jest.mocked(answer).mockImplementation(async ({ told }) => {
+      told?.text("Để tôi xem");
+      told?.reset();
+      told?.text("Ông Tổ ");
+      told?.text("sinh năm 1820.");
+      return { reply: "Ông Tổ sinh năm 1820.", proposals: [], source: "own", left: null };
+    });
+    const response = await post({ message: "Ông Tổ sinh năm nào?", stream: true });
+    expect(response.headers.get("content-type")).toContain("application/x-ndjson");
+    const lines = (await response.text()).trim().split("\n").map((line) => JSON.parse(line));
+    expect(lines.map(({ type }) => type)).toEqual(["text", "reset", "text", "text", "done"]);
+    expect(lines.at(-1)).toMatchObject({ reply: "Ông Tổ sinh năm 1820.", conversation_id: "talk", asked: "Ông Tổ sinh năm nào?" });
+  });
+
+  it("ends with the reason when no model answers", async () => {
+    const { AssistantError } = jest.requireMock("@/lib/assistant/chat");
+    jest.mocked(answer).mockRejectedValue(Object.assign(new AssistantError("unavailable"), { code: "unavailable", message: "unavailable" }));
+    const lines = (await (await post({ message: "Chào", stream: true })).text()).trim().split("\n").map((line) => JSON.parse(line));
+    expect(lines).toEqual([{ type: "error", error: "unavailable", code: "UNAVAILABLE", status: 502 }]);
+  });
+});

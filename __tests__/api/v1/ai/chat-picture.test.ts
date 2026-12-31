@@ -40,6 +40,13 @@ describe("a picture sent to the assistant", () => {
     expect(db._chain.insert).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ role: "user", content: asked })]));
   });
 
+  it("is read without what the family pays for when the reader may not edit", async () => {
+    jest.mocked(requireFamilyContext).mockResolvedValue({ familyId: "f1", auth: { valid: true, userId: "viewer", userRole: "viewer", familyId: "f1" } } as never);
+    jest.mocked(readLetters).mockResolvedValue("chữ");
+    expect((await post({ picture: JPEG })).status).toBe(200);
+    expect(readLetters).toHaveBeenCalledWith(expect.any(Buffer), "viewer", null, "page");
+  });
+
   it("may come without words", async () => {
     jest.mocked(readLetters).mockResolvedValue("");
     expect((await post({ picture: JPEG })).status).toBe(200);

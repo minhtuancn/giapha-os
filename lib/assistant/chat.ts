@@ -4,7 +4,7 @@ import { dayInVietnam } from "@/lib/events/day";
 import { REQUESTS, runCommand } from "./commands";
 import { describe, isLiving, type KnownPerson } from "./family";
 import { memoriesOf } from "./memory";
-import { PICTURE_KEPT, splitPicture } from "./picture";
+import { PICTURE_KEPT, PICTURE_MARK, splitPicture } from "./picture";
 import { type ChatTurn, complete, type Provider, providersFor, recordUse, type Source } from "./providers";
 import { outcomeOf, type Proposal } from "./proposals";
 import { quotaOf } from "./quota";
@@ -168,17 +168,27 @@ export async function contextFor({ familyId, userId, canEdit, inGroup, viewing }
   return { db, familyId, canEdit, mayPropose: !canEdit, userId, me: (profile as { linked_person_id?: string | null } | null)?.linked_person_id ?? null, viewing: viewing ?? null, hideLiving: false, proposals: [] };
 }
 
+/**
+ * A command, read from the words alone, and the question for the model. What a picture said goes on
+ * after it unchanged, so that it is still known as such and kept from outside services.
+ */
+export function readQuestion(text: string, withCommands: boolean): { command: ReturnType<typeof readCommand>; message: string } {
+  const { words, picture } = splitPicture(text);
+  const command = withCommands ? readCommand(words) : null;
+  const asked = command ? `${REQUESTS[command.command] ?? ""} ${command.rest}` : words;
+  return { command, message: picture === null ? asked : `${asked}${PICTURE_MARK}${picture}` };
+}
+
 /** Answers with the first model that works. */
 export async function answer(question: Question): Promise<Answer> {
   const { familyId, userId, canEdit, history, inGroup, extra, words } = question;
   const base = await contextFor(question);
-  const command = words ? readCommand(question.message) : null;
+  const { command, message } = readQuestion(question.message, Boolean(words));
   if (words && command) {
     const reply = FOR_EDITORS.includes(command.command) && !canEdit ? words("editorsOnly") : await runCommand(words, base, command);
     // It may name the living, so it is kept from outside services like an answer of our own model.
     if (reply !== null) return { reply, proposals: [], source: "local", left: null };
   }
-  const message = command ? `${REQUESTS[command.command] ?? ""} ${command.rest}` : question.message;
 
   const [providers, quota] = await Promise.all([providersFor(familyId), quotaOf(familyId)]);
   if (!providers.length) throw new AssistantError("not_configured");

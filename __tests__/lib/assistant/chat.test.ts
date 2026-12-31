@@ -2,7 +2,7 @@
 jest.mock("server-only", () => ({}));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
 jest.mock("@/lib/assistant/providers", () => ({ complete: jest.fn() }));
-import { ask, forOutside, instructions } from "@/lib/assistant/chat";
+import { ask, forOutside, instructions, readQuestion } from "@/lib/assistant/chat";
 import { withPicture } from "@/lib/assistant/picture";
 import { outcomeOf, type Proposal } from "@/lib/assistant/proposals";
 import { complete, type Provider } from "@/lib/assistant/providers";
@@ -55,4 +55,9 @@ it("never tells an outside service what a picture said, and tells a model of our
   expect(forOutside(asked)).toContain("Đây là trang gia phả");
   expect(forOutside("Không có ảnh")).toBe("Không có ảnh");
   expect(instructions({ family: "Họ Nguyễn", canEdit: true })).toContain("[Chữ đọc từ ảnh]");
+  // Also after a command, which is read from the words alone.
+  const { command, message } = readQuestion(withPicture("/them", "Nguyễn Văn Sống, sinh 1990"), true);
+  expect(command?.command).toBe("add");
+  expect(forOutside(message)).not.toContain("Nguyễn Văn Sống");
+  expect(message).toContain("Nguyễn Văn Sống");
 });

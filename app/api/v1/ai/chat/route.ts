@@ -40,7 +40,8 @@ export async function POST(request: NextRequest) {
   if (picture) {
     let letters: Awaited<ReturnType<typeof readLetters>>;
     try {
-      letters = await readLetters(picture, userId, familyId, "page");
+      // What the family pays for reads only for those who may edit it, as for stones; others have the program here.
+      letters = await readLetters(picture, userId, isFamilyEditor(auth) ? familyId : null, "page");
     } catch (error) {
       if (error instanceof ReaderBusy) return refuse(request, "The reader is busy", "READER_BUSY", 429);
       console.error("[assistant] The picture was not read:", error);

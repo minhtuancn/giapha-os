@@ -35,7 +35,7 @@ export interface Done {
 
 /** For the model, so that it knows what came of what it suggested. Without names. */
 export function outcomeOf(proposal: Proposal): string {
-  const what = { add: "thêm một người", change: "sửa một người", many: "sửa nhiều người", link: "nối hai người", unlink: "gỡ quan hệ", event: "tạo sự kiện", grave: "ghi mộ phần" }[proposal.kind];
+  const what = { add: "thêm một người", change: "sửa một người", many: "sửa nhiều người", link: "nối hai người", unlink: "gỡ quan hệ", event: "tạo sự kiện", grave: "ghi mộ phần", merge: "gộp hai hồ sơ trùng" }[proposal.kind];
   const { done } = proposal;
   if (!done) return `${what}${proposal.kind === "many" ? ` (${proposal.rows.length})` : ""}: chưa lưu`;
   if (done.saved) return `${what}: ${done.undone ? "đã lưu rồi hoàn tác" : `đã lưu ${done.saved.length}`}${done.left ? `, ${done.left} chưa lưu được` : ""}`;
@@ -67,6 +67,8 @@ export type Proposal = { id: string; done?: Done } & (
   | { kind: "grave"; who: Who; grave: GraveFields }
   /** A wrong link between two people; both stay. */
   | { kind: "unlink"; role: LinkRole; linkId: string; who: Option; other: Option }
+  /** Two records of one person: `drop` goes into `keep`, unless the user keeps the other. */
+  | { kind: "merge"; keep: Option; drop: Option }
 );
 
 // Models write "1920" as often as 1920, and "" for what they do not know.

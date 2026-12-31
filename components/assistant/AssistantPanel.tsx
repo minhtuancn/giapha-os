@@ -365,7 +365,7 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
       setSaving(proposal.id);
       const result = await saveProposal(proposal, picks, current);
       if ("error" in result) {
-        const code = (["PLAN_LIMIT", "CONFLICT", "CHANGED", "FORBIDDEN", "UNCHANGED", "TOO_MANY"] as const).find((known) => known === result.error);
+        const code = (["PLAN_LIMIT", "CONFLICT", "CHANGED", "FORBIDDEN", "UNCHANGED", "TOO_MANY", "LINKED", "LINE", "PARENTS", "GRAVES"] as const).find((known) => known === result.error);
         setErrors((before) => ({ ...before, [proposal.id]: t(`saveError.${code ?? "OTHER"}`) }));
         break;
       }

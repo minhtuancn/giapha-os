@@ -1,7 +1,9 @@
 import type { NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { answer, AssistantError, type StoredMessage } from "@/lib/assistant/chat";
+import { pictureBytes, splitPicture, withPicture } from "@/lib/assistant/picture";
 import { getDb } from "@/lib/db";
+import { readLetters, ReaderBusy } from "@/lib/ocr/readStone";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { isFamilyEditor } from "@/utils/api/permissions";
 import { rateLimitMiddleware } from "@/utils/api/rateLimit";
@@ -26,10 +28,28 @@ export async function POST(request: NextRequest) {
   const { familyId, auth } = caller;
   const userId = auth.userId!;
 
-  const body = (await request.json().catch(() => null)) as { message?: unknown; conversation_id?: unknown; viewing?: unknown } | null;
-  const message = typeof body?.message === "string" ? body.message.trim() : "";
-  if (!message || message.length > MAX_MESSAGE) return refuse(request, "message must have 1 to 6000 characters", "VALIDATION_ERROR", 400);
+  const body = (await request.json().catch(() => null)) as { message?: unknown; conversation_id?: unknown; viewing?: unknown; picture?: unknown } | null;
+  const picture = body?.picture === undefined || body.picture === null ? null : pictureBytes(body.picture);
+  if (body?.picture && !picture) return refuse(request, "picture must be a JPEG, PNG or WebP data address of at most 6 MB", "VALIDATION_ERROR", 400);
+  const typed = typeof body?.message === "string" ? body.message.trim() : "";
+  if ((!typed && !picture) || typed.length > MAX_MESSAGE) return refuse(request, "message must have 1 to 6000 characters", "VALIDATION_ERROR", 400);
   if (!rateLimitMiddleware(`assistant:${userId}`, PER_MINUTE).allowed) return refuse(request, "Too many questions", "RATE_LIMITED", 429);
+
+  // What a picture says goes with the question; the picture itself is not kept.
+  let message = typed;
+  if (picture) {
+    let letters: Awaited<ReturnType<typeof readLetters>>;
+    try {
+      letters = await readLetters(picture, userId, familyId, "page");
+    } catch (error) {
+      if (error instanceof ReaderBusy) return refuse(request, "The reader is busy", "READER_BUSY", 429);
+      console.error("[assistant] The picture was not read:", error);
+      return refuse(request, "The picture was not read", "PICTURE_UNREAD", 502);
+    }
+    if (letters === "unreadable") return refuse(request, "The picture cannot be opened", "PICTURE_UNREADABLE", 400);
+    if (letters === null) return refuse(request, "Nothing here reads pictures", "NO_READER", 503);
+    message = withPicture(typed || (await getTranslations("assistant"))("pictureAsk"), letters);
+  }
 
   const db = getDb(familyId);
   let conversationId = typeof body?.conversation_id === "string" ? body.conversation_id : null;
@@ -52,7 +72,7 @@ export async function POST(request: NextRequest) {
     if (!conversationId) {
       const { data: created, error } = await db
         .from("assistant_conversations")
-        .insert({ family_id: familyId, user_id: userId, title: message.replace(/\s+/g, " ").slice(0, 80) })
+        .insert({ family_id: familyId, user_id: userId, title: splitPicture(message).words.replace(/\s+/g, " ").slice(0, 80) })
         .select("id")
         .single();
       if (error || !created) throw new Error("Could not store the conversation");
@@ -69,7 +89,7 @@ export async function POST(request: NextRequest) {
       ])
       .execute();
     if (error) throw new Error("Could not store the messages");
-    return json(request, { ...result, conversation_id: conversationId });
+    return json(request, { ...result, conversation_id: conversationId, asked: message });
   } catch (error) {
     if (error instanceof AssistantError) return refuse(request, error.message, error.code.toUpperCase(), STATUS[error.code]);
     console.error("[assistant]", error);

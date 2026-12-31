@@ -62,6 +62,8 @@ describe("what the assistant is given", () => {
       { topic: "work", who },
       { topic: "match", who, other: { year: 1994, gender: -1 } },
       { topic: "house", who, direction: "Nam", at: 2026 },
+      { topic: "month", who, at: 2026, month: 3 },
+      { topic: "spouse", who, apart: 8, at: 2026 },
     ] as Question[]) expect(luanGiai(question, "English").user).not.toMatch(/undefined|1990|1994/);
   });
   it("takes no words of the reader", () => {

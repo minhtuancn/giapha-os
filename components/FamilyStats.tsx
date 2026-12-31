@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import SearchSelect from "@/components/SearchSelect";
 import { Bars, Columns } from "@/components/stats/Chart";
+import Insight from "@/components/stats/Insight";
 import Notable from "@/components/stats/Notable";
 import PeopleList from "@/components/stats/PeopleList";
 import { lineOf } from "@/lib/branches/summary";
 import { chartsOf } from "@/lib/stats/charts";
+import { findingsOf } from "@/lib/stats/checks";
+import { factsOf } from "@/lib/stats/insight";
 import { familyStats } from "@/lib/stats/family";
 import { withGenerations } from "@/lib/tree/generations";
 import type { Person, Relationship } from "@/types";
@@ -42,6 +45,7 @@ export default function FamilyStats({ persons: members, relationships, branches 
   }, [persons, relationships, branch, root]);
   const stats = useMemo(() => familyStats(persons, people, relationships, branches), [persons, people, relationships, branches]);
   const charts = useMemo(() => chartsOf(people, relationships, year), [people, relationships, year]);
+  const facts = useMemo(() => factsOf(stats, charts, findingsOf(people, relationships, year), year), [stats, charts, people, relationships, year]);
 
   const share = (count: number) => (stats.total ? t("share", { percent: Math.round((count / stats.total) * 100) }) : "");
   const tiles = [
@@ -88,6 +92,8 @@ export default function FamilyStats({ persons: members, relationships, branches 
           </div>
         ))}
       </dl>
+
+      <Insight facts={facts} />
 
       <Notable people={people} relationships={relationships} />
 

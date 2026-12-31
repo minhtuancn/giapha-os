@@ -112,7 +112,13 @@ ${rights}
     .join("\n");
 }
 
-export async function ask(provider: Provider, messages: ChatTurn[], context: ToolContext, onTool?: (name: string, args: string) => void): Promise<{ reply: string; tokens: number }> {
+/** Where the words of an answer go as they are written; `reset` takes back what was shown, when the model went on to look something up. */
+export interface Telling {
+  text: (piece: string) => void;
+  reset: () => void;
+}
+
+export async function ask(provider: Provider, messages: ChatTurn[], context: ToolContext, onTool?: (name: string, args: string) => void, told?: Telling): Promise<{ reply: string; tokens: number }> {
   const turns = [...messages];
   let tokens = 0;
   const started = Date.now();
@@ -122,7 +128,7 @@ export async function ask(provider: Provider, messages: ChatTurn[], context: Too
   let reminded = false;
   for (let round = 0; ; round++) {
     // The last round has no tools, so it has to end in words.
-    const { turn, tokens: used, cut } = await complete(provider, turns, round < MAX_ROUNDS && Date.now() - started < LOOKING_MS ? toolList(context) : []);
+    const { turn, tokens: used, cut } = await complete(provider, turns, round < MAX_ROUNDS && Date.now() - started < LOOKING_MS ? toolList(context) : [], told?.text);
     tokens += used;
     if (!turn.tool_calls?.length) {
       written += turn.content ?? "";
@@ -131,6 +137,7 @@ export async function ask(provider: Provider, messages: ChatTurn[], context: Too
         reminded = true;
         turns.push(turn, { role: "user", content: NOT_PROPOSED });
         written = "";
+        told?.reset();
         continue;
       }
       if (!cut || !turn.content || parts++ >= MAX_PARTS) return { reply: written.trim(), tokens };
@@ -138,6 +145,7 @@ export async function ask(provider: Provider, messages: ChatTurn[], context: Too
       continue;
     }
     written = "";
+    if (turn.content) told?.reset();
     turns.push(turn);
     for (const call of turn.tool_calls) {
       onTool?.(call.function.name, call.function.arguments);
@@ -159,6 +167,8 @@ export interface Question {
   extra?: string;
   /** Translates `assistant.command`; without it a slash is an ordinary word. */
   words?: Parameters<typeof runCommand>[0];
+  /** With it, the words of the answer are passed on as they are written. */
+  told?: Telling;
 }
 
 /** What the tools may do for this person; everything they read is of this family. */
@@ -231,11 +241,15 @@ export async function answer(question: Question): Promise<Answer> {
           { role: "user", content: outside ? forOutside(message) : message },
         ],
         context,
+        undefined,
+        question.told,
       );
       await recordUse(userId, familyId, provider, tokens);
       return { reply, proposals: context.proposals.slice(known), source: provider.source, left: provider.source === "own" ? null : quota.left - 1 };
     } catch (error) {
       console.error(`[assistant] ${provider.source} model failed:`, error);
+      // The next model starts its answer afresh.
+      question.told?.reset();
     }
   }
   throw new AssistantError("unavailable");

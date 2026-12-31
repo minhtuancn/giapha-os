@@ -86,3 +86,34 @@ describe("long answers", () => {
     other.close();
   });
 });
+
+describe("an answer in pieces", () => {
+  const body = (...events: string[]) => new Response(events.map((event) => `data: ${event}\n\n`).join("") + "data: [DONE]\n\n").body!;
+  it("passes on the words as they come, and puts the answer and its tool calls back together", async () => {
+    const pieces: string[] = [];
+    const { readPieces } = jest.requireActual("@/lib/assistant/providers");
+    const result = await readPieces(
+      body(
+        JSON.stringify({ choices: [{ delta: { content: "Ông " } }] }),
+        JSON.stringify({ choices: [{ delta: { content: "Tổ" } }] }),
+        JSON.stringify({ choices: [{ delta: { tool_calls: [{ index: 0, id: "c1", function: { name: "find_", arguments: '{"na' } }] } }] }),
+        JSON.stringify({ choices: [{ delta: { tool_calls: [{ index: 0, function: { name: "person", arguments: 'me":"Tổ"}' } }] }, finish_reason: "tool_calls" }] }),
+        JSON.stringify({ choices: [], usage: { total_tokens: 42 } }),
+      ),
+      (piece: string) => pieces.push(piece),
+    );
+    expect(pieces).toEqual(["Ông ", "Tổ"]);
+    expect(result).toEqual({ turn: { role: "assistant", content: "Ông Tổ", tool_calls: [{ id: "c1", type: "function", function: { name: "find_person", arguments: '{"name":"Tổ"}' } }] }, tokens: 42 });
+  });
+
+  it("knows an answer that was cut", async () => {
+    const { readPieces } = jest.requireActual("@/lib/assistant/providers");
+    expect(await readPieces(body(JSON.stringify({ choices: [{ delta: { content: "Dài" }, finish_reason: "length" }] })), () => undefined)).toMatchObject({ cut: true });
+  });
+});
+
+it("asks for pieces when told where they go, and takes a whole answer from a service that sends one", async () => {
+  const pieces: string[] = [];
+  expect(await complete({ source: "local", baseUrl, apiKey: "k", model: "cx/one" }, [{ role: "user", content: "?" }], [], (piece) => pieces.push(piece))).toEqual({ turn: { role: "assistant", content: "được" }, tokens: 3 });
+  expect(JSON.parse(asked[0].body)).toMatchObject({ stream: true, stream_options: { include_usage: true } });
+});

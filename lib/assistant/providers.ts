@@ -87,17 +87,41 @@ export async function listModels(provider: Omit<Provider, "model">): Promise<str
 }
 
 /** One answer of the model: words, or tools it wants to use. */
-export async function complete(provider: Provider, messages: Array<ChatTurn | PictureTurn>, tools: unknown[]): Promise<{ turn: ChatTurn; tokens: number; cut?: true }> {
-  const request = (max_tokens: number) =>
+export async function complete(
+  provider: Provider,
+  messages: Array<ChatTurn | PictureTurn>,
+  tools: unknown[],
+  /** With it, the answer is asked for in pieces, and each piece of words comes here as it comes. */
+  onText?: (piece: string) => void,
+): Promise<{ turn: ChatTurn; tokens: number; cut?: true }> {
+  const request = (max_tokens: number, pieces: boolean) =>
     send(provider, "chat/completions", {
       method: "POST",
       // Some proxies answer in pieces unless told not to.
-      body: JSON.stringify({ model: provider.model, messages, max_tokens, temperature: 0.2, stream: false, ...(tools.length > 0 && { tools }) }),
+      body: JSON.stringify({
+        model: provider.model,
+        messages,
+        max_tokens,
+        temperature: 0.2,
+        stream: pieces,
+        ...(pieces && { stream_options: { include_usage: true } }),
+        ...(tools.length > 0 && { tools }),
+      }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  let response = await request(MAX_TOKENS);
-  if (response.status === 400 || response.status === 422) response = await request(FEWER_TOKENS);
+  const refused = (response: Response) => response.status === 400 || response.status === 422;
+  let response = await request(MAX_TOKENS, Boolean(onText));
+  // A service that does not take what pieces need is asked as before, whole.
+  if (onText && refused(response)) return complete(provider, messages, tools);
+  if (refused(response)) response = await request(FEWER_TOKENS, false);
   if (!response.ok) throw new ModelError(response.status);
+  // A service that cannot answer in pieces answers whole, as without onText.
+  if (onText && response.body && (response.headers.get("content-type") ?? "").includes("text/event-stream")) {
+    const pieced = await readPieces(response.body, onText);
+    // Pieces of a kind not understood leave nothing: then it is asked again, for the answer whole.
+    if (pieced.turn.content || pieced.turn.tool_calls?.length || pieced.cut) return pieced;
+    return complete(provider, messages, tools);
+  }
   const data = (await response.json()) as { choices?: Array<{ message?: ChatTurn; finish_reason?: string }>; usage?: { total_tokens?: number } };
   const message = data.choices?.[0]?.message;
   if (!message) throw new Error("Model gave no answer");
@@ -105,6 +129,58 @@ export async function complete(provider: Provider, messages: Array<ChatTurn | Pi
     turn: { role: "assistant", content: message.content ?? null, ...(message.tool_calls?.length && { tool_calls: message.tool_calls }) },
     tokens: data.usage?.total_tokens ?? 0,
     ...(data.choices?.[0]?.finish_reason === "length" && { cut: true as const }),
+  };
+}
+
+/** An answer that comes in pieces (server-sent events of the OpenAI kind), put back together. */
+export async function readPieces(body: ReadableStream<Uint8Array>, onText: (piece: string) => void): Promise<{ turn: ChatTurn; tokens: number; cut?: true }> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let content = "";
+  let tokens = 0;
+  let finish: string | null = null;
+  const calls: ToolCall[] = [];
+  let rest = "";
+  const take = (line: string) => {
+    if (!line.startsWith("data:")) return;
+    const data = line.slice(5).trim();
+    if (!data || data === "[DONE]") return;
+    let chunk: { choices?: Array<{ delta?: { content?: string | null; tool_calls?: Array<{ index?: number; id?: string; type?: string; function?: { name?: string; arguments?: string } }> }; finish_reason?: string | null }>; usage?: { total_tokens?: number } | null };
+    try {
+      chunk = JSON.parse(data);
+    } catch {
+      return;
+    }
+    if (chunk.usage?.total_tokens) tokens = chunk.usage.total_tokens;
+    const choice = chunk.choices?.[0];
+    if (!choice) return;
+    if (choice.finish_reason) finish = choice.finish_reason;
+    const piece = choice.delta?.content;
+    if (piece) {
+      content += piece;
+      onText(piece);
+    }
+    for (const part of choice.delta?.tool_calls ?? []) {
+      const index = part.index ?? calls.length;
+      const call = (calls[index] ??= { id: "", type: "function", function: { name: "", arguments: "" } });
+      if (part.id) call.id = part.id;
+      if (part.function?.name) call.function.name += part.function.name;
+      if (part.function?.arguments) call.function.arguments += part.function.arguments;
+    }
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const lines = (rest + decoder.decode(value, { stream: true })).split(/\r?\n/);
+    rest = lines.pop() ?? "";
+    lines.forEach(take);
+  }
+  take(rest);
+  const tool_calls = calls.filter(Boolean).map((call, index) => ({ ...call, id: call.id || `call_${index}` }));
+  return {
+    turn: { role: "assistant", content: content || null, ...(tool_calls.length && { tool_calls }) },
+    tokens,
+    ...(finish === "length" && { cut: true as const }),
   };
 }
 

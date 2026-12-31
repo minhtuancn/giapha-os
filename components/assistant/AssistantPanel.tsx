@@ -144,6 +144,7 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
   const [hearing, setHearing] = useState<"loading" | "on" | null>(null);
   const [loaded, setLoaded] = useState<[number, number] | null>(null);
   const listeningRef = useRef<Listening | null>(null);
+  const [sendWhenHeard, setSendWhenHeard] = useState(false);
   const pictureRef = useRef<HTMLInputElement>(null);
   const [asking, setAsking] = useState(false);
   /** A talk being read back: nothing is sent into it before it is there. */
@@ -322,6 +323,12 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
     void Promise.resolve().then(() => setEngines(enginesHere(locale)));
   }, [locale]);
   useEffect(() => () => listeningRef.current?.stop(), []);
+  // Folded into the bubble, or on another page on a phone, it stops listening: nobody sees that it still hears.
+  useEffect(() => {
+    if (open) return;
+    listeningRef.current?.stop();
+    listeningRef.current = null;
+  }, [open]);
 
   const stopHearing = () => {
     listeningRef.current?.stop();
@@ -370,8 +377,11 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
   const ask = async (text: string) => {
     const message = text.trim();
     const sent = picture;
+    if (hearing) {
+      setSendWhenHeard(true);
+      return stopHearing();
+    }
     if ((!message && !sent) || asking || reading) return;
-    stopHearing();
     const talk = shownRef.current;
     setAsking(true);
     onBusy(true);
@@ -400,6 +410,16 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
     // Also what it was just asked to remember.
     void loadTalks();
   };
+
+  // Sent while it was still listening: it is sent once the last words have come.
+  useEffect(() => {
+    if (hearing || !sendWhenHeard) return;
+    void Promise.resolve().then(() => {
+      setSendWhenHeard(false);
+      void ask(input);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when listening has ended
+  }, [hearing, sendWhenHeard]);
 
   /** Remembered with the talk, so that opening it again does not offer the same change. */
   const finish = (id: string, done: Done) => {

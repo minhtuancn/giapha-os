@@ -10,12 +10,11 @@ import DashboardOverflowMenu from "@/components/DashboardOverflowMenu";
 import FamilySelector from "@/components/FamilySelector";
 import MobileSidebar from "@/components/MobileSidebar";
 import NotificationBell from "@/components/NotificationBell";
-import AssistantPanel from "@/components/assistant/AssistantPanel";
+import { openAssistant } from "@/components/assistant/store";
 import { useTranslations } from "next-intl";
 import { SignIn, Info, Robot, ShieldCheck } from "@phosphor-icons/react";
 import { useUser } from "./UserProvider";
 import Link from "next/link";
-import { useCallback, useState } from "react";
 
 interface TopNavProps {
   user: any | null; // From server auth
@@ -47,8 +46,6 @@ export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false
   const tCommon = useTranslations("common");
   const tNav = useTranslations("nav");
   const tWorkflow = useTranslations("dashboardWorkflow");
-  const [aiChatOpen, setAiChatOpen] = useState(false);
-  const closeAiChat = useCallback(() => setAiChatOpen(false), []);
 
   // Hide TopNav on auth pages completely
   const isAuthPage = ["/login", "/register", "/forgot-password", "/reset-password"].some((p) => pathname?.startsWith(p));
@@ -80,7 +77,7 @@ export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false
               </div>
               <button
                 type="button"
-                onClick={() => setAiChatOpen(true)}
+                onClick={openAssistant}
                 aria-label={tAssistant("title")}
                 title={tAssistant("title")}
                 className="inline-flex size-11 items-center justify-center rounded-xl text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-stone-800"
@@ -88,8 +85,8 @@ export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false
                 <Robot weight="duotone" className="size-6" aria-hidden="true" />
               </button>
               <NotificationBell />
-              <MobileSidebar onOpenAiChat={() => setAiChatOpen(true)} />
-              <HeaderMenu onOpenAiChat={() => setAiChatOpen(true)} />
+              <MobileSidebar onOpenAiChat={openAssistant} />
+              <HeaderMenu onOpenAiChat={openAssistant} />
             </>
           ) : (
             // Guest state
@@ -137,7 +134,6 @@ export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false
           )}
         </div>
       </div>
-      <AssistantPanel key={activeFamilyId} open={aiChatOpen} onClose={closeAiChat} />
     </header>
   );
 }

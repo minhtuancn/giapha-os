@@ -3,7 +3,8 @@ import { CHILD_TYPES, type Link, MARRIAGE_TYPES } from "@/lib/kinship/links";
 import { plainWords } from "@/lib/places/vietnam";
 import { generationsOf } from "@/lib/tree/generations";
 import { describe, type Family, isLiving, type KnownPerson, markOf, peopleMeant, type Pointers } from "./family";
-import { FAITH_NAMES, faithOf } from "./words";
+import { toPlain } from "@/utils/plain";
+import { FAITH_NAMES, faithOf, SPOKEN_FAITH } from "./words";
 
 /** What a record can lack, for "who has no ...". */
 const LACKS: Record<string, (person: KnownPerson) => boolean> = {
@@ -16,6 +17,9 @@ const LACKS: Record<string, (person: KnownPerson) => boolean> = {
 };
 
 const absent = (value: unknown) => (value === "" || value === null || value === "null" ? undefined : value);
+/** Words models use for "no condition": they narrow nothing. */
+const ANY = new Set(["any", "all", "every", "*", "moi", "tat ca", "bat ky", "bat ki", "moi ton giao", "tat ca ton giao", "bat ky ton giao", "ca nam ca nu", "ca hai"]);
+const anyAtAll = (value: string) => ANY.has(toPlain(value).trim().replace(/\s+/g, " "));
 // Only spaces is no condition either: it must not pass for one.
 const words = z.preprocess((value) => absent(typeof value === "string" ? value.trim() : value), z.string().max(200).optional());
 const count = z.preprocess(absent, z.coerce.number().int().min(1).max(100).optional());
@@ -29,10 +33,10 @@ export const groupFields = z.object({
   include_spouses: yes,
   generation: count,
   to_generation: count,
-  gender: z.preprocess(absent, z.enum(["male", "female"]).optional()),
+  gender: z.preprocess((value) => (typeof value === "string" && anyAtAll(value) ? undefined : absent(value)), z.enum(["male", "female"]).optional()),
   living: yes,
   birthplace: words,
-  religion: z.preprocess((value) => (typeof value === "string" ? (faithOf(value) ?? value) : absent(value)), z.enum(FAITH_NAMES).optional()),
+  religion: z.preprocess((value) => (typeof value === "string" ? (anyAtAll(value) ? undefined : (faithOf(value) ?? value)) : absent(value)), z.enum(FAITH_NAMES, { error: `Chỉ lọc được người đang ghi một tôn giáo: ${Object.values(SPOKEN_FAITH).join(", ")}. Tôn giáo cần ghi mới thì để trong set, không để trong group.` }).optional()),
   branch: words,
   lacks: z.preprocess(absent, z.enum(Object.keys(LACKS) as [string, ...string[]]).optional()),
 });

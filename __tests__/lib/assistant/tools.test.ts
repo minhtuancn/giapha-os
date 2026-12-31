@@ -275,6 +275,35 @@ describe("changes of many", () => {
     for (const tool of ["propose_group_change", "propose_changes", "propose_people", "propose_unlink", "propose_grave"]) expect((await run(member, tool, { group: { generation: 1 } })).error).toBe("Không có công cụ này.");
   });
 
+  it("reads a faith to write that was also given as a condition, or a condition that means anybody", async () => {
+    for (const group of [{ descendants_of: "cụ Tổ", religion: "Công giáo" }, { descendants_of: "cụ Tổ", religion: "mọi tôn giáo" }, { descendants_of: "cụ Tổ", gender: "tất cả" }]) {
+      const ctx = context();
+      expect(await run(ctx, "propose_group_change", { group, set: { religion: "Công giáo" } })).toMatchObject({ ok: true, to_change: 4 });
+    }
+    // With something else to write, the faith stays a condition: nobody is Catholic yet, so nobody is reached.
+    const kept = context();
+    expect((await run(kept, "propose_group_change", { group: { descendants_of: "cụ Tổ", religion: "Công giáo" }, set: { religion: "Công giáo", address: "Thôn 7" } })).error).toBeTruthy();
+    expect(kept.proposals).toEqual([]);
+    const wrong = await run(context(), "propose_group_change", { group: { descendants_of: "cụ Tổ", religion: "đạo lạ" }, set: { religion: "Công giáo" } });
+    expect(wrong.error).toContain("set");
+  });
+
+  it("writes where somebody lives in its own field, for one or a whole household", async () => {
+    const one = context();
+    expect(await run(one, "propose_change", { name: "Nguyễn Văn Cường", address: "Thôn 7, xã Hồng Phong, tỉnh Ninh Bình" })).toMatchObject({ ok: true });
+    expect(one.proposals).toMatchObject([{ kind: "change", fields: { address: "Thôn 7, xã Hồng Phong, tỉnh Ninh Bình" } }]);
+    const many = context();
+    expect(await run(many, "propose_changes", { changes: [{ name: "Nguyễn Văn An", address: "Thôn 7" }, { name: "Nguyễn Văn Bình", address: "Thôn 7" }] })).toMatchObject({ to_change: 2 });
+    expect((many.proposals[0] as Many).rows[0]).toMatchObject({ fields: { address: "Thôn 7" } });
+    const member = context({ canEdit: false, mayPropose: true });
+    expect((await run(member, "propose_change", { name: "Nguyễn Văn An", address: "Thôn 7" })).error).toBeTruthy();
+  });
+
+  it("tells the model to correct somebody who is there rather than add them again", async () => {
+    const answer = await run(context(), "propose_person", { full_name: "Nguyễn Văn Bình", gender: "male" });
+    expect(answer.warning).toContain("propose_change");
+  });
+
   it("empties a field that is wrong", async () => {
     const ctx = context();
     await run(ctx, "propose_change", { name: "Nguyễn Văn An", clear: ["religion", "branch"] });

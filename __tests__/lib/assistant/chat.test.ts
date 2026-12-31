@@ -28,3 +28,22 @@ it("tells the model what can be corrected and what became of its suggestions", (
   expect(told).toContain("đã lưu rồi hoàn tác");
   expect(told).not.toContain("Kín");
 });
+
+it("gives one more go to a model that tells of a card it never made", async () => {
+  const editor = { canEdit: true, hideLiving: false, proposals: [] } as unknown as ToolContext;
+  answers.mockReset()
+    .mockResolvedValueOnce({ turn: { role: "assistant", content: "Tôi đã đề nghị sửa, bạn bấm Lưu nhé." }, tokens: 1 })
+    .mockResolvedValueOnce({ turn: { role: "assistant", content: "Chưa đề nghị được: chưa rõ là ai." }, tokens: 1 });
+  expect((await ask({} as Provider, [{ role: "user", content: "Sửa địa chỉ" }], editor)).reply).toBe("Chưa đề nghị được: chưa rõ là ai.");
+  expect(answers.mock.calls[1][1].at(-1)).toMatchObject({ role: "user", content: expect.stringContaining("chưa gọi công cụ") });
+  // Somebody who may only read gets no such reminder.
+  answers.mockReset().mockResolvedValueOnce({ turn: { role: "assistant", content: "Bạn bấm Lưu nhé." }, tokens: 1 });
+  expect((await ask({} as Provider, [], context)).reply).toBe("Bạn bấm Lưu nhé.");
+  expect(answers).toHaveBeenCalledTimes(1);
+});
+
+it("says what it can do from the tools it has", () => {
+  const told = instructions({ family: "Nguyễn", canEdit: true, tools: ["find_person: Tìm người.", "propose_change: Sửa một người."] });
+  expect(told).toContain("Bạn đang có 2 công cụ");
+  expect(told).toContain("địa chỉ");
+});

@@ -132,6 +132,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- **Trợ lý gia phả** ghi được địa chỉ nơi ở (một người, cả nhà hoặc cả nhóm), không còn nhét địa chỉ vào ghi chú hay thêm trùng người đã có.
+- Trợ lý sửa cả nhóm (ví dụ con cháu trực hệ theo Công giáo) không còn báo lỗi khi mô hình ghi tôn giáo vào điều kiện lọc.
+- Trợ lý không còn nói "đã đề nghị, bấm Lưu" khi chưa tạo thẻ nào; hỏi "có bao nhiêu công cụ" thì kể đúng các công cụ đang có.
+- Trợ lý trả về nhiều tên hơn trong một lần: tới 40 tên cho mỗi mục còn thiếu, 60 ngày sắp tới, 300 người khi liệt kê.
 - Đổi mật khẩu đôi khi đẩy chính người đổi ra trang đăng nhập.
 - Chi nhánh mới tạo không lưu người đứng đầu đã chọn.
 - Từ nửa đêm đến 7 giờ sáng, ngày giỗ và sinh nhật của hôm nay bị báo là "Ngày mai"; nay luôn tính theo giờ Việt Nam.

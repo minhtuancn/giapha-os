@@ -27,6 +27,9 @@ jest.mock("@/hooks/useJWT", () => ({
   }),
 }));
 
+// The assistant beside the layouts has its own tests in the browser.
+jest.mock("@/components/assistant/AssistantPanel", () => ({ __esModule: true, default: () => null }));
+
 jest.mock("@/components/TopNav", () => {
   const React = jest.requireActual<typeof import("react")>("react");
   const { useUser } = jest.requireActual<typeof import("@/components/UserProvider")>(

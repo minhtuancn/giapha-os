@@ -7,6 +7,7 @@ import BottomNav from "./BottomNav";
 import SectionTabs from "./SectionTabs";
 import { useLayoutEffect, type ReactNode } from "react";
 import { selectFamily } from "@/utils/family/selection";
+import AssistantPanel from "./assistant/AssistantPanel";
 
 interface AppShellInnerProps {
   user: any;
@@ -24,17 +25,24 @@ export default function AppShellInner({ user, activeFamilyId, children }: AppShe
 
   // Sidebar and bottom navigation for the application, including a family's own pages.
   const isDashboard = /^\/(dashboard|f)(\/|$)/.test(pathname ?? "");
+  // Beside both layouts, in the same place, so that moving between them keeps the talk.
+  const isAuthPage = ["/login", "/register", "/forgot-password", "/reset-password"].some((path) => pathname?.startsWith(path));
+  const assistant = user && !isAuthPage ? <AssistantPanel key={activeFamilyId} familyId={activeFamilyId} /> : null;
 
   if (!isDashboard) {
     return (
+      <>
       <div className="min-h-screen flex flex-col font-sans bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100">
         <TopNav user={user} activeFamilyId={activeFamilyId} />
         <main className="flex-1 flex flex-col relative w-full [&>*]:w-full">{children}</main>
       </div>
+      {assistant}
+      </>
     );
   }
 
   return (
+    <>
     <div className="min-h-screen flex flex-col font-sans bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100">
       <div className="flex-1 flex">
         <DesktopSidebar />
@@ -48,5 +56,7 @@ export default function AppShellInner({ user, activeFamilyId, children }: AppShe
       </div>
       <BottomNav />
     </div>
+    {assistant}
+    </>
   );
 }

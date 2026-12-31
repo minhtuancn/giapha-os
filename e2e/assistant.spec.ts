@@ -174,10 +174,17 @@ test("the talk goes on from page to page, and commands are answered without a mo
   await page.getByRole("complementary").getByRole("link", { name: "Thành viên" }).first().click();
   await expect(page).toHaveURL(/\/dashboard\/members/);
   await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
-  await panel.getByRole("button", { name: "Đóng trợ lý" }).click();
+  await panel.getByRole("button", { name: "Thu nhỏ trợ lý" }).click();
   await expect(panel).toBeHidden();
-  await page.getByRole("banner").getByRole("button", { name: "Trợ lý gia phả" }).click();
+  // Folded into the bubble, which opens the same talk again.
+  await page.getByTestId("assistant-bubble").click();
   await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
+  // After a reload, and on a page of another layout, the talk comes back.
+  await page.goto("/community");
+  await page.getByTestId("assistant-bubble").click();
+  await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
+  await page.goto("/dashboard");
+  await page.getByTestId("assistant-bubble").click();
 
   // What was remembered is told to our own model, and can be deleted.
   await field.fill("Chào");
@@ -274,4 +281,64 @@ test("a family uses its own model, on a private address only when the operator e
     await form.getByRole("button", { name: "Xóa khóa" }).click();
     await expect(form.getByText("Đã xóa khóa đã lưu.")).toBeVisible();
   }
+});
+
+test("the bubble is moved, and the window is made larger and smaller", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/dashboard");
+  const bubble = page.getByTestId("assistant-bubble");
+  const box = (await bubble.boundingBox())!;
+  expect(box.x).toBeGreaterThan(640);
+  // Dragged to the left half, it rests against the left side, there after a reload too.
+  await page.mouse.move(box.x + 28, box.y + 28);
+  await page.mouse.down();
+  await page.mouse.move(300, 400, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => (await bubble.boundingBox())!.x).toBeLessThan(100);
+  await page.reload();
+  await expect.poll(async () => (await bubble.boundingBox())!.x).toBeLessThan(100);
+  await bubble.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => (await bubble.boundingBox())!.x).toBeGreaterThan(640);
+
+  await bubble.click();
+  const panel = page.getByRole("dialog", { name: "Trợ lý gia phả" });
+  const small = (await panel.boundingBox())!;
+  expect(small.height).toBeLessThan(900);
+  await panel.getByRole("button", { name: "Phóng to trợ lý" }).click();
+  await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThanOrEqual(890);
+  await panel.getByRole("button", { name: "Thu về cửa sổ nhỏ" }).click();
+  await expect.poll(async () => (await panel.boundingBox())!.height).toBeLessThan(900);
+  // Moved by its title.
+  const header = panel.locator("header");
+  const at = (await header.boundingBox())!;
+  await page.mouse.move(at.x + 120, at.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(at.x - 280, at.y - 60, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => (await panel.boundingBox())!.x).toBeLessThan(small.x - 200);
+  await panel.getByRole("button", { name: "Thu nhỏ trợ lý" }).click();
+  await expect(bubble).toBeVisible();
+});
+
+test("on a phone the talk is kept in the bubble while another page is open", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dashboard");
+  const bubble = page.getByTestId("assistant-bubble");
+  const box = (await bubble.boundingBox())!;
+  // Above the menu at the bottom, and wide enough for a thumb.
+  expect(box.y + box.height).toBeLessThan(844 - 60);
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  await bubble.click();
+  const panel = page.getByRole("dialog", { name: "Trợ lý gia phả" });
+  await panel.getByRole("textbox").fill("/s");
+  await panel.getByRole("button", { name: /\/so/ }).click();
+  await panel.getByRole("button", { name: "Gửi" }).click();
+  await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
+  await panel.getByRole("button", { name: "Phóng to trợ lý" }).click();
+  await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThanOrEqual(840);
+  await panel.getByRole("button", { name: "Thu về cửa sổ nhỏ" }).click();
+  await page.goto("/dashboard/members");
+  await page.getByTestId("assistant-bubble").click();
+  await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
 });

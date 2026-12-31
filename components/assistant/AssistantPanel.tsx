@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft, CircleNotch, ClockCounterClockwise, NotePencil, PaperPlaneRight, Robot, Trash, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowsIn, ArrowsOut, CircleNotch, ClockCounterClockwise, Minus, NotePencil, PaperPlaneRight, Robot, Trash } from "@phosphor-icons/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type FormEvent, type PointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useLoad } from "@/hooks/useLoad";
 import type { Memory } from "@/lib/assistant/memory";
@@ -13,7 +13,9 @@ import { type Command, COMMAND_NAMES, COMMANDS, FOR_EDITORS } from "@/lib/assist
 import type { Suggestion } from "@/lib/assistant/suggestions";
 import { apiClient } from "@/utils/api/client";
 import { toPlain } from "@/utils/plain";
+import Bubble from "./Bubble";
 import ProposalCard from "./ProposalCard";
+import { closeAssistant, keep, kept, openAssistant, useAssistantOpen } from "./store";
 import { type Picks, saveProposal, undoMany, waitingFor } from "./saveProposal";
 
 interface Message {
@@ -54,28 +56,82 @@ const watchWide = (told: () => void) => {
 };
 const isWide = () => matchMedia(WIDE).matches;
 
-/** Once opened it stays: closing it or going to another page keeps the talk. */
-export default function AssistantPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** A window over the page, or the whole height beside it (on a phone, the whole screen). */
+type Mode = "window" | "full";
+const MODE = "giapha.assistant.mode";
+const WINDOW = "giapha.assistant.window";
+/** The talk shown, for this tab: it comes back after a reload or on a page of another layout. */
+const talkKey = (familyId: string | undefined) => `giapha.assistant.talk.${familyId ?? "none"}`;
+/** Where the window stands on a computer, from the bottom right corner. */
+interface Spot {
+  right: number;
+  bottom: number;
+}
+const clampSpot = ({ right, bottom }: Spot, width: number, height: number): Spot => ({
+  right: Math.round(Math.min(Math.max(right, 8), Math.max(8, window.innerWidth - width - 8))),
+  bottom: Math.round(Math.min(Math.max(bottom, 8), Math.max(8, window.innerHeight - height - 8))),
+});
+const noWatch = () => () => {};
+
+/**
+ * Once opened it stays: folding it into the bubble or going to another page keeps the talk.
+ * It lives beside the layouts of the site, so a page of another layout keeps it too.
+ */
+export default function AssistantPanel({ familyId }: { familyId?: string }) {
+  const open = useAssistantOpen();
+  const here = useSyncExternalStore(noWatch, () => true, () => false);
   const [used, setUsed] = useState(open);
+  const [news, setNews] = useState(false);
+  const [busy, setBusy] = useState(false);
   if (open && !used) setUsed(true);
-  return used ? createPortal(<Assistant open={open} onClose={onClose} />, document.body) : null;
+  if (open && news) setNews(false);
+  if (!here) return null;
+  return createPortal(
+    <>
+      {!open && <Bubble news={news} busy={busy} onOpen={openAssistant} />}
+      {used && <Assistant open={open} onClose={closeAssistant} familyId={familyId} onBusy={setBusy} onNews={() => setNews(true)} />}
+    </>,
+    document.body,
+  );
 }
 
-function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
+interface AssistantProps {
+  open: boolean;
+  onClose: () => void;
+  familyId?: string;
+  /** While it waits for an answer, which the bubble shows. */
+  onBusy: (busy: boolean) => void;
+  /** An answer came while it was folded away. */
+  onNews: () => void;
+}
+
+function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) {
   const t = useTranslations("assistant");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
+  const [mode, setMode] = useState<Mode>(() => kept<{ mode: Mode }>(MODE, { mode: "window" }).mode);
+  const [spot, setSpot] = useState<Spot>(() => kept<Spot>(WINDOW, { right: 24, bottom: 24 }));
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
   /** The person whose page is open. */
   const viewing = /^\/dashboard\/members\/([0-9a-f-]{36})$/.exec(pathname)?.[1] ?? null;
   const [desk, setDesk] = useState<Desk | null>(null);
   const talks = desk?.conversations ?? [];
   const [showTalks, setShowTalks] = useState(false);
-  const [talkId, setTalkId] = useState<string | null>(null);
+  const [talkId, setShownTalk] = useState<string | null>(null);
+  const setTalkId = useCallback((id: string | null) => {
+    setShownTalk(id);
+    keep(talkKey(familyId), id && { id }, "session");
+  }, [familyId]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [asking, setAsking] = useState(false);
+  /** A talk being read back: nothing is sent into it before it is there. */
+  const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [picks, setPicks] = useState<Picks>({});
@@ -98,14 +154,58 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
   }, [open, viewing]);
   useLoad(loadTalks);
 
-  const modal = open && !wide;
+  const full = mode === "full";
+  const modal = open && full && !wide;
   useEffect(() => {
-    if (!open || !wide) return;
+    if (!open || !wide || !full) return;
     document.documentElement.dataset.assistant = "open";
     return () => void delete document.documentElement.dataset.assistant;
-  }, [open, wide]);
+  }, [open, wide, full]);
 
-  // On a phone it covers the page, so it makes way for the one just opened.
+  // A size the user gave the window by its corner is the browser's, in the style: it fits only the small window on a computer.
+  useEffect(() => {
+    if (full || !wide) for (const side of ["width", "height"]) panelRef.current?.style.removeProperty(side);
+  }, [full, wide]);
+
+  const changeMode = () => {
+    const next: Mode = full ? "window" : "full";
+    setMode(next);
+    keep(MODE, { mode: next });
+  };
+
+  // The window is moved by its title bar on a computer.
+  const dragRef = useRef<{ x: number; y: number; from: Spot } | null>(null);
+  const grab = (event: PointerEvent<HTMLElement>) => {
+    if (full || !wide || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
+    dragRef.current = { x: event.clientX, y: event.clientY, from: spot };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const drag = (event: PointerEvent<HTMLElement>) => {
+    const from = dragRef.current;
+    const box = panelRef.current?.getBoundingClientRect();
+    if (!from || !box) return;
+    setSpot(clampSpot({ right: from.from.right - (event.clientX - from.x), bottom: from.from.bottom - (event.clientY - from.y) }, box.width, box.height));
+  };
+  const drop = () => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setSpot((now) => {
+      keep(WINDOW, now);
+      return now;
+    });
+  };
+  useEffect(() => {
+    if (!open || full) return;
+    const fit = () => {
+      const box = panelRef.current?.getBoundingClientRect();
+      if (box) setSpot((before) => clampSpot(before, box.width, box.height));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [open, full]);
+
+  // On a phone it covers the page, so it folds into the bubble for the one just opened; the talk stays.
   const pathRef = useRef(pathname);
   useEffect(() => {
     if (pathRef.current === pathname) return;
@@ -118,7 +218,7 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
     const before = document.activeElement as HTMLElement | null;
     const { overflow } = document.body.style;
     if (modal) document.body.style.overflow = "hidden";
-    fieldRef.current?.focus();
+    fieldRef.current?.focus({ preventScroll: true });
     const key = (event: KeyboardEvent) => {
       if (event.key === "Escape" && (modal || panelRef.current?.contains(document.activeElement))) return onClose();
       if (!modal || event.key !== "Tab" || !panelRef.current) return;
@@ -143,9 +243,11 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   const all = messages.flatMap(({ proposals }) => proposals);
 
+
   const startNew = () => {
     shownRef.current++;
     setAsking(false);
+    setReading(false);
     setTalkId(null);
     setMessages([]);
     setPicks({});
@@ -155,15 +257,28 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
     fieldRef.current?.focus();
   };
 
-  const openTalk = async (id: string) => {
+  const openTalk = async (id: string, quietly = false) => {
     startNew();
     const talk = shownRef.current;
+    setReading(true);
     const { data } = await apiClient.get<{ messages: Message[] }>(`${ADDRESS}/${id}`);
     if (talk !== shownRef.current) return;
-    if (!data) return setProblem(t("problem.UNAVAILABLE"));
+    setReading(false);
+    // A talk deleted on another device is simply not brought back.
+    if (!data) return quietly ? undefined : setProblem(t("problem.UNAVAILABLE"));
     setTalkId(id);
     setMessages(data.messages);
   };
+
+  // The talk of this tab comes back once, when the assistant is first opened here.
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (!open || restoredRef.current) return;
+    restoredRef.current = true;
+    const { id } = kept<{ id: string | null }>(talkKey(familyId), { id: null }, "session");
+    if (id && !talkId && !messages.length) void Promise.resolve().then(() => openTalk(id, true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when first opened
+  }, [open]);
 
   const deleteTalk = async (id: string) => {
     const { error } = await apiClient.delete(`${ADDRESS}/${id}`);
@@ -188,16 +303,19 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   const ask = async (text: string) => {
     const message = text.trim();
-    if (!message || asking) return;
+    if (!message || asking || reading) return;
     const talk = shownRef.current;
     setAsking(true);
+    onBusy(true);
     setProblem(null);
     setInput("");
     setMessages((list) => [...list, { role: "user", content: message, proposals: [] }]);
     const { data, error } = await apiClient.post<Reply>("/api/v1/ai/chat", { message, conversation_id: talkId, viewing });
+    onBusy(false);
     // The answer is stored with its own talk and can be opened from the list.
     if (talk !== shownRef.current) return void loadTalks();
     setAsking(false);
+    if (!openRef.current) onNews();
     if (!data) {
       const known = PROBLEMS.find((code) => code === error?.code);
       setProblem(t(`problem.${known ?? "UNAVAILABLE"}`));
@@ -255,9 +373,32 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
   const iconButton = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800";
 
   return (
-    <div hidden={!open} className="no-export fixed inset-0 z-[90] flex justify-end bg-stone-950/40 [&[hidden]]:hidden lg:left-auto lg:w-md lg:border-l lg:border-stone-200 lg:bg-transparent dark:lg:border-stone-700" onClick={(event) => event.target === event.currentTarget && onClose()}>
-      <div ref={panelRef} role="dialog" aria-modal={modal} aria-label={t("title")} className="flex h-dvh w-full flex-col bg-stone-50 shadow-2xl sm:max-w-md dark:bg-stone-900">
-        <header className="flex items-center gap-1 border-b border-stone-200 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900">
+    <div
+      hidden={!open}
+      data-mode={mode}
+      className={`no-export [&[hidden]]:hidden ${full ? "fixed inset-0 z-[90] flex justify-end bg-stone-950/40 lg:left-auto lg:w-md lg:border-l lg:border-stone-200 lg:bg-transparent dark:lg:border-stone-700" : "contents"}`}
+      onClick={(event) => full && event.target === event.currentTarget && onClose()}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal={modal}
+        aria-label={t("title")}
+        style={full || !wide ? undefined : { right: spot.right, bottom: spot.bottom }}
+        className={
+          full
+            ? "flex h-dvh w-full flex-col bg-stone-50 shadow-2xl sm:max-w-md dark:bg-stone-900"
+            : // A sheet from the bottom on a phone; on a computer a window that is moved by its title and sized from its corner.
+              "fixed inset-x-0 bottom-0 z-[90] flex h-[75dvh] flex-col overflow-hidden rounded-t-3xl border border-stone-200 bg-stone-50 shadow-2xl lg:inset-x-auto lg:h-[min(40rem,calc(100dvh-2rem))] lg:max-h-[calc(100dvh-1rem)] lg:min-h-80 lg:w-[26rem] lg:min-w-80 lg:max-w-[calc(100vw-1rem)] lg:resize lg:rounded-2xl dark:border-stone-700 dark:bg-stone-900"
+        }
+      >
+        <header
+          onPointerDown={grab}
+          onPointerMove={drag}
+          onPointerUp={drop}
+          onPointerCancel={drop}
+          className={`flex items-center gap-1 border-b border-stone-200 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900 ${!full ? "lg:cursor-move lg:select-none" : ""}`}
+        >
           {showTalks ? (
             <button type="button" onClick={() => setShowTalks(false)} aria-label={t("back")} className={iconButton}>
               <ArrowLeft weight="bold" className="size-5" aria-hidden="true" />
@@ -274,8 +415,11 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
           <button type="button" onClick={startNew} aria-label={t("new")} title={t("new")} className={iconButton}>
             <NotePencil weight="duotone" className="size-5" aria-hidden="true" />
           </button>
+          <button type="button" onClick={changeMode} aria-label={t(full ? "restore" : "maximize")} title={t(full ? "restore" : "maximize")} aria-pressed={full} className={iconButton}>
+            {full ? <ArrowsIn weight="bold" className="size-5" aria-hidden="true" /> : <ArrowsOut weight="bold" className="size-5" aria-hidden="true" />}
+          </button>
           <button type="button" onClick={onClose} aria-label={t("close")} title={t("close")} className={iconButton}>
-            <X weight="bold" className="size-5" aria-hidden="true" />
+            <Minus weight="bold" className="size-5" aria-hidden="true" />
           </button>
         </header>
 
@@ -393,7 +537,7 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
                   placeholder={t("placeholder")}
                   className="input-base max-h-40 min-h-12 flex-1 resize-none text-base [field-sizing:content]"
                 />
-                <button type="submit" disabled={asking || !input.trim()} aria-label={t("send")} className="btn-primary size-12 shrink-0 justify-center px-0 disabled:opacity-50">
+                <button type="submit" disabled={asking || reading || !input.trim()} aria-label={t("send")} className="btn-primary size-12 shrink-0 justify-center px-0 disabled:opacity-50">
                   <PaperPlaneRight weight="fill" className="size-5" aria-hidden="true" />
                 </button>
               </div>

@@ -35,14 +35,26 @@ type Row = Record<string, any>;
  * in `existing`: compared by the database in the same statement.
  */
 export async function updatePerson(auth: AuthResult, existing: Row, given: Row, unless: { changed?: string[] } = {}): Promise<{ person: Row } | { error: string }> {
-  const values = completeDates(Object.fromEntries(PERSON_FIELDS.filter((key) => key in given).map((key) => [key, given[key]])));
-  if (typeof values.full_name === "string") values.full_name = values.full_name.trim();
+  const values = valuesOf(given);
   let write = getDb(existing.family_id).from("persons").update(values).eq("id", existing.id);
   for (const column of unless.changed ?? []) write = write.eq(column, existing[column] ?? null);
   const { data: person, error } = await write.select("*").single();
   if (error && unless.changed && isMissingRowError(error)) return { error: "CHANGED" };
   if (error || !person) return { error: error ? "DB_ERROR" : "NOT_FOUND" };
 
+  await announceUpdate(auth, existing, person);
+  return { person };
+}
+
+/** The columns of a correction that a person record takes, its dates made whole. */
+export function valuesOf(given: Row): Row {
+  const values = completeDates(Object.fromEntries(PERSON_FIELDS.filter((key) => key in given).map((key) => [key, given[key]])));
+  if (typeof values.full_name === "string") values.full_name = values.full_name.trim();
+  return values;
+}
+
+/** Tells the history of the family, the caller's other families and the webhooks of a correction already written. */
+export async function announceUpdate(auth: AuthResult, existing: Row, person: Row): Promise<void> {
   const changes = changesOf(existing, person);
   if (changes.length) await logAudit({ userId: auth.userId, familyId: person.family_id }, { personId: person.id, personName: person.full_name, action: "update", changes });
   await passOn(auth, existing, person);
@@ -52,5 +64,4 @@ export async function updatePerson(auth: AuthResult, existing: Row, given: Row, 
   } catch (webhookError) {
     console.error("[persons] A webhook was not sent:", webhookError);
   }
-  return { person };
 }

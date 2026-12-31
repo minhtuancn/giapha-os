@@ -99,7 +99,7 @@ describe("utils/fuzzyMatch", () => {
       { id: "5", full_name: "Trần Thị C", birth_year: 1970, gender: "female" },
     ];
 
-    it("returns pairs above threshold, excluding identical", () => {
+    it("returns pairs above threshold", () => {
       const dups = findDuplicates(persons, 0.85);
       expect(dups.length).toBeGreaterThanOrEqual(1);
       // Should find the phonetic pair 3-4
@@ -107,10 +107,9 @@ describe("utils/fuzzyMatch", () => {
       expect(phoneticPair).toBeDefined();
     });
 
-    it("does not return score 1.0 pairs", () => {
+    it("returns a person entered twice alike in everything, first", () => {
       const dups = findDuplicates(persons, 0.85);
-      const exact = dups.find((d) => d.score === 1.0);
-      expect(exact).toBeUndefined();
+      expect(dups[0]).toMatchObject({ a: { id: "1" }, b: { id: "2" }, score: 1 });
     });
 
     it("sorts by score descending", () => {

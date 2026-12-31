@@ -3,10 +3,12 @@ import type { PrismaAdapter } from "@/lib/db/prisma-adapter";
 import { CHILD_TYPES, makesLoop, MARRIAGE_TYPES, missingLinks, relativesOf } from "@/lib/kinship/links";
 import { kinshipTermsFor } from "@/lib/kinship/terms";
 import { searchCemeteries } from "@/lib/places/cemeteries";
+import { refusalOf } from "@/lib/persons/merge";
 import { searchPlaces } from "@/lib/places/vietnam";
 import { PROPOSED_COLUMNS } from "@/lib/proposals/fields";
 import { generationsOf } from "@/lib/tree/generations";
 import { computeEvents } from "@/utils/eventHelpers";
+import { findDuplicates } from "@/utils/fuzzyMatch";
 import { computeKinship, type KinshipTermsMap, type RelEdge } from "@/utils/kinshipHelpers";
 import { describe, type Family, isLiving, type KnownPerson, markOf, peopleMeant, peopleNamed, PERSON_COLUMNS, type Pointers } from "./family";
 import { type Branch, branchNamed, choose, GROUP_PARAMETERS, groupFields, isNarrowed, onlyOne } from "./group";
@@ -39,6 +41,8 @@ const MAX_LISTED = 300;
 const MAX_LACKING = 40;
 /** Days ahead told at once. */
 const MAX_DAYS = 60;
+/** Pairs that may be one person, told at once. */
+const MAX_PAIRS = 30;
 /** People one call may add or correct one by one. */
 const MAX_TOLD = 60;
 const isMe = (name: string) => /^(tôi|mình|me|我)$/iu.test(name.trim().normalize("NFC"));
@@ -631,6 +635,45 @@ export const TOOLS = [
       }
       context.proposals.push({ id: crypto.randomUUID(), kind: "link", role: input.role, who: first, other, ...(input.adopted && input.role !== "spouse" && { adopted: true as const }) });
       return { ok: true, people: [told(context, first), told(context, other)], note: "Người dùng sẽ kiểm tra và bấm Lưu." };
+    },
+  }),
+  tool({
+    name: "find_duplicates",
+    description: "Tìm những người có thể bị nhập trùng trong gia phả: tên gần giống, năm sinh và giới tính không khác nhau. Dùng trước propose_merge.",
+    parameters: object({}),
+    input: z.object({}),
+    edits: true,
+    run: async (context) => {
+      const family = await familyOf(context);
+      const lite = family.persons.map(({ id, full_name, birth_year, gender }) => ({ id, full_name, birth_year, gender }));
+      const byId = new Map(family.persons.map((person) => [person.id, person]));
+      const pairs = findDuplicates(lite, 0.85, lite.length)
+        .map(({ a, b, score }) => ({ a: byId.get(a.id)!, b: byId.get(b.id)!, score }))
+        .filter(({ a, b }) => !refusalOf(a.id, b.id, family.links as Parameters<typeof refusalOf>[2]))
+        .slice(0, MAX_PAIRS);
+      const shown = (person: KnownPerson) => (context.hideLiving && isLiving(person) ? HIDDEN : `${markOf(person)} ${person.full_name} (${describe(person, family)})`);
+      return pairs.length
+        ? { count: pairs.length, pairs: pairs.map(({ a, b, score }) => ({ first: shown(a), second: shown(b), alike: `${Math.round(score * 100)}%` })), note: "Dùng propose_merge với mã # của hai người để người dùng xem và gộp từng cặp." }
+        : { count: 0, note: "Không thấy ai bị nhập trùng." };
+    },
+  }),
+  tool({
+    name: "propose_merge",
+    description: "Đề nghị gộp hai hồ sơ của CÙNG MỘT người: hồ sơ thứ hai được gộp vào hồ sơ thứ nhất (quan hệ, ảnh, ngày giỗ, điều còn thiếu), rồi bị xóa. Dùng mã # khi có người trùng tên. Người dùng chọn giữ hồ sơ nào và bấm Gộp.",
+    parameters: object({ name: S("Hồ sơ giữ lại, thường là hồ sơ đầy đủ hơn"), other: S("Hồ sơ trùng sẽ gộp vào và xóa đi") }, ["name", "other"]),
+    input: z.object({ name, other: name }),
+    edits: true,
+    run: async (context, input) => {
+      const family = await familyOf(context);
+      const [keep, drop] = [onlyOne(input.name, family, context), onlyOne(input.other, family, context)];
+      if (typeof keep === "string") return { error: keep };
+      if (typeof drop === "string") return { error: drop };
+      if (keep.id === drop.id) return { error: "Đó là cùng một hồ sơ." };
+      const refusal = refusalOf(keep.id, drop.id, family.links as Parameters<typeof refusalOf>[2]);
+      if (refusal) return { error: refusal === "LINE" ? "Không gộp được: người này là tổ tiên hoặc con cháu của người kia." : "Không gộp được: gộp lại thì một người có hơn hai cha mẹ." };
+      if (context.proposals.some((proposal) => proposal.kind === "merge" && !proposal.done && [proposal.keep.id, proposal.drop.id].sort().join() === [keep.id, drop.id].sort().join())) return { ok: true, note: "Đã đề nghị rồi." };
+      context.proposals.push({ id: crypto.randomUUID(), kind: "merge", keep: option(family)(keep), drop: option(family)(drop) });
+      return { ok: true, note: "Chưa gộp gì. Người dùng chọn giữ hồ sơ nào rồi bấm Gộp; hồ sơ kia bị xóa sau khi chuyển hết sang." };
     },
   }),
   tool({

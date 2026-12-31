@@ -27,6 +27,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Gộp người trùng:** ở trang Thành viên, nút tìm người trùng nay có "Gộp hai hồ sơ này": bạn chọn giữ hồ sơ nào, mọi thứ của hồ sơ kia (quan hệ, mộ, ảnh, ngày giỗ, chi tiết riêng, điều còn thiếu) chuyển sang rồi hồ sơ kia bị xóa, có ghi trong lịch sử. Trợ lý cũng tìm và đề nghị gộp (`find_duplicates`, `propose_merge`). Không gộp khi hồ sơ bị xóa đang nối với tài khoản, khi một người là tổ tiên của người kia, khi cả hai đều có mộ, hay khi gộp lại thành hơn hai cha mẹ.
+- Tìm người trùng nay đưa cả hai hồ sơ giống hệt nhau (trước đây bị bỏ qua) lên đầu.
 - **Bong bóng trợ lý** nổi trên mọi trang khi đã đăng nhập: kéo đi chỗ khác được (chuột, ngón tay hoặc phím mũi tên), có chấm báo khi có câu trả lời mới. Trợ lý mở thành cửa sổ nhỏ kéo và đổi cỡ được trên máy tính, tấm trượt từ dưới lên trên điện thoại; nút phóng to mở hết chiều cao (cả màn hình trên điện thoại), nút thu nhỏ đưa về bong bóng. Cuộc trò chuyện được giữ khi chuyển trang, khi tải lại trang và khi sang trang công khai.
 - **Thanh toán bằng chuyển khoản**: người dùng quét mã VietQR để mua gói Pro; quản trị trang kiểm tra tài khoản rồi xác nhận, gói được cộng một năm và người nộp nhận thông báo. Có biên nhận để in.
 - **Trang Thanh toán cho quản trị cấp cao** (`/admin/subscriptions`): thu nhập theo tháng, giao dịch chờ xác nhận, mọi giao dịch và bảng CSV, ngày hết hạn Pro của từng dòng họ, người giới thiệu, tài khoản nhận tiền.

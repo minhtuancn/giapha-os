@@ -113,18 +113,24 @@ function deviceEngine(onProgress: Hooks["onProgress"]): Promise<Worker> {
 
 async function openMic(raw: boolean, onChunk: (chunk: Float32Array) => void) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: raw ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : true });
-  const context = new AudioContext();
-  await context.audioWorklet.addModule("/tinyasr/mic.js");
-  const node = new AudioWorkletNode(context, "tinyasr-mic");
-  node.port.onmessage = ({ data }) => onChunk(data as Float32Array);
-  context.createMediaStreamSource(stream).connect(node);
-  if (context.state === "suspended") await context.resume();
-  return {
-    close: () => {
-      stream.getTracks().forEach((track) => track.stop());
-      void context.close();
-    },
+  let context: AudioContext | null = null;
+  const close = () => {
+    stream.getTracks().forEach((track) => track.stop());
+    void context?.close();
   };
+  try {
+    context = new AudioContext();
+    await context.audioWorklet.addModule("/tinyasr/mic.js");
+    const node = new AudioWorkletNode(context, "tinyasr-mic");
+    node.port.onmessage = ({ data }) => onChunk(data as Float32Array);
+    context.createMediaStreamSource(stream).connect(node);
+    if (context.state === "suspended") await context.resume();
+  } catch (error) {
+    // The microphone was opened: it is closed again, or it would go on hearing.
+    close();
+    throw error;
+  }
+  return { close };
 }
 
 async function listenOnDevice(hooks: Hooks): Promise<Listening> {

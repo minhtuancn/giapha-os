@@ -33,8 +33,12 @@ export interface ToolContext extends Pointers {
   family?: Promise<Family>;
 }
 
-const MAX_FOUND = 8;
-const MAX_LISTED = 150;
+const MAX_FOUND = 12;
+const MAX_LISTED = 300;
+/** Names given for each thing a genealogy lacks. */
+const MAX_LACKING = 40;
+/** Days ahead told at once. */
+const MAX_DAYS = 60;
 /** People one call may add or correct one by one. */
 const MAX_TOLD = 60;
 const isMe = (name: string) => /^(tôi|mình|me|我)$/iu.test(name.trim().normalize("NFC"));
@@ -132,6 +136,7 @@ const DETAILS = {
   death_date_is_lunar: { type: "boolean", description: "true nếu ngày mất hoặc ngày giỗ là âm lịch" },
   other_names: S("Tên khác, tên húy, tên hiệu"),
   place_of_birth: S("Nơi sinh"),
+  address: S("Địa chỉ, nơi ở hiện nay, ví dụ: thôn 7, xã Hồng Phong, tỉnh Ninh Bình. Không ghi địa chỉ vào note"),
   occupation_detail: S("Nghề nghiệp"),
   religion: FAITH,
   saint_name: S("Tên thánh"),
@@ -192,7 +197,7 @@ async function addPerson(context: ToolContext, { full_name, gender, parents, spo
     ok: true,
     note: "Người dùng sẽ thấy thẻ đề nghị để kiểm tra và bấm Lưu. Chưa có gì được lưu.",
     links: links.map((link) => told(context, link)),
-    ...(same.length > 0 && { warning: `Gia phả đã có ${same.length} người cùng tên, có thể là một người.` }),
+    ...(same.length > 0 && { warning: `Gia phả đã có ${same.length} người cùng tên, rất có thể là một người. Nếu người dùng muốn sửa người đã có (ví dụ ghi địa chỉ) thì đừng thêm mới mà dùng propose_change; hãy nói cho người dùng biết để họ bấm Bỏ qua thẻ thêm người.` }),
   };
 }
 
@@ -307,7 +312,7 @@ export const TOOLS = [
       return computeEvents(shown, (events ?? []) as Parameters<typeof computeEvents>[1])
         .filter(({ daysUntil }) => daysUntil >= 0 && daysUntil <= input.days)
         .sort((a, b) => a.daysUntil - b.daysUntil)
-        .slice(0, 20)
+        .slice(0, MAX_DAYS)
         .map((event) => ({
           name: event.personName,
           what: event.type === "death_anniversary" ? "giỗ" : event.type === "birthday" ? "sinh nhật" : "sự kiện",
@@ -328,7 +333,7 @@ export const TOOLS = [
       const { count } = await context.db.from("grave_records").select("id", { count: "exact", head: true }).is("gps_lat", null).execute();
       const list = (people: Array<{ id: string }>) => {
         const known = people.map(({ id }) => persons.find((person) => person.id === id)!).filter((person) => !context.hideLiving || !isLiving(person));
-        return { count: people.length, names: known.slice(0, 10).map((person) => person.full_name) };
+        return { count: people.length, names: known.slice(0, MAX_LACKING).map((person) => person.full_name), ...(known.length > MAX_LACKING && { more: known.length - MAX_LACKING, see_all: "Dùng list_people với lacks để xem đủ danh sách." }) };
       };
       return {
         members: persons.length,
@@ -494,13 +499,13 @@ export const TOOLS = [
   }),
   tool({
     name: "propose_group_change",
-    description: "Đề nghị ghi CÙNG MỘT điều cho cả nhóm người, ví dụ: con cháu trực hệ của ông A theo Công giáo, cả đời 3 vào chi Hai. Máy tự tìm đủ người, không cần liệt kê tên. Người dùng xem từng người trước khi lưu.",
+    description: "Đề nghị ghi CÙNG MỘT điều cho cả nhóm người, ví dụ: con cháu trực hệ của ông A theo Công giáo, cả đời 3 vào chi Hai, một nhà cùng một địa chỉ. Máy tự tìm đủ người, không cần liệt kê tên. group chỉ nói những ai; điều cần ghi (tôn giáo mới, địa chỉ...) để trong set. Người dùng xem từng người trước khi lưu.",
     parameters: object(
       {
         group: { ...object(GROUP_PARAMETERS), description: "Những ai được sửa; các điều kiện cộng lại" },
         set: {
           ...object({
-            religion: FAITH, place_of_birth: DETAILS.place_of_birth, occupation_detail: DETAILS.occupation_detail, company: DETAILS.company, school_name: DETAILS.school_name, education_level: DETAILS.education_level,
+            religion: FAITH, place_of_birth: DETAILS.place_of_birth, address: DETAILS.address, occupation_detail: DETAILS.occupation_detail, company: DETAILS.company, school_name: DETAILS.school_name, education_level: DETAILS.education_level,
             gender: GENDER, is_deceased: F("Đã mất"), is_in_law: DETAILS.is_in_law, generation: N("Đời thứ mấy"), ...{ branch: CHANGES.branch, clear: CHANGES.clear },
           }),
           description: "Điều cần ghi",
@@ -513,13 +518,15 @@ export const TOOLS = [
     ),
     input: z.object({
       group: z.preprocess((value) => value ?? {}, groupFields),
-      set: z.preprocess((value) => value ?? {}, details.pick({ religion: true, place_of_birth: true, occupation_detail: true, company: true, school_name: true, education_level: true, gender: true, is_deceased: true, is_in_law: true, generation: true }).extend({ branch: branchName, clear })),
+      set: z.preprocess((value) => value ?? {}, details.pick({ religion: true, place_of_birth: true, address: true, occupation_detail: true, company: true, school_name: true, education_level: true, gender: true, is_deceased: true, is_in_law: true, generation: true }).extend({ branch: branchName, clear })),
       shift_generation: z.preprocess((value) => value || undefined, z.coerce.number().int().min(-20).max(20).optional()),
       only_empty: z.preprocess((value) => value === true || value === "true", z.boolean()),
       whole_family: z.preprocess((value) => value === true || value === "true", z.boolean()),
     }),
     edits: true,
-    run: async (context, { group, set: { branch, clear: emptied = [], ...rest }, shift_generation: shift, only_empty, whole_family }) => {
+    run: async (context, { group: given, set: { branch, clear: emptied = [], ...rest }, shift_generation: shift, only_empty, whole_family }) => {
+      // Models often repeat the faith to write as a condition, which would leave only those who have it already.
+      const group = given.religion && given.religion === rest.religion ? { ...given, religion: undefined } : given;
       if (!isNarrowed(group) && !whole_family) return { error: "Chưa rõ sửa cho nhóm nào, hãy hỏi lại người dùng." };
       const [family, branches, moved] = await Promise.all([familyOf(context), branchesOf(context), branchField(context, branch)]);
       const fields: Fields = { ...cleared(emptied), ...personFields(rest), ...moved.fields };

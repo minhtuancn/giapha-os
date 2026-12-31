@@ -30,7 +30,7 @@ export const correction = z
     religion: words(100),
     branch_id: z.guid().nullable(),
     other_names: words(200), birth_name: words(200), common_name: words(200), saint_name: words(200), religious_title: words(200), civil_title: words(200), education_level: words(200),
-    place_of_birth: words(300), occupation_detail: words(300), company: words(300), position: words(300), school_name: words(300),
+    place_of_birth: words(300), address: words(500), occupation_detail: words(300), company: words(300), position: words(300), school_name: words(300),
     hobbies: words(500), last_words: words(2000), note: words(20_000), career_description: words(20_000),
   })
   .partial()

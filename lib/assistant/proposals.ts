@@ -91,6 +91,7 @@ export const details = z.object({
   is_deceased: flag,
   other_names: text(200),
   place_of_birth: text(300),
+  address: text(500),
   occupation_detail: text(300),
   note: text(2000),
   religion: z.preprocess((value) => (typeof value === "string" ? (faithOf(value) ?? value) : blank(value)), z.enum(FAITH_NAMES).optional()),
@@ -111,7 +112,7 @@ export const details = z.object({
 });
 /** What can be emptied again. A date goes with all its parts. */
 export const CLEARABLE = [
-  "birth_date", "death_date", "birth_hour", "birth_order", "other_names", "place_of_birth", "occupation_detail", "note", "religion", "saint_name", "birth_name", "common_name", "religious_title",
+  "birth_date", "death_date", "birth_hour", "birth_order", "other_names", "place_of_birth", "address", "occupation_detail", "note", "religion", "saint_name", "birth_name", "common_name", "religious_title",
   "civil_title", "company", "position", "education_level", "school_name", "career_description", "hobbies", "last_words", "branch",
 ] as const;
 const DATE = ["year", "month", "day"].flatMap((part) => ["", "lunar_"].map((calendar) => [calendar, part] as const));

@@ -15,6 +15,7 @@ const YEARS = 12;
 export default function YearView({ year, gender, thisYear }: { year: number; gender: GioiTinh; thisYear: number }) {
   const t = useTranslations("tuVi");
   const [at, setAt] = useState(thisYear);
+  const [month, setMonth] = useState(1);
   const { canChi, tuoi, sao, voiTuoi, tamTai, kimLau, hoangOc, thang, rate } = xemNam(year, gender, at);
   const facts = [
     { label: t("yearFacts.star", { name: sao.ten }), value: sao.note, rate: sao.rate },
@@ -56,7 +57,14 @@ export default function YearView({ year, gender, thisYear }: { year: number; gen
             </li>
           ))}
         </ul>
+        <label className="mt-4 block max-w-52">
+          <span className={FIELD_LABEL}>{t("adviceMonth")}</span>
+          <select value={month} onChange={(event) => setMonth(Number(event.target.value))} className={FIELD}>
+            {thang.map((one) => <option key={one.thang} value={one.thang}>{t("monthName", { month: one.thang })}</option>)}
+          </select>
+        </label>
       </ToolCard>
+      <Advice question={{ topic: "month", who: { year, gender }, at, month }} />
     </>
   );
 }

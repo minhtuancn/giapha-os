@@ -3,7 +3,7 @@ import { DU_NIEN, tinhBatTrach } from '@/lib/fengshui/batTrach'
 import { xepPhong } from '@/lib/fengshui/phong'
 import { lapLaSo } from './index'
 import { canChiNam, hopTuoi, xemNamXayDung, xemTuoi } from './tuoi'
-import { ngheHop, xemNam, xemNgay } from './xemNgay'
+import { ngheHop, tuoiHop, xemNam, xemNgay } from './xemNgay'
 import { DO_SANG } from './yNghia'
 
 const who = z.object({ year: z.int().min(1000).max(2200), gender: z.union([z.literal(1), z.literal(-1)]) })
@@ -16,6 +16,8 @@ export const Question = z.discriminatedUnion('topic', [
   z.object({ topic: z.literal('chart'), who, birth: date.extend({ year: z.int().min(1000).max(2200), hour: z.int().min(0).max(23) }), at: z.int().min(1000).max(2200).nullable() }),
   z.object({ topic: z.literal('work'), who }),
   z.object({ topic: z.literal('match'), who, other: who }),
+  z.object({ topic: z.literal('month'), who, at: z.int().min(1000).max(2200), month: z.int().min(1).max(12) }),
+  z.object({ topic: z.literal('spouse'), who, apart: z.int().min(1).max(20), at: z.int().min(1000).max(2200) }),
   z.object({ topic: z.literal('house'), who, direction: z.enum(['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc']), at: z.int().min(1000).max(2200) }),
 ])
 export type Question = z.infer<typeof Question>
@@ -46,6 +48,24 @@ export function facts(question: Question): string[] {
         `Năm ${year.nam} ${year.canChi}, ${year.tuoi} tuổi mụ. Sao ${year.sao.ten}: ${year.sao.note}`,
         `Với tuổi: ${year.voiTuoi.note}. Tam tai: ${year.tamTai ? 'có' : 'không'}. Kim lâu: ${year.kimLau ?? 'không'}. Hoang ốc: ${year.hoangOc.ten}.`,
         `Tháng âm lịch thuận: ${months('good')}. Tháng nên cẩn thận: ${months('bad')}.`,
+      ]
+    }
+    case 'month': {
+      const year = xemNam(question.who.year, question.who.gender, question.at)
+      const month = year.thang[question.month - 1]
+      return [
+        person(question.who),
+        `Năm ${year.nam} ${year.canChi}, ${year.tuoi} tuổi mụ. Sao ${year.sao.ten}: ${year.sao.note}`,
+        `Tháng ${month.thang} âm lịch (tháng ${month.chi}): ${month.note} (${SAY[month.rate]}).`,
+        `Cả năm, tháng thuận: ${year.thang.filter(({ rate }) => rate === 'good').map(({ thang }) => thang).join(', ') || 'không có'}.`,
+      ]
+    }
+    case 'spouse': {
+      const found = tuoiHop(question.who.year, question.who.gender, question.who.year - question.apart, Math.min(question.who.year + question.apart, question.at - 18)).slice(0, 5)
+      return [
+        person(question.who),
+        // Told as older or younger, not as years: the year of birth does not leave the server.
+        found.length ? `Tuổi bạn đời hợp nhất, trong khoảng hơn kém ${question.apart} tuổi: ${found.map(({ nam, canChi, points }) => `${canChi}, ${nam === question.who.year ? 'cùng tuổi' : nam < question.who.year ? `hơn ${question.who.year - nam} tuổi` : `kém ${nam - question.who.year} tuổi`} (${points}/8 điểm)`).join('; ')}.` : 'Chưa có tuổi nào hợp trong khoảng đã chọn.',
       ]
     }
     case 'chart': {
@@ -88,6 +108,8 @@ const ASK: Record<Question['topic'], string> = {
   year: 'Nhận xét năm này và khuyên cách sắp xếp việc trong năm theo các tháng.',
   chart: 'Nhận xét nét chính của lá số: tính cách, công việc, tiền bạc, gia đình, và giai đoạn hiện tại nếu có.',
   work: 'Gợi ý hướng công việc và cách phát huy điểm mạnh.',
+  month: 'Khuyên tháng này nên làm gì, nên tránh gì, việc lớn nên làm vào lúc nào.',
+  spouse: 'Khuyên người chưa có vợ hoặc chồng nên tìm bạn đời thế nào: tuổi nào hợp theo sách xưa, và điều quan trọng hơn tuổi là tính nết, sự tôn trọng nhau; không khuyên ép duyên hay bỏ người đang thương vì tuổi.',
   match: 'Nhận xét hai người hợp nhau ở đâu, cần nhường nhịn ở đâu và cách sống hòa thuận.',
   house: 'Khuyên cách chọn hướng, bố trí nhà và thời điểm xây sửa; nếu hướng nhà chưa hợp thì cách bù bằng cửa, bếp, bàn thờ.',
 }

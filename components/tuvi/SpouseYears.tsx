@@ -5,6 +5,7 @@ import { useState } from "react";
 import ToolCard from "@/components/tools/ToolCard";
 import type { BirthPerson } from "@/lib/tuvi/load";
 import { tuoiHop } from "@/lib/tuvi/xemNgay";
+import Advice from "./Advice";
 import YearPicker, { choiceOf, FIELD, FIELD_LABEL, THIS_YEAR, yearOf } from "./YearPicker";
 
 const SHOWN = 10;
@@ -49,6 +50,9 @@ export default function SpouseYears({ people, initialId }: { people: BirthPerson
                 ))}
               </ol>
               {!all && found.length > SHOWN && <button type="button" onClick={() => setAll(true)} className="btn mt-3 min-h-11">{t("showMore")}</button>}
+              <div className="mt-4">
+                <Advice question={{ topic: "spouse", who: { year, gender: who.gender }, apart, at: THIS_YEAR }} />
+              </div>
             </>
           )}
       </div>

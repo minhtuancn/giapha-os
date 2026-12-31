@@ -4555,7 +4555,17 @@
     "viewCoupleTree": "View family & descendants",
     "weddingUnknown": "Wedding year unknown",
     "weddingYear": "Married",
-    "years": "years"
+    "years": "years",
+    "insight": {
+      "ask": "Ask the assistant",
+      "failed": "The assistant could not answer right now. Please try again in a few minutes.",
+      "notSetUp": "The family has not set up the AI assistant. Ask a family admin to turn it on in Settings.",
+      "note": "The assistant reads the numbers on this page (no names) and says what stands out, what needs attention and what to do next.",
+      "quota": "The family has used all its questions for this month.",
+      "title": "The assistant on these numbers",
+      "tooFast": "That was quick. Please wait a minute and try again.",
+      "waiting": "Looking at the numbers…"
+    }
   },
   "time": {
     "birthYear": "Birth year",
@@ -4694,6 +4704,7 @@
       "title": "Advice from the assistant",
       "waiting": "Thinking…"
     },
+    "adviceMonth": "Advice for the month",
     "apart": "At most apart",
     "apartYears": "{years} years",
     "avoidedDay": "{name} day: many families avoid big events.",

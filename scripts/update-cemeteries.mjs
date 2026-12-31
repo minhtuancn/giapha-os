@@ -188,13 +188,20 @@ function fewCorners(ring) {
   if (kept.length < 3) return null;
   return kept.map(([lng, lat]) => [round(lat, 6), round(lng, 6)]);
 }
-/** The outline of the largest part, its area, and where it is on the open map. */
+/** Each part of a (multi)polygon: its outer ring first, then the holes cut out of it. */
+const polygons = (wkt) => [...wkt.matchAll(/\(\s*(\([^()]*\)(?:\s*,\s*\([^()]*\))*)\s*\)/g)].map(([, part]) => rings(part));
+const netArea = ([outer, ...holes]) => Math.max(0, ringArea(outer) - holes.reduce((sum, hole) => sum + ringArea(hole), 0));
+/**
+ * The largest part, its area without its holes, and where it is on the open map.
+ * The outline is kept only for a part with no holes: a family's cemetery has one
+ * outline, and its area is worked out from it, so a holed one keeps the area alone.
+ */
 function shapeOf(object, wkt) {
   const osm = /openstreetmap\.org\/((?:way|relation|node)\/\d+)/.exec(object ?? "")?.[1] ?? "";
   if (!/^(MULTI)?POLYGON/.test(wkt ?? "")) return { osm, area: 0, outline: null };
-  const largest = rings(wkt).sort((a, b) => ringArea(b) - ringArea(a))[0];
-  const area = largest ? Math.round(ringArea(largest)) : 0;
-  return { osm, area, outline: area > 0 && largest.length >= 4 ? fewCorners(largest) : null };
+  const largest = polygons(wkt).filter((part) => part[0]?.length >= 4).sort((a, b) => netArea(b) - netArea(a))[0];
+  const area = largest ? Math.round(netArea(largest)) : 0;
+  return { osm, area, outline: area > 0 && largest.length === 1 ? fewCorners(largest[0]) : null };
 }
 
 const found = [];

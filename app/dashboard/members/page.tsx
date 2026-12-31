@@ -203,6 +203,7 @@ export default function FamilyTreePage() {
         open={dupOpen}
         onClose={() => setDupOpen(false)}
         candidates={dupResults}
+        onMerged={canEdit ? reload : undefined}
       />
     </DashboardProvider>
   );

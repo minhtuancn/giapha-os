@@ -151,7 +151,8 @@ export function calculateSimilarity(p1: PersonLite, p2: PersonLite): DuplicateCa
 
 /**
  * Find duplicate candidates among a list of persons.
- * O(n²) pairwise; returns pairs with score >= threshold and score < 1.0.
+ * O(n²) pairwise; returns pairs with score >= threshold, two records alike in
+ * everything first: those are the likeliest to be one person entered twice.
  */
 export function findDuplicates(
   persons: PersonLite[],
@@ -164,7 +165,7 @@ export function findDuplicates(
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
       const cand = calculateSimilarity(list[i], list[j]);
-      if (cand.score >= threshold && cand.score < 1.0) {
+      if (cand.score >= threshold) {
         results.push(cand);
       }
     }

@@ -10,6 +10,12 @@ export type Picks = Record<string, string>;
 export const linkKey = (proposal: Proposal, place: number | "who" | "other") => `${proposal.id}:${place}`;
 /** Where the user said that a new person is somebody already in the tree. */
 export const sameKey = (proposal: Proposal) => `${proposal.id}:same`;
+/** Which record of two the user keeps when they are made one. */
+export const keepKey = (proposal: Proposal) => `${proposal.id}:keep`;
+type Merge = Extract<Proposal, { kind: "merge" }>;
+/** The record kept and the one that goes, as the user turned them. */
+export const keptOf = (proposal: Merge, picks: Picks): { keep: Option; drop: Option } =>
+  picks[keepKey(proposal)] === proposal.drop.id ? { keep: proposal.drop, drop: proposal.keep } : { keep: proposal.keep, drop: proposal.drop };
 
 type Add = Extract<Proposal, { kind: "add" }>;
 /** The person already in the tree that the user took a new one for, if any. */
@@ -32,7 +38,7 @@ export function resolve(who: Who, picked: string | undefined, proposals: Proposa
 
 /** Who has to be chosen or saved before this proposal can be. */
 export function waitingFor(proposal: Proposal, picks: Picks, proposals: Proposal[]): string | null {
-  if (proposal.kind === "event" || proposal.kind === "many" || proposal.kind === "unlink" || sameAs(proposal, picks)) return null;
+  if (proposal.kind === "event" || proposal.kind === "many" || proposal.kind === "unlink" || proposal.kind === "merge" || sameAs(proposal, picks)) return null;
   const people: Array<[Who, number | "who" | "other"]> =
     proposal.kind === "add"
       ? proposal.links.map((link, place) => [link, place])
@@ -136,6 +142,11 @@ export async function saveProposal(proposal: Proposal, picks: Picks, proposals: 
   if (proposal.kind === "event") {
     const response = await apiClient.post("/api/v1/events", proposal.event);
     return response.error ? failed(response.error.code) : { person: null, event: true };
+  }
+  if (proposal.kind === "merge") {
+    const { keep, drop } = keptOf(proposal, picks);
+    const response = await apiClient.post("/api/v1/persons/merge", { keep_id: keep.id, drop_id: drop.id });
+    return response.error ? failed(response.error.code) : { person: { id: keep.id, generation: keep.generation, branch_id: keep.branch_id } };
   }
   const who = chosen(proposal.who, "who");
   if (!who) return failed("NOT_FOUND");

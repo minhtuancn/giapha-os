@@ -3,6 +3,7 @@
 import {Copy, ShieldWarning, X} from "@phosphor-icons/react"
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { apiClient } from "@/utils/api/client";
 
 export interface DuplicateCandidate {
   a: { id: string; full_name: string; birth_year: number | null; gender: string | null };
@@ -16,6 +17,8 @@ interface DuplicateResultsModalProps {
   onClose: () => void;
   candidates: DuplicateCandidate[];
   onIgnore?: (pair: DuplicateCandidate) => void;
+  /** Shown to editors: the two records are made one, and the page is read again. */
+  onMerged?: () => void;
 }
 
 export default function DuplicateResultsModal({
@@ -23,9 +26,27 @@ export default function DuplicateResultsModal({
   onClose,
   candidates,
   onIgnore,
+  onMerged,
 }: DuplicateResultsModalProps) {
   const t = useTranslations("featureUi");
+  const why = useTranslations("assistant.saveError");
   const [ignored, setIgnored] = useState<Set<string>>(new Set());
+  const [asking, setAsking] = useState<string | null>(null);
+  const [merging, setMerging] = useState(false);
+  const [told, setTold] = useState<Record<string, string>>({});
+
+  const merge = async (pair: DuplicateCandidate, keep: DuplicateCandidate["a"], drop: DuplicateCandidate["a"]) => {
+    const key = `${pair.a.id}-${pair.b.id}`;
+    setMerging(true);
+    const { error } = await apiClient.post("/api/v1/persons/merge", { keep_id: keep.id, drop_id: drop.id });
+    setMerging(false);
+    const known = ["LINKED", "LINE", "PARENTS", "GRAVES", "FORBIDDEN"].find((code) => code === error?.code);
+    if (error) return setTold((before) => ({ ...before, [key]: why(known ?? "OTHER") }));
+    setTold((before) => ({ ...before, [key]: t("mergeDone", { name: drop.full_name, kept: keep.full_name }) }));
+    setIgnored((before) => new Set(before).add(key));
+    setAsking(null);
+    onMerged?.();
+  };
 
   if (!open) return null;
 
@@ -93,6 +114,25 @@ export default function DuplicateResultsModal({
                     </span>
                   ))}
                 </div>
+                {told[`${c.a.id}-${c.b.id}`] && <p role="status" className="text-sm text-amber-800 dark:text-amber-300">{told[`${c.a.id}-${c.b.id}`]}</p>}
+                {onMerged && asking !== `${c.a.id}-${c.b.id}` && (
+                  <button type="button" onClick={() => setAsking(`${c.a.id}-${c.b.id}`)} className="btn-secondary min-h-11 text-sm">
+                    {t("mergePair")}
+                  </button>
+                )}
+                {onMerged && asking === `${c.a.id}-${c.b.id}` && (
+                  <div className="space-y-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-900/30 dark:text-amber-100">
+                    <p>{t("mergeQuestion")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {[[c.a, c.b], [c.b, c.a]].map(([keep, drop]) => (
+                        <button key={keep.id} type="button" disabled={merging} onClick={() => void merge(c, keep, drop)} className="btn-primary min-h-11 text-sm disabled:opacity-50">
+                          {t("mergeKeep", { name: `${keep.full_name}${keep.birth_year ? ` (${keep.birth_year})` : ""}` })}
+                        </button>
+                      ))}
+                      <button type="button" disabled={merging} onClick={() => setAsking(null)} className="btn-secondary min-h-11 text-sm">{t("close")}</button>
+                    </div>
+                  </div>
+                )}
                 {onIgnore && (
                   <button
                     onClick={() => {

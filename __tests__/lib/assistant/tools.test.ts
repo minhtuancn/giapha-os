@@ -197,6 +197,24 @@ describe("saving", () => {
   });
 });
 
+describe("people entered twice", () => {
+  it("finds a likely twin and proposes to make them one, never an ancestor", async () => {
+    ROWS.persons.push(person("lan3", "Trần Thị Lan", { gender: "female", birth_year: 1940 }));
+    try {
+      const ctx = context();
+      const found = await run(ctx, "find_duplicates", {});
+      expect(found.count).toBe(1);
+      expect(found.pairs[0]).toMatchObject({ first: expect.stringContaining("#lan1"), second: expect.stringContaining("#lan3"), alike: "100%" });
+      await run(ctx, "propose_merge", { name: "#lan1", other: "#lan3" });
+      expect(ctx.proposals).toMatchObject([{ kind: "merge", keep: { id: "lan1" }, drop: { id: "lan3" } }]);
+      expect((await run(ctx, "propose_merge", { name: "Nguyễn Văn Tổ", other: "Nguyễn Văn Cường" })).error).toContain("tổ tiên");
+      expect(await run(context({ canEdit: false, mayPropose: true }), "find_duplicates", {})).toEqual({ error: "Không có công cụ này." });
+    } finally {
+      ROWS.persons.pop();
+    }
+  });
+});
+
 describe("a new person who is somebody already there", () => {
   it("writes what was told into the record the user picked, and waits for no relative", async () => {
     const ctx = context();

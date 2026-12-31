@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowCounterClockwise, CalendarPlus, CheckCircle, LinkBreak, LinkSimple, MapPin, PencilSimple, UserPlus, UsersThree, Warning } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CalendarPlus, CheckCircle, GitMerge, LinkBreak, LinkSimple, MapPin, PencilSimple, UserPlus, UsersThree, Warning } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useDates } from "@/components/DisplayProvider";
 import type { EventFields, Fields, GraveFields, Proposal, Who } from "@/lib/assistant/proposals";
 import ManyRows from "./ManyRows";
-import { chosenRows, linkKey, type Picks, resolve, sameAs, sameKey, stillComing, waitingFor } from "./saveProposal";
+import { chosenRows, keepKey, keptOf, linkKey, type Picks, resolve, sameAs, sameKey, stillComing, waitingFor } from "./saveProposal";
 
-const ICONS = { add: UserPlus, change: PencilSimple, many: UsersThree, link: LinkSimple, unlink: LinkBreak, event: CalendarPlus, grave: MapPin };
+const ICONS = { add: UserPlus, change: PencilSimple, many: UsersThree, link: LinkSimple, unlink: LinkBreak, event: CalendarPlus, grave: MapPin, merge: GitMerge };
 const FAITHS = ["buddhist", "catholic", "protestant", "islam", "cao_dai", "hoa_hao", "none", "other"] as const;
 const DATES = ["birth", "death", "lunar_birth", "lunar_death"] as const;
 const YES_NO = new Set(["is_deceased", "is_in_law"]);
@@ -78,7 +78,9 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onU
             ? t("manyTitle", { count: proposal.rows.length })
             : proposal.kind === "grave"
               ? t("graveTitle", { name: proposal.who.name })
-              : t(proposal.kind === "unlink" ? "unlinkTitle" : "linkTitle", { name: proposal.who.name, other: proposal.other.name });
+              : proposal.kind === "merge"
+                ? t("mergeTitle", { name: proposal.keep.name })
+                : t(proposal.kind === "unlink" ? "unlinkTitle" : "linkTitle", { name: proposal.who.name, other: proposal.other.name });
 
   const eventLines = ({ event_date, lunar_day, lunar_month, location, content }: EventFields): Array<[string, string]> => {
     const found: Array<[string, string | undefined]> = [
@@ -146,6 +148,24 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onU
         {proposal.kind === "link" && person(proposal.other, "other", t(`role.${proposal.role}`))}
         {proposal.kind === "many" && <ManyRows proposal={proposal} picks={picks} onPick={onPick} />}
         {proposal.kind === "unlink" && <p className="text-sm text-stone-600 dark:text-stone-300">{t("unlinkHint", { role: t(`role.${proposal.role}`) })}</p>}
+        {proposal.kind === "merge" && !proposal.done && (
+          <fieldset className="space-y-1 text-sm text-stone-700 dark:text-stone-200">
+            <legend className="font-medium">{t("mergeKeep")}</legend>
+            {[proposal.keep, proposal.drop].map((option) => (
+              <label key={option.id} className="flex min-h-11 items-center gap-2">
+                <input type="radio" name={keepKey(proposal)} checked={keptOf(proposal, picks).keep.id === option.id} onChange={() => onPick(keepKey(proposal), option.id)} disabled={busy} className="size-5 accent-teal-600" />
+                <span>
+                  <Link href={`/dashboard/members/${option.id}`} className="font-semibold underline">{option.name}</Link>
+                  {option.about && <span className="text-stone-500 dark:text-stone-400">, {option.about}</span>}
+                </span>
+              </label>
+            ))}
+            <p className="flex gap-1.5 rounded-xl bg-amber-50 p-2.5 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
+              <Warning weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {t("mergeHint", { name: keptOf(proposal, picks).drop.name })}
+            </p>
+          </fieldset>
+        )}
         {shown.map(([label, value]) => (
           <p key={label} className="text-sm text-stone-600 dark:text-stone-300">
             {label} <span className="font-semibold text-stone-900 dark:text-stone-100">{value}</span>
@@ -210,7 +230,7 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onU
           {waiting && <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{t("waiting", { name: waiting })}</p>}
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={onDismiss} disabled={busy} className="btn-secondary min-h-11 flex-1">{t("dismiss")}</button>
-            <button type="button" onClick={onSave} disabled={busy || waiting !== null || chosen === 0} className="btn-primary min-h-11 flex-1 disabled:opacity-50">{busy ? t("saving") : t(proposal.kind === "change" && proposal.review ? "sendOn" : sameAs(proposal, picks) ? "saveToSame" : "save")}{proposal.kind === "many" && !busy && ` (${chosen})`}</button>
+            <button type="button" onClick={onSave} disabled={busy || waiting !== null || chosen === 0} className="btn-primary min-h-11 flex-1 disabled:opacity-50">{busy ? t("saving") : t(proposal.kind === "change" && proposal.review ? "sendOn" : sameAs(proposal, picks) ? "saveToSame" : proposal.kind === "merge" ? "mergeSave" : "save")}{proposal.kind === "many" && !busy && ` (${chosen})`}</button>
           </div>
         </>
       )}

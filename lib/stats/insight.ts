@@ -38,6 +38,16 @@ export const Facts = z.object({
 });
 export type Facts = z.infer<typeof Facts>;
 
+/**
+ * An age a person can have lived. A record outside it (born in the future, or
+ * "living" for two hundred years) is left out here and counted in oddRecords,
+ * so the model can still say what to fix.
+ */
+const LONGEST_LIFE = 130;
+const lived = (age: number | null | undefined) => (typeof age === "number" && Number.isFinite(age) && age >= 0 && age <= LONGEST_LIFE ? age : null);
+const inGenerations = <T extends { generation: number }>(rows: T[]) => rows.filter(({ generation }) => Number.isInteger(generation) && generation >= -50 && generation <= 200);
+const livedRows = <T extends { generation: number; average: number }>(rows: T[]) => inGenerations(rows).filter((row) => lived(row.average) !== null).slice(0, 60);
+
 /** What the statistics page shows, as numbers only. */
 export function factsOf(stats: ReturnType<typeof familyStats>, charts: ReturnType<typeof chartsOf>, findings: Finding[], year: number): Facts {
   const odd: Facts["oddRecords"] = {};
@@ -52,9 +62,9 @@ export function factsOf(stats: ReturnType<typeof familyStats>, charts: ReturnTyp
     couples: stats.coupleCount,
     inLaws: stats.daughtersInLaw + stats.sonsInLaw,
     branches: stats.branchBreakdown.length,
-    averageAge: charts.averageAge,
-    averageLifespan: stats.averageLifespan,
-    oldestLivingAge: stats.oldestLiving?.birth_year ? year - stats.oldestLiving.birth_year : null,
+    averageAge: lived(charts.averageAge),
+    averageLifespan: lived(stats.averageLifespan),
+    oldestLivingAge: stats.oldestLiving?.birth_year ? lived(year - stats.oldestLiving.birth_year) : null,
     children: stats.children0_10,
     teens: stats.teens11_17,
     young: stats.youth18_30,
@@ -64,9 +74,9 @@ export function factsOf(stats: ReturnType<typeof familyStats>, charts: ReturnTyp
     notLinked: stats.isolatedPersons.length,
     noBirthYear: stats.missingBirthYear.length,
     noDeathDay: stats.missingDeathDay.length,
-    lifespanByGeneration: charts.lifespans.slice(0, 60),
-    childrenByGeneration: charts.childrenPerParent.slice(0, 60),
-    decades: charts.decades.slice(-40).map(({ label, values: [born, died] }) => ({ decade: Number(label), born, died })),
+    lifespanByGeneration: livedRows(charts.lifespans),
+    childrenByGeneration: inGenerations(charts.childrenPerParent).filter(({ average }) => average <= 200).slice(0, 60),
+    decades: charts.decades.filter(({ label }) => Number(label) >= 0 && Number(label) <= 3000).slice(-40).map(({ label, values: [born, died] }) => ({ decade: Number(label), born, died })),
     memorialMonths: charts.memorialMonths,
     oddRecords: odd,
   };

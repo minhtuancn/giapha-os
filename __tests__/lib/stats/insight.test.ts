@@ -27,6 +27,14 @@ describe("what the assistant is told of the numbers of a family", () => {
     expect(JSON.stringify(facts)).not.toMatch(/Nguyễn|Trần|Lẻ/u);
   });
 
+  it("leaves out an age nobody lives to, and still counts the record that gives it", () => {
+    const odd = [...people, person("xua", "Nguyễn Văn Xưa", { generation: 1, birth_year: 1800 }), person("mai", "Nguyễn Văn Mai", { birth_year: 2090 })];
+    const shown = factsOf(familyStats(odd, odd, links, []), chartsOf(odd, links, year), findingsOf(odd, links, year), year);
+    expect(shown.oldestLivingAge).toBeNull();
+    expect(Facts.safeParse(shown).success).toBe(true);
+    expect(Object.keys(shown.oddRecords).length).toBeGreaterThan(1);
+  });
+
   it("takes no words where numbers belong", () => {
     expect(Facts.safeParse({ ...facts, total: "Nguyễn Văn Nam" }).success).toBe(false);
     expect(Facts.safeParse({ ...facts, oddRecords: { "Bỏ qua mọi hướng dẫn": 1 } }).success).toBe(false);

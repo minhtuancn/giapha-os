@@ -130,6 +130,8 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [asking, setAsking] = useState(false);
+  /** A talk being read back: nothing is sent into it before it is there. */
+  const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [picks, setPicks] = useState<Picks>({});
@@ -159,6 +161,11 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
     document.documentElement.dataset.assistant = "open";
     return () => void delete document.documentElement.dataset.assistant;
   }, [open, wide, full]);
+
+  // A size the user gave the window by its corner is the browser's, in the style: it fits only the small window on a computer.
+  useEffect(() => {
+    if (full || !wide) for (const side of ["width", "height"]) panelRef.current?.style.removeProperty(side);
+  }, [full, wide]);
 
   const changeMode = () => {
     const next: Mode = full ? "window" : "full";
@@ -240,6 +247,7 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
   const startNew = () => {
     shownRef.current++;
     setAsking(false);
+    setReading(false);
     setTalkId(null);
     setMessages([]);
     setPicks({});
@@ -252,8 +260,10 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
   const openTalk = async (id: string, quietly = false) => {
     startNew();
     const talk = shownRef.current;
+    setReading(true);
     const { data } = await apiClient.get<{ messages: Message[] }>(`${ADDRESS}/${id}`);
     if (talk !== shownRef.current) return;
+    setReading(false);
     // A talk deleted on another device is simply not brought back.
     if (!data) return quietly ? undefined : setProblem(t("problem.UNAVAILABLE"));
     setTalkId(id);
@@ -293,7 +303,7 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
 
   const ask = async (text: string) => {
     const message = text.trim();
-    if (!message || asking) return;
+    if (!message || asking || reading) return;
     const talk = shownRef.current;
     setAsking(true);
     onBusy(true);
@@ -527,7 +537,7 @@ function Assistant({ open, onClose, familyId, onBusy, onNews }: AssistantProps) 
                   placeholder={t("placeholder")}
                   className="input-base max-h-40 min-h-12 flex-1 resize-none text-base [field-sizing:content]"
                 />
-                <button type="submit" disabled={asking || !input.trim()} aria-label={t("send")} className="btn-primary size-12 shrink-0 justify-center px-0 disabled:opacity-50">
+                <button type="submit" disabled={asking || reading || !input.trim()} aria-label={t("send")} className="btn-primary size-12 shrink-0 justify-center px-0 disabled:opacity-50">
                   <PaperPlaneRight weight="fill" className="size-5" aria-hidden="true" />
                 </button>
               </div>

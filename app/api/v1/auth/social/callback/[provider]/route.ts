@@ -20,6 +20,7 @@ import { generateAccessToken } from "@/lib/auth/local-auth";
 import { resolveRequestUser } from "@/lib/auth/request-user";
 import { REFERRAL_COOKIE } from "@/lib/referral";
 import { accountOf, linkIdentity, type SocialIdentity } from "@/lib/auth/social-account";
+import { requestOrigin } from "@/utils/siteUrl";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -37,27 +38,27 @@ export async function GET(
 
   // Handle provider error (user denied)
   if (error) {
-    return NextResponse.redirect(new URL("/login?error=social_denied", request.url));
+    return NextResponse.redirect(new URL("/login?error=social_denied", requestOrigin(request)));
   }
 
   if (!code) {
-    return NextResponse.redirect(new URL("/login?error=missing_code", request.url));
+    return NextResponse.redirect(new URL("/login?error=missing_code", requestOrigin(request)));
   }
 
   const provider = await getSocialConfig(providerId);
   if (!provider || !provider.enabled) {
-    return NextResponse.redirect(new URL("/login?error=provider_disabled", request.url));
+    return NextResponse.redirect(new URL("/login?error=provider_disabled", requestOrigin(request)));
   }
 
   // Verify CSRF state
   const storedState = request.cookies.get("oauth_state")?.value;
   if (!state || !storedState || state !== storedState) {
-    return NextResponse.redirect(new URL("/login?error=invalid_state", request.url));
+    return NextResponse.redirect(new URL("/login?error=invalid_state", requestOrigin(request)));
   }
 
   try {
     // 1. Exchange code for access token
-    const redirectUri = new URL(provider.callbackUrl, request.url).toString();
+    const redirectUri = new URL(provider.callbackUrl, requestOrigin(request)).toString();
     const tokenResponse = await fetch(provider.tokenUrl, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -74,7 +75,7 @@ export async function GET(
     const accessToken = tokenData.access_token;
 
     if (!accessToken) {
-      return NextResponse.redirect(new URL("/login?error=token_exchange_failed", request.url));
+      return NextResponse.redirect(new URL("/login?error=token_exchange_failed", requestOrigin(request)));
     }
 
     // 2. Fetch user info from provider
@@ -90,7 +91,7 @@ export async function GET(
       : userInfo.picture;
 
     if (!providerAccountId) {
-      return NextResponse.redirect(new URL("/login?error=no_provider_id", request.url));
+      return NextResponse.redirect(new URL("/login?error=no_provider_id", requestOrigin(request)));
     }
 
     // 3. The account, which must be allowed in
@@ -107,14 +108,14 @@ export async function GET(
       // Only the session says whose account it is, never something the browser could write itself.
       const user = await resolveRequestUser(null, request.cookies.get("access_token")?.value);
       const result = user ? await linkIdentity(user.id, identity) : null;
-      const linked = NextResponse.redirect(new URL(!result ? "/login" : `/dashboard/account?${result === "linked" ? "success" : "error"}=${result}#linked`, request.url));
+      const linked = NextResponse.redirect(new URL(!result ? "/login" : `/dashboard/account?${result === "linked" ? "success" : "error"}=${result}#linked`, requestOrigin(request)));
       linked.cookies.delete("oauth_link");
       return linked;
     }
     const invitation = request.cookies.get("oauth_invitation")?.value;
     const account = await accountOf(identity, invitation, request.cookies.get(REFERRAL_COOKIE)?.value);
     if ("refused" in account) {
-      return NextResponse.redirect(new URL(`/login?error=${account.refused}`, request.url));
+      return NextResponse.redirect(new URL(`/login?error=${account.refused}`, requestOrigin(request)));
     }
 
     // 4. Generate JWT
@@ -130,7 +131,7 @@ export async function GET(
     // Actually set cookies directly for the redirect
     // An invitation that did not work says why on its own page.
     const next = account.familyId ? "/dashboard/welcome" : invitation ? `/join/${invitation}` : "/dashboard";
-    const response = NextResponse.redirect(new URL(next, request.url));
+    const response = NextResponse.redirect(new URL(next, requestOrigin(request)));
     const isSecure = process.env.NODE_ENV === "production";
     response.cookies.delete("oauth_invitation");
     // The family that pages show; the browser's own copy follows from it.
@@ -154,6 +155,6 @@ export async function GET(
     return response;
   } catch (err) {
     console.error("Social login callback error:", err);
-    return NextResponse.redirect(new URL("/login?error=internal_error", request.url));
+    return NextResponse.redirect(new URL("/login?error=internal_error", requestOrigin(request)));
   }
 }

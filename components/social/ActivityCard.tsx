@@ -20,12 +20,59 @@ const ICONS: Record<ActivityKind, Icon> = {
   joined: UserCircleCheck,
 };
 
+/** Housekeeping: told in one quiet line, so posts and news stand out beside it. */
+const QUIET: ReadonlySet<ActivityKind> = new Set(["added", "updated", "visits", "joined", "graves"]);
+const QUIET_NAMES = 3;
+
 /** Something done in the family, told in one sentence. */
 export default function ActivityCard({ activity, familyName }: { activity: FeedActivity; familyName?: string }) {
   const t = useTranslations("social");
   const { what, actor, count, people, images, title, text, href } = activity;
   const Mark = ICONS[what];
   const more = count - people.length;
+  if (QUIET.has(what) && !title && !text && !images.length) {
+    const named = people.slice(0, QUIET_NAMES);
+    // Additions, updates and graves count people; visits count visits, so only the names not shown are left.
+    const left = (what === "added" || what === "updated" || what === "graves" ? count : people.length) - named.length;
+    return (
+      <article className="rounded-2xl border border-stone-200/70 bg-stone-50/70 px-3 py-2.5 dark:border-stone-700/60 dark:bg-stone-900/40">
+        <div className="flex items-start gap-2.5">
+          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-stone-200/70 text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+            <Mark weight="bold" className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1 text-sm text-stone-600 dark:text-stone-300">
+            <p className="break-words">
+              {t.rich(`activity.${what}`, { count, actor: actor?.full_name ?? t("unknownAuthor"), b: (name) => <span className="font-medium text-stone-700 dark:text-stone-200">{name}</span> })}
+            </p>
+            {named.length > 0 && (
+              <p className="mt-0.5 break-words">
+                {named.map((person, index) => (
+                  <span key={person.id}>
+                    {index > 0 && ", "}
+                    <Link href={`/dashboard/members/${person.id}`} className="underline decoration-stone-300 underline-offset-2 hover:text-teal-700 dark:decoration-stone-600 dark:hover:text-teal-300">
+                      {person.full_name}
+                    </Link>
+                  </span>
+                ))}
+                {left > 0 && (
+                  <>
+                    {" "}
+                    <Link href={href} className="whitespace-nowrap text-teal-700 hover:underline dark:text-teal-300">
+                      {t("andMore", { count: left })}
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500 dark:text-stone-400">
+              <TimeAgo time={activity.created_at} />
+              {familyName && <span className="min-w-0 truncate">· {familyName}</span>}
+            </p>
+          </div>
+        </div>
+      </article>
+    );
+  }
   return (
     <article className="card-base px-4 py-4 sm:px-5">
       <header className="flex items-start gap-3">

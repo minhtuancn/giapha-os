@@ -3043,7 +3043,7 @@
     "invitedBranch": "Invited branch",
     "invitedEmail": "Invited email",
     "loading": "Loading invitations...",
-    "mailConfirmBody": "The invitation to the <b>{family}</b> family tree is for this address only. Press the button below to confirm it and join.",
+    "mailConfirmBody": "The invitation to the {family} family tree is for this address only. Press the button below to confirm it and join.",
     "mailConfirmButton": "Confirm and join",
     "mailConfirmFooter": "The link works for {days} days. If you did not register on Gia Tộc Số, ignore this email.",
     "mailConfirmSubject": "Confirm your email to join the {family} family tree",

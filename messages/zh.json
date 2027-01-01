@@ -3043,7 +3043,7 @@
     "invitedBranch": "受邀支系",
     "invitedEmail": "受邀邮箱",
     "loading": "正在加载邀请...",
-    "mailConfirmBody": "加入<b>{family}</b>家谱的邀请仅限此地址。请点击下方按钮确认并加入。",
+    "mailConfirmBody": "加入{family}家谱的邀请仅限此地址。请点击下方按钮确认并加入。",
     "mailConfirmButton": "确认并加入",
     "mailConfirmFooter": "链接在 {days} 天内有效。如果您没有在 Gia Tộc Số 注册，请忽略此邮件。",
     "mailConfirmSubject": "确认邮箱以加入{family}家谱",

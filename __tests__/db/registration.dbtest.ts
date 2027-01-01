@@ -64,7 +64,10 @@ it("lets nobody but the invited make an account while registration is closed", a
   // The invitation names another address.
   expect(await register(mail("stranger"), invitation)).toMatchObject({ status: 403 });
   expect(await profile(mail("stranger"))).toBeNull();
-  expect(await register(mail("guest"), invitation)).toMatchObject({ status: 201, family_id: family });
+  // The invitation is for the guest's address: the account waits until the mail sent there is opened.
+  const guest = await register(mail("guest"), invitation);
+  expect(guest).toMatchObject({ status: 201, account_status: "pending", email_confirmation: "not_sent" });
+  expect(guest.family_id).toBeUndefined();
   expect(await accountOf(google())).toEqual({ refused: "registration_closed" });
   expect(await profile(mail("google"))).toBeNull();
   await door(true);

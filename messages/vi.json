@@ -3043,7 +3043,7 @@
     "invitedBranch": "Chi / Nhánh được mời",
     "invitedEmail": "Email được mời",
     "loading": "Đang tải lời mời...",
-    "mailConfirmBody": "Lời mời vào gia phả <b>{family}</b> dành riêng cho địa chỉ này. Bấm nút dưới đây để xác nhận và vào gia phả.",
+    "mailConfirmBody": "Lời mời vào gia phả {family} dành riêng cho địa chỉ này. Bấm nút dưới đây để xác nhận và vào gia phả.",
     "mailConfirmButton": "Xác nhận và vào gia phả",
     "mailConfirmFooter": "Liên kết dùng được trong {days} ngày. Nếu bạn không đăng ký trên Gia Tộc Số, hãy bỏ qua email này.",
     "mailConfirmSubject": "Xác nhận email để vào gia phả {family}",

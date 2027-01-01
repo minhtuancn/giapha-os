@@ -149,7 +149,14 @@ test("an admin pins a post for all, and takes it down", async ({ page, browser }
   await expect(page.getByRole("article").filter({ hasText: words })).toHaveCount(1);
   await card.getByRole("button", { name: "Tùy chọn bài viết" }).click();
   await card.getByRole("button", { name: "Bỏ ghim" }).click();
-  await expect(admin.getByRole("article").first()).toContainText("Bài sau");
+  // Other tests post to the same feed at the same time, so look at the order of these two posts only.
+  await expect(card.getByText("Đã ghim")).toHaveCount(0);
+  await expect(async () => {
+    const texts = await admin.getByRole("article").allInnerTexts();
+    const [newer, older] = [texts.findIndex((text) => text.includes("Bài sau")), texts.findIndex((text) => text.includes(words))];
+    expect(newer).toBeGreaterThanOrEqual(0);
+    expect(newer).toBeLessThan(older);
+  }).toPass();
   for (const { id } of [post, later]) await api(admin, "DELETE", `/posts?id=${id}`);
   await admin.context().close();
 });

@@ -22,7 +22,9 @@ test("an editor adds an event and it stays after a reload", async ({ page }) => 
   await page.getByRole("button", { name: /thêm sự kiện/i }).click();
   const name = `Họp họ ${stamp}`;
   await page.locator('form input[type="text"]').first().fill(name);
-  await page.locator('form input[type="date"]').first().fill(`${new Date().getFullYear() + 1}-01-05`);
+  // A month ahead: the events page lists the coming year, so a fixed day can fall outside it.
+  const day = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  await page.locator('form input[type="date"]').first().fill(day);
   await page.locator('form button[type="submit"]').click();
   await expect(page.getByText(name).first()).toBeVisible();
   await page.reload({ waitUntil: "networkidle" });

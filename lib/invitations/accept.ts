@@ -70,6 +70,12 @@ export async function acceptInvitation(
   // Whoever is already in the family has nothing to prove.
   if (!membership && inv.email && !emailProven) {
     if (inv.uses_count >= inv.max_uses) throw new Error(await actionError("inviteUsedUp"));
+    // What they typed while joining is theirs to keep, whether or not the mail is opened.
+    const typed = {
+      ...(userData.full_name?.trim() ? { full_name: userData.full_name.trim() } : {}),
+      ...(userData.phone_number?.trim() ? { phone_number: userData.phone_number.trim() } : {}),
+    };
+    if (Object.keys(typed).length) await db.from("profiles").update({ ...typed, updated_at: new Date().toISOString() }).eq("id", user.id).execute();
     const { data: family } = await db.from("families").select("name").eq("id", familyId).maybeSingle();
     const sent = await askToConfirm(token, user, family?.name ?? "");
     throw new EmailToConfirm(await actionError(sent ? "inviteConfirmSent" : "inviteConfirmNotSent"), sent);

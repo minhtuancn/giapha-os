@@ -150,6 +150,8 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
 const ERROR_KEYS: Record<string, string> = {
   AUTH_FAILED: "wrongCredentials",
   ACCOUNT_PENDING: "accountPending",
+  ACCOUNT_PENDING_EMAIL_NOT_SENT: "inviteConfirmNotSent",
+  ACCOUNT_PENDING_EMAIL_SENT: "inviteConfirmSent",
   ACCOUNT_DISABLED: "accountDisabled",
   ACCOUNT_INACTIVE: "accountDisabled",
   EMAIL_TAKEN: "emailTaken",

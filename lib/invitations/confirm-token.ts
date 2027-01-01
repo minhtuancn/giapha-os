@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHmac, hkdfSync, timingSafeEqual } from "crypto";
 // Relative, so the browser tests can make a link the way the server does.
 import { getJwtSecret } from "../auth/jwt-secret";
 
@@ -10,7 +10,9 @@ import { getJwtSecret } from "../auth/jwt-secret";
 export const DAYS = 3;
 type Claim = { token: string; userId: string; email: string; until: number };
 
-const signed = (body: string) => createHmac("sha256", Buffer.from(getJwtSecret())).update(`invitation-email:${body}`).digest("base64url");
+/** A key of its own for these links, taken from the server key, so a link is never an access token. */
+const linkKey = () => Buffer.from(hkdfSync("sha256", getJwtSecret(), new Uint8Array(0), "giapha invitation email link", 32));
+const signed = (body: string) => createHmac("sha256", linkKey()).update(body).digest("base64url");
 
 export function confirmationOf(token: string, userId: string, email: string, now = Date.now()): string {
   const body = Buffer.from(JSON.stringify({ token, userId, email: email.toLowerCase(), until: now + DAYS * 86_400_000 } satisfies Claim)).toString("base64url");

@@ -4,3 +4,4 @@ js/request-forgery utils/notifyTelegram.ts The host is always api.telegram.org.
 js/request-forgery utils/bot/telegram.ts The host is always api.telegram.org.
 js/missing-rate-limiting apps/api/src/middleware/auth.ts configureRateLimit limits every route.
 js/xss-through-dom components/care/WorkerDesk.tsx The address comes from createObjectURL and only fills the src of an img.
+js/insufficient-password-hash lib/invitations/confirm-token.ts HMAC-SHA256 signs a link with a key derived from the server key; no password is hashed.

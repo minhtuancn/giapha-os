@@ -53,6 +53,13 @@ describe("the birthplace of the children of one man", () => {
     }
   });
 
+  it("keeps the birthplace as a condition when something else is written too", async () => {
+    const ctx = context();
+    const { error } = await run(ctx, "propose_group_change", { group: { children_of: "Đoàn Ngọc Ninh", birthplace: PLACE }, set: { place_of_birth: PLACE, address: "Số 1" } });
+    expect(error).toContain(`nơi sinh có "${PLACE}": 0 người`);
+    expect(ctx.proposals).toEqual([]);
+  });
+
   it("says what each condition found when together they leave nobody", async () => {
     const ctx = context();
     const { error } = await run(ctx, "propose_group_change", { group: { children_of: "Đoàn Ngọc Ninh", generation: 4 }, set: { place_of_birth: PLACE } });

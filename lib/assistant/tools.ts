@@ -536,7 +536,9 @@ export const TOOLS = [
       const faithless = onlyFaith && given.religion && given.religion === rest.religion ? { ...given, religion: undefined } : given;
       // So with the birthplace to write: as a condition it is the same words, and finds only who has it already.
       const same = (a?: string | null, b?: string | null) => !!a && !!b && plainWords(a).join(" ") === plainWords(b).join(" ");
-      const group = same(faithless.birthplace, rest.place_of_birth) ? { ...faithless, birthplace: undefined } : faithless;
+      // Only when the birthplace is all that is written: with anything else the condition may be meant.
+      const onlyBirthplace = Object.entries({ ...rest, branch, shift }).every(([key, value]) => key === "place_of_birth" || value === undefined) && !emptied.length;
+      const group = onlyBirthplace && same(faithless.birthplace, rest.place_of_birth) ? { ...faithless, birthplace: undefined } : faithless;
       if (!isNarrowed(group) && !whole_family) return { error: "Chưa rõ sửa cho nhóm nào, hãy hỏi lại người dùng." };
       const [family, branches, moved] = await Promise.all([familyOf(context), branchesOf(context), branchField(context, branch)]);
       const fields: Fields = { ...cleared(emptied), ...personFields(rest), ...moved.fields };

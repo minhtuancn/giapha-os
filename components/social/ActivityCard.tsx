@@ -21,7 +21,7 @@ const ICONS: Record<ActivityKind, Icon> = {
 };
 
 /** Housekeeping: told in one quiet line, so posts and news stand out beside it. */
-const QUIET: ReadonlySet<ActivityKind> = new Set(["updated", "visits", "joined", "graves"]);
+const QUIET: ReadonlySet<ActivityKind> = new Set(["added", "updated", "visits", "joined", "graves"]);
 const QUIET_NAMES = 3;
 
 /** Something done in the family, told in one sentence. */
@@ -32,8 +32,8 @@ export default function ActivityCard({ activity, familyName }: { activity: FeedA
   const more = count - people.length;
   if (QUIET.has(what) && !title && !text && !images.length) {
     const named = people.slice(0, QUIET_NAMES);
-    // Updates and graves count people; visits count visits, so only the names not shown are left.
-    const left = (what === "updated" || what === "graves" ? count : people.length) - named.length;
+    // Additions, updates and graves count people; visits count visits, so only the names not shown are left.
+    const left = (what === "added" || what === "updated" || what === "graves" ? count : people.length) - named.length;
     return (
       <article className="rounded-2xl border border-stone-200/70 bg-stone-50/70 px-3 py-2.5 dark:border-stone-700/60 dark:bg-stone-900/40">
         <div className="flex items-start gap-2.5">

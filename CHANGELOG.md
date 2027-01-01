@@ -143,7 +143,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
-- Trang chủ: các dòng cập nhật nhỏ (sửa hồ sơ, thắp hương, ghi mộ, có người vào họ) nay gọn một dòng chữ nhỏ, nêu tối đa ba tên, không còn chiếm chỗ như bài viết.
+- Trên điện thoại: tên trong danh sách sự kiện xuống dòng thay vì bị cắt còn vài chữ, và cuối mỗi trang chừa chỗ để bong bóng trợ lý không che nội dung.
+- Trang chủ: các dòng cập nhật nhỏ (thêm người, sửa hồ sơ, thắp hương, ghi mộ, có người vào họ) nay gọn một dòng chữ nhỏ, nêu tối đa ba tên, không còn chiếm chỗ như bài viết.
 - Trợ lý sửa hàng loạt theo danh sách tên: không còn báo "không có ai" khi mô hình lặp lại nơi sinh cần ghi thành điều kiện lọc. Khi các điều kiện cộng lại không còn ai, trợ lý được biết mỗi điều kiện tìm được bao nhiêu người và đời thật của họ, để tự sửa lời gọi.
 - Trợ lý không còn từ chối sửa hàng loạt khi mô hình điền sẵn đời 0, tôn giáo để trống hay "chưa rõ" cho điều kiện không dùng; gặp lỗi tự sửa được thì nó gọi lại thay vì hỏi người dùng.
 - Bảng Hiển thị ở Cây gia phả trên điện thoại không còn tràn ra mép trái, nền đặc để không lẫn với thẻ trên cây, và cuộn được khi dài.

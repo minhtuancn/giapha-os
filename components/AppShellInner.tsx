@@ -48,7 +48,8 @@ export default function AppShellInner({ user, activeFamilyId, children }: AppShe
         <DesktopSidebar />
         <div className="flex-1 min-w-0 flex flex-col">
           <TopNav user={user} activeFamilyId={activeFamilyId} hideLogoOnDesktop={true} />
-          <main className="relative flex w-full min-h-0 flex-1 flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
+          {/* Room for the bottom bar, and for the assistant bubble above it, so the end of a page can scroll clear of both. */}
+          <main className="relative flex w-full min-h-0 flex-1 flex-col pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:pb-0">
             <SectionTabs />
             {children}
           </main>

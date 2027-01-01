@@ -121,9 +121,10 @@ function EventCard({
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {/* On a phone the days badge leaves little room: the name wraps instead of being cut. */}
           <p
-            className={`font-semibold text-stone-800 truncate transition-colors group-hover:text-teal-700 dark:text-stone-100 dark:group-hover:text-teal-300`}
+            className={`min-w-0 break-words font-semibold text-stone-800 transition-colors group-hover:text-teal-700 dark:text-stone-100 dark:group-hover:text-teal-300`}
           >
             {event.personName}
           </p>
@@ -178,7 +179,7 @@ function EventCard({
 
       {/* Days badge */}
       <div
-        className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${
+        className={`shrink-0 flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-bold ${
           isToday
             ? "bg-teal-500 text-white"
             : event.daysUntil < 0

@@ -19,9 +19,10 @@ concurrency:
 
 jobs:
   update:
-    # The query service may turn GitHub's own machines away: set the repository
-    # variable CEMETERIES_RUNS_ON (for example ["self-hosted"]) to read from a runner of yours.
-    runs-on: ${{ fromJSON(vars.CEMETERIES_RUNS_ON || vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    # The query service turns GitHub's own machines away, so this job runs on
+    # the family's own runner on Node99, registered with the label giapha-map.
+    # CEMETERIES_RUNS_ON (a JSON label list) points it elsewhere.
+    runs-on: ${{ fromJSON(vars.CEMETERIES_RUNS_ON || '["self-hosted", "giapha-map"]') }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4

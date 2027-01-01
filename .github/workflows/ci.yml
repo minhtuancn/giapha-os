@@ -161,6 +161,18 @@ jobs:
       - run: pnpm verify
         env:
           ALL_BROWSERS: "1"
+      # With the label phone-screens on a pull request, the pictures also go into the log, small,
+      # for reviewers who cannot download artifacts.
+      - name: Phone pictures in the log
+        if: always() && contains(github.event.pull_request.labels.*.name, 'phone-screens')
+        run: |
+          for f in e2e-screens/*.png; do
+            [ -e "$f" ] || continue
+            echo "=== SCREEN $(basename "$f" .png)"
+            convert "$f" -resize 360x -crop 360x1400+0+0 -quality 45 jpg:- | base64 -w0
+            echo
+            echo "=== END"
+          done
       # Each page on a phone, to look over by eye. Sample data only.
       - uses: actions/upload-artifact@v4
         if: always()

@@ -4,7 +4,7 @@ import { CHILD_TYPES, makesLoop, MARRIAGE_TYPES, missingLinks, relativesOf } fro
 import { kinshipTermsFor } from "@/lib/kinship/terms";
 import { searchCemeteries } from "@/lib/places/cemeteries";
 import { refusalOf } from "@/lib/persons/merge";
-import { searchPlaces } from "@/lib/places/vietnam";
+import { plainWords, searchPlaces } from "@/lib/places/vietnam";
 import { PROPOSED_COLUMNS } from "@/lib/proposals/fields";
 import { generationsOf } from "@/lib/tree/generations";
 import { computeEvents } from "@/utils/eventHelpers";
@@ -356,8 +356,9 @@ export const TOOLS = [
     input: groupFields,
     run: async (context, group) => {
       const family = await familyOf(context);
-      const { people, error } = choose(group, family, context, group.branch ? await branchesOf(context) : []);
+      const { people, error, why } = choose(group, family, context, group.branch ? await branchesOf(context) : []);
       if (error !== undefined) return { error };
+      if (why) return { count: 0, why };
       const named = people.filter((person) => !context.hideLiving || !isLiving(person));
       return { count: people.length, names: named.slice(0, MAX_LISTED).map((person) => `${person.full_name}${person.birth_year ? ` (${person.birth_year})` : ""}`), ...(named.length > MAX_LISTED && { more: named.length - MAX_LISTED }) };
     },
@@ -532,14 +533,17 @@ export const TOOLS = [
       // Models often repeat the faith to write as a condition, which would leave only those who have it already.
       // That is only so when the faith is all that is written: with anything else the condition may be meant.
       const onlyFaith = Object.entries({ ...rest, branch, shift }).every(([key, value]) => key === "religion" || value === undefined) && !emptied.length;
-      const group = onlyFaith && given.religion && given.religion === rest.religion ? { ...given, religion: undefined } : given;
+      const faithless = onlyFaith && given.religion && given.religion === rest.religion ? { ...given, religion: undefined } : given;
+      // So with the birthplace to write: as a condition it is the same words, and finds only who has it already.
+      const same = (a?: string | null, b?: string | null) => !!a && !!b && plainWords(a).join(" ") === plainWords(b).join(" ");
+      const group = same(faithless.birthplace, rest.place_of_birth) ? { ...faithless, birthplace: undefined } : faithless;
       if (!isNarrowed(group) && !whole_family) return { error: "Chưa rõ sửa cho nhóm nào, hãy hỏi lại người dùng." };
       const [family, branches, moved] = await Promise.all([familyOf(context), branchesOf(context), branchField(context, branch)]);
       const fields: Fields = { ...cleared(emptied), ...personFields(rest), ...moved.fields };
       if (!Object.keys(fields).length && !shift) return { error: "Chưa rõ ghi điều gì." };
-      const { people, error } = choose(group, family, context, branches);
+      const { people, error, why } = choose(group, family, context, branches);
       if (error !== undefined) return { error };
-      if (!people.length) return { error: "Không có ai trong nhóm này." };
+      if (!people.length) return { error: why ?? "Không có ai trong nhóm này." };
       const wanted = people.map((person) => ({ person, fields: { ...fields, ...(shift && person.generation != null && person.generation + shift > 0 && { generation: person.generation + shift }) } }));
       const found = await rowsFor(context, family, wanted, only_empty);
       if (found.rows.length > MOST_ROWS) return { error: `Nhóm này có ${found.rows.length} người, mỗi lần sửa được ${MOST_ROWS}. Hãy chia theo đời (generation, to_generation) hoặc theo chi.` };

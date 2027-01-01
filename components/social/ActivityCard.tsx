@@ -32,7 +32,8 @@ export default function ActivityCard({ activity, familyName }: { activity: FeedA
   const more = count - people.length;
   if (QUIET.has(what) && !title && !text && !images.length) {
     const named = people.slice(0, QUIET_NAMES);
-    const left = count - named.length;
+    // Updates and graves count people; visits count visits, so only the names not shown are left.
+    const left = (what === "updated" || what === "graves" ? count : people.length) - named.length;
     return (
       <article className="rounded-2xl border border-stone-200/70 bg-stone-50/70 px-3 py-2.5 dark:border-stone-700/60 dark:bg-stone-900/40">
         <div className="flex items-start gap-2.5">

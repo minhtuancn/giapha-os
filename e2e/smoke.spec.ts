@@ -10,7 +10,8 @@ test.describe("Smoke Tests", () => {
 
   test("login page loads", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.locator("input[type='email'], input[name='email']")).toBeVisible();
+    // While the page streams in, React keeps a hidden copy of the form.
+    await expect(page.locator("input[type='email'], input[name='email']").filter({ visible: true })).toBeVisible();
   });
 
   test("home and about pages have a heading, and unknown pages answer 404", async ({ page }) => {

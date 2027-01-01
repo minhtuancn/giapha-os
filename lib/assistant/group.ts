@@ -108,14 +108,18 @@ export function onlyOne(name: string, family: Family, context: Pointers & { hide
   return `Có ${found.length} người tên ${name}. Hãy hỏi người dùng là ai, rồi dùng mã # thay cho tên: ${found.slice(0, 8).map(told).join("; ")}.`;
 }
 
-export type Chosen = { people: KnownPerson[]; error?: undefined } | { error: string; people?: undefined };
+/** why, when nobody is left: what each condition found by itself. */
+export type Chosen = { people: KnownPerson[]; why?: string; error?: undefined } | { error: string; people?: undefined; why?: undefined };
 
 /** Everybody the conditions fit. A name that could be several people is an error: nobody is guessed. */
 export function choose(group: Group, family: Family, context: Pointers & { hideLiving?: boolean }, branches: Branch[]): Chosen {
   const { persons, links } = family;
   const one = (name: string) => onlyOne(name, family, context);
   let allowed: Set<string> | null = null;
-  const only = (ids: Set<string>) => {
+  // What each condition on who is meant found by itself, to tell why nobody is left.
+  const found: string[] = [];
+  const only = (ids: Set<string>, said: string) => {
+    found.push(`${said}: ${ids.size} người`);
     allowed = allowed ? new Set([...allowed].filter((id) => ids.has(id))) : ids;
   };
   for (const [name, up] of [[group.descendants_of, false], [group.ancestors_of, true]] as const) {
@@ -133,7 +137,7 @@ export function choose(group: Group, family: Family, context: Pointers & { hideL
       }
       if (group.include_self === false) line.delete(root.id);
     }
-    only(line);
+    only(line, up ? `tổ tiên của ${name}` : `con cháu của ${name}`);
   }
   const childrenOf = (ids: Set<string>) => new Set(links.filter(({ type, person_a }) => CHILD_TYPES.includes(type) && ids.has(person_a)).map(({ person_b }) => person_b));
   const withSpouses = (ids: Set<string>) => {
@@ -149,7 +153,7 @@ export function choose(group: Group, family: Family, context: Pointers & { hideL
   if (group.children_of) {
     const parent = one(group.children_of);
     if (typeof parent === "string") return { error: parent };
-    only(withSpouses(childrenOf(new Set([parent.id]))));
+    only(withSpouses(childrenOf(new Set([parent.id]))), `các con của ${group.children_of}`);
   }
   if (group.siblings_of) {
     const person = one(group.siblings_of);
@@ -157,7 +161,7 @@ export function choose(group: Group, family: Family, context: Pointers & { hideL
     const parents = new Set(links.filter(({ type, person_b }) => CHILD_TYPES.includes(type) && person_b === person.id).map(({ person_a }) => person_a));
     const siblings = childrenOf(parents);
     siblings.delete(person.id);
-    only(withSpouses(siblings));
+    only(withSpouses(siblings), `anh chị em của ${group.siblings_of}`);
   }
   if (group.names?.length) {
     const ids = new Set<string>();
@@ -168,27 +172,35 @@ export function choose(group: Group, family: Family, context: Pointers & { hideL
       else ids.add(found.id);
     }
     if (wrong.length) return { error: wrong.join(" ") };
-    only(ids);
+    only(ids, `những người được kể tên`);
   }
   const branch = group.branch ? branchNamed(group.branch, branches) : null;
   if (typeof branch === "string") return { error: branch };
   const generations = group.generation || group.to_generation ? generationsOf(persons, links) : null;
   const place = plainWords(group.birthplace ?? "").join(" ");
   const [from, to] = [group.generation ?? 1, group.to_generation ?? group.generation ?? 100];
+  const tests: Array<[string, (person: KnownPerson) => boolean]> = [];
+  if (generations) tests.push([from === to ? `đời ${from}` : `đời ${from} đến ${to}`, (person) => { const generation = generations.get(person.id); return generation !== undefined && generation >= from && generation <= to; }]);
+  if (group.gender) tests.push([group.gender === "male" ? "nam" : "nữ", (person) => person.gender === group.gender]);
+  if (group.living !== undefined) tests.push([group.living ? "còn sống" : "đã mất", (person) => isLiving(person) === group.living]);
+  if (place) tests.push([`nơi sinh có "${group.birthplace}"`, (person) => plainWords(person.place_of_birth ?? "").join(" ").includes(place)]);
+  if (group.religion) tests.push([`đang ghi ${SPOKEN_FAITH[group.religion] ?? group.religion}`, (person) => person.religion === group.religion]);
+  if (branch) tests.push([`thuộc ${branch.name}`, (person) => person.branch_id === branch.id]);
+  if (group.lacks) tests.push([`chưa ghi ${group.lacks}`, LACKS[group.lacks]]);
+  const among = allowed as Set<string> | null;
+  const people = persons.filter((person) => (!among || among.has(person.id)) && tests.every(([, test]) => test(person)));
+  if (people.length || (!found.length && tests.length < 2)) return { people };
+  // Nobody fits all: say what each condition leaves, so the call can be put right.
+  const base = among ? persons.filter((person) => among.has(person.id)) : persons;
+  const told = [
+    ...found,
+    ...(found.length > 1 ? [`cả ${found.length} điều kiện trên cùng lúc: ${base.length} người`] : []),
+    ...tests.map(([said, test]) => `${among ? "trong số đó " : ""}${said}: ${base.filter(test).length} người`),
+  ];
+  const generationsSeen = generations && base.length ? [...new Set(base.map((person) => generations.get(person.id)).filter((value) => value !== undefined))].sort((a, b) => a! - b!) : [];
   return {
-    people: persons.filter((person) => {
-      const generation = generations?.get(person.id);
-      return (
-        (!allowed || allowed.has(person.id)) &&
-        (!generations || (generation !== undefined && generation >= from && generation <= to)) &&
-        (!group.gender || person.gender === group.gender) &&
-        (group.living === undefined || isLiving(person) === group.living) &&
-        (!place || plainWords(person.place_of_birth ?? "").join(" ").includes(place)) &&
-        (!group.religion || person.religion === group.religion) &&
-        (!branch || person.branch_id === branch.id) &&
-        (!group.lacks || LACKS[group.lacks](person))
-      );
-    }),
+    people: [],
+    why: `Không có ai hợp đủ mọi điều kiện. ${told.join("; ")}.${generationsSeen.length ? ` Những người này ở đời ${generationsSeen.join(", ")}.` : ""} Bỏ điều kiện người dùng không nói (như đời hay chưa ghi) rồi gọi lại.`,
   };
 }
 

@@ -10,7 +10,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Sửa lỗi
-- Chuyển hướng sau đăng nhập Google/Facebook và sau khi bấm liên kết xác nhận email giờ dùng đúng địa chỉ người dùng mở (giapha.go7s.net), không còn trỏ về địa chỉ nội bộ 0.0.0.0:3000 khi chạy sau proxy.
+- Chuyển hướng sau đăng nhập Google/Facebook và sau khi bấm liên kết xác nhận email giờ dùng đúng địa chỉ người dùng mở (giapha.go7s.net, https), không còn trỏ về địa chỉ nội bộ 0.0.0.0:3000 khi chạy sau proxy.
 
 ### Bảo mật
 - Lời mời ghi riêng một email chỉ có hiệu lực khi người nhận chứng minh giữ email đó: đăng nhập Google/Facebook với email đã được nhà cung cấp xác minh, hoặc bấm liên kết xác nhận gửi tới email đó (ký bằng khoá máy chủ, hạn 3 ngày). Trước đây ai đăng ký bằng đúng chuỗi email là vào được gia phả.

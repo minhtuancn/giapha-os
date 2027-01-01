@@ -26,7 +26,10 @@ const words = z.preprocess((value) => absent(typeof value === "string" ? value.t
 const count = z.preprocess((value) => {
   const given = absent(typeof value === "string" ? value.trim() : value);
   if (given === undefined || given === 0 || given === "0") return undefined;
-  return typeof given === "string" && !/^\d+$/.test(given) ? (/\d+/.exec(given)?.[0] ?? undefined) : given;
+  if (typeof given !== "string" || /^\d+$/.test(given)) return given;
+  // "đời 3" is 3; a placeholder narrows nothing; anything else stays, so the call is refused and corrected.
+  const digits = /\d+/.exec(given)?.[0];
+  return digits ?? (anyAtAll(given) || ["khong", "none", "no", "-", "undefined"].includes(toPlain(given).trim()) ? undefined : given);
 }, z.coerce.number().int().min(1).max(100).optional());
 
 const yes = z.preprocess((value) => (value === "true" ? true : value === "false" ? false : absent(value)), z.boolean().optional());

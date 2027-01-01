@@ -277,6 +277,9 @@ describe("changes of many", () => {
     const generation = context();
     await run(generation, "propose_group_change", { group: { descendants_of: "Nguyễn Văn Tổ", generation: "đời 3" }, set: { religion: "Phật giáo" } });
     expect(names(generation)).toEqual(["Nguyễn Văn Cường"]);
+    const unread = context();
+    expect((await run(unread, "propose_group_change", { group: { descendants_of: "Nguyễn Văn Tổ", generation: "ba" }, set: { religion: "Phật giáo" } })).error).toBeTruthy();
+    expect(unread.proposals).toEqual([]);
   });
 
   it("leaves out who has it already, and on request who has anything", async () => {

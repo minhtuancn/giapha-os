@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { confirmationOf } from "../lib/invitations/confirm-token";
 import { pageOf } from "./sign-in";
 
 // The things a family cannot do without, through the real screens and
@@ -186,8 +187,18 @@ test("a relative without an account joins through the invitation link", async ({
   }).toPass();
   await fullName.fill("Người Được Mời");
   await next.click();
+  const registered = guestPage.waitForResponse((answer) => answer.url().endsWith("/api/v1/auth/register"));
   await guestPage.getByRole("button", { name: "Hoàn tất" }).click();
-  await guestPage.waitForURL(/\/dashboard\/welcome/);
+  const { user_id } = await (await registered).json();
+  // The link is for one address, so the newcomer opens the mail sent there; the tests have no mail service.
+  await expect(guestPage.getByText(/chưa gửi được thư xác nhận/)).toBeVisible();
+  await guestPage.goto(`http://localhost:8765/api/v1/auth/confirm-invitation?c=${encodeURIComponent(confirmationOf(path.slice("/join/".length), user_id, email))}`);
+  await expect(guestPage.getByText("Đã xác nhận email và vào gia phả. Hãy đăng nhập.")).toBeVisible();
+  await guestPage.fill('input[name="email"]', email);
+  await guestPage.fill('input[name="password"]', "Test12345!");
+  await guestPage.locator('form button[type="submit"]').click();
+  await guestPage.waitForURL(/\/dashboard/);
+  await guestPage.goto("http://localhost:8765/dashboard/welcome");
   await expect(guestPage.getByRole("heading", { name: "Bạn là ai trong gia phả?" })).toBeVisible();
   await guestPage.goto("http://localhost:8765/dashboard/members");
   await expect(guestPage.getByText(/Nguyễn/).first()).toBeVisible();

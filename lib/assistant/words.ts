@@ -22,3 +22,7 @@ export function faithOf(text: string): FaithName | null {
   const plain = toPlain(text).trim().replace(/\s+/g, " ");
   return FAITH_NAMES.find((name) => name === plain || SPOKEN[name].includes(plain)) ?? null;
 }
+
+/** Words that say a faith is not known: a model puts them where no faith is meant. */
+const UNKNOWN = new Set(["khong ro", "chua ro", "chua ghi", "chua biet", "unknown", "n/a", "na", "-", "trong", "de trong", "null", "undefined"]);
+export const isUnknownFaith = (text: string) => !text.trim() || UNKNOWN.has(toPlain(text).trim().replace(/\s+/g, " "));

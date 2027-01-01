@@ -89,7 +89,7 @@ export default function BaseToolbar({ filters, canExport = true, verticalNames =
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
-              className="absolute top-full right-0 mt-2 w-64 bg-white/95 dark:bg-stone-800/95 backdrop-blur-xl shadow-xl border border-stone-200/60 dark:border-stone-700 rounded-2xl p-4 flex flex-col gap-3 z-50"
+              className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-[min(16rem,calc(100vw-2rem))] max-h-[min(70dvh,32rem)] overflow-y-auto overscroll-contain bg-white dark:bg-stone-800 shadow-xl border border-stone-200/60 dark:border-stone-700 rounded-2xl p-4 flex flex-col gap-3 z-50"
             >
               <GenerationFields filters={filters} />
 

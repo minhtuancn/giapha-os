@@ -4,7 +4,7 @@ import { plainWords } from "@/lib/places/vietnam";
 import { generationsOf } from "@/lib/tree/generations";
 import { describe, type Family, isLiving, type KnownPerson, markOf, peopleMeant, type Pointers } from "./family";
 import { toPlain } from "@/utils/plain";
-import { FAITH_NAMES, faithOf, SPOKEN_FAITH } from "./words";
+import { FAITH_NAMES, faithOf, isUnknownFaith, SPOKEN_FAITH } from "./words";
 
 /** What a record can lack, for "who has no ...". */
 const LACKS: Record<string, (person: KnownPerson) => boolean> = {
@@ -22,12 +22,20 @@ const ANY = new Set(["any", "all", "every", "*", "moi", "tat ca", "bat ky", "bat
 const anyAtAll = (value: string) => ANY.has(toPlain(value).trim().replace(/\s+/g, " "));
 // Only spaces is no condition either: it must not pass for one.
 const words = z.preprocess((value) => absent(typeof value === "string" ? value.trim() : value), z.string().max(200).optional());
-const count = z.preprocess(absent, z.coerce.number().int().min(1).max(100).optional());
+// Models fill a condition they do not need with 0 or words such as "không": it narrows nothing.
+const count = z.preprocess((value) => {
+  const given = absent(typeof value === "string" ? value.trim() : value);
+  if (given === undefined || given === 0 || given === "0") return undefined;
+  return typeof given === "string" && !/^\d+$/.test(given) ? (/\d+/.exec(given)?.[0] ?? undefined) : given;
+}, z.coerce.number().int().min(1).max(100).optional());
+
 const yes = z.preprocess((value) => (value === "true" ? true : value === "false" ? false : absent(value)), z.boolean().optional());
 
 export const groupFields = z.object({
   names: z.preprocess((value) => (typeof value === "string" ? value.split(/[,;\n]/).filter((name) => name.trim()) : absent(value)), z.array(z.string().trim().min(1).max(200)).max(200).optional()),
   descendants_of: words,
+  children_of: words,
+  siblings_of: words,
   ancestors_of: words,
   include_self: yes,
   include_spouses: yes,
@@ -36,7 +44,7 @@ export const groupFields = z.object({
   gender: z.preprocess((value) => (typeof value === "string" && anyAtAll(value) ? undefined : absent(value)), z.enum(["male", "female"]).optional()),
   living: yes,
   birthplace: words,
-  religion: z.preprocess((value) => (typeof value === "string" ? (anyAtAll(value) ? undefined : (faithOf(value) ?? value)) : absent(value)), z.enum(FAITH_NAMES, { error: `Chỉ lọc được người đang ghi một tôn giáo: ${Object.values(SPOKEN_FAITH).join(", ")}. Tôn giáo cần ghi mới thì để trong set, không để trong group.` }).optional()),
+  religion: z.preprocess((value) => (typeof value === "string" ? (anyAtAll(value) || isUnknownFaith(value) ? undefined : (faithOf(value) ?? value)) : absent(value)), z.enum(FAITH_NAMES, { error: `Chỉ lọc được người đang ghi một tôn giáo: ${Object.values(SPOKEN_FAITH).join(", ")}. Tôn giáo cần ghi mới thì để trong set, không để trong group.` }).optional()),
   branch: words,
   lacks: z.preprocess(absent, z.enum(Object.keys(LACKS) as [string, ...string[]]).optional()),
 });
@@ -47,6 +55,8 @@ const text = (description: string) => ({ type: "string", description });
 export const GROUP_PARAMETERS = {
   names: { type: "array", items: { type: "string" }, description: "Chỉ những người có tên này" },
   descendants_of: text("Con cháu trực hệ của người này, mọi đời"),
+  children_of: text("Chỉ các con của người này (một đời), không cần biết đời thứ mấy"),
+  siblings_of: text("Anh chị em ruột của người này (cùng cha hoặc mẹ), không tính chính người đó"),
   ancestors_of: text("Cha mẹ, ông bà, tổ tiên trực hệ của người này"),
   include_self: { type: "boolean", description: "Tính cả chính người đó, mặc định true" },
   include_spouses: { type: "boolean", description: "Tính cả dâu, rể (vợ chồng của những người đó), mặc định false" },
@@ -121,6 +131,30 @@ export function choose(group: Group, family: Family, context: Pointers & { hideL
       if (group.include_self === false) line.delete(root.id);
     }
     only(line);
+  }
+  const childrenOf = (ids: Set<string>) => new Set(links.filter(({ type, person_a }) => CHILD_TYPES.includes(type) && ids.has(person_a)).map(({ person_b }) => person_b));
+  const withSpouses = (ids: Set<string>) => {
+    if (!group.include_spouses) return ids;
+    const all = new Set(ids);
+    for (const { type, person_a, person_b } of links) {
+      if (!MARRIAGE_TYPES.includes(type)) continue;
+      if (ids.has(person_a)) all.add(person_b);
+      if (ids.has(person_b)) all.add(person_a);
+    }
+    return all;
+  };
+  if (group.children_of) {
+    const parent = one(group.children_of);
+    if (typeof parent === "string") return { error: parent };
+    only(withSpouses(childrenOf(new Set([parent.id]))));
+  }
+  if (group.siblings_of) {
+    const person = one(group.siblings_of);
+    if (typeof person === "string") return { error: person };
+    const parents = new Set(links.filter(({ type, person_b }) => CHILD_TYPES.includes(type) && person_b === person.id).map(({ person_a }) => person_a));
+    const siblings = childrenOf(parents);
+    siblings.delete(person.id);
+    only(withSpouses(siblings));
   }
   if (group.names?.length) {
     const ids = new Set<string>();

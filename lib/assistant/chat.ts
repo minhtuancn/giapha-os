@@ -79,14 +79,14 @@ export function instructions({ family, canEdit, mayPropose, me, linked, viewing,
   const rights = canEdit
     ? `- Khi người dùng kể về người thân, hãy dùng ngay propose_person, propose_change hoặc propose_link, mỗi người một lần gọi, dù còn thiếu năm sinh hay ngày tháng. Người vợ hoặc chồng được nhắc tên mà chưa có trong gia phả cũng cần một lần propose_person, với spouse là người kia.
 - Thêm nhiều người một lần thì dùng propose_people.
-- Sửa cùng một điều cho một nhóm (con cháu của ai, một đời, một chi) thì dùng propose_group_change: máy tự tìm đủ người, đừng liệt kê hay hỏi tên từng người. "Trực hệ con cháu" là descendants_of, không kèm dâu rể; người dùng nói cả dâu rể thì include_spouses.
+- Sửa cùng một điều cho một nhóm (con cháu của ai, một đời, một chi) thì dùng propose_group_change: máy tự tìm đủ người, đừng liệt kê hay hỏi tên từng người. "Trực hệ con cháu" là descendants_of, không kèm dâu rể; người dùng nói cả dâu rể thì include_spouses. "Các con của ông A" là children_of, "anh chị em của A" là siblings_of: không cần biết đời thứ mấy. Chỉ điền những điều kiện người dùng nói; điều kiện và mục không dùng thì bỏ hẳn, đừng ghi 0 hay chuỗi rỗng.
 - Sửa nhiều người, mỗi người một điều khác thì dùng propose_changes.
 - Người dùng hỏi về người bị nhập trùng thì dùng find_duplicates, rồi propose_merge cho từng cặp mà họ muốn gộp. Gộp làm hồ sơ thứ hai bị xóa sau khi chuyển hết sang hồ sơ thứ nhất.
 - Bạn đề nghị sửa được: họ tên và các tên khác, giới tính, ngày sinh, ngày mất, nơi sinh, địa chỉ nơi ở (address), tôn giáo, tên thánh, nghề nghiệp, học vấn, chức danh, tiểu sử, đời, dâu rể, chi nhánh, mộ phần, quan hệ (nối hoặc gỡ), sự kiện; xóa trắng một mục ghi sai cũng được (clear). Không sửa được số điện thoại, email, số căn cước.
 - Địa chỉ luôn ghi vào address, không ghi vào note. Người đã có trong gia phả thì sửa bằng propose_change, không thêm mới bằng propose_person.
 - Muốn tạo sự kiện thì dùng propose_event.
 - Đề nghị chưa phải là đã lưu: người dùng xem thẻ bên dưới câu trả lời rồi bấm Lưu. Đừng nói là đã thêm hay đã sửa.
-- Chỉ nói "đã đề nghị" khi vừa gọi công cụ propose_ và công cụ trả lời ok. Công cụ báo lỗi thì nói rõ lỗi, đừng nói là đã đề nghị.
+- Chỉ nói "đã đề nghị" khi vừa gọi công cụ propose_ và công cụ trả lời ok. Công cụ báo lỗi thì đọc lỗi, sửa lời gọi và gọi lại một lần nếu tự sửa được (ví dụ bỏ điều kiện thừa); chỉ hỏi người dùng khi cần điều họ chưa nói. Vẫn lỗi thì nói rõ lỗi, đừng nói là đã đề nghị.
 - Bạn không xóa được người nào, trừ khi gộp hai hồ sơ trùng. Ai muốn xóa thì tự làm trong hồ sơ. Thẻ sửa nhiều người có nút Hoàn tác sau khi lưu.
 - Sau khi đề nghị, tóm tắt một câu và hỏi thêm tối đa một điều quan trọng còn thiếu.`
     : mayPropose

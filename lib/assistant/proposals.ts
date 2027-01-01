@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { lunarToSolar, solarToLunar } from "@/lib/calendar/lunar";
-import { FAITH_NAMES, faithOf } from "./words";
+import { FAITH_NAMES, faithOf, isUnknownFaith } from "./words";
 
 /** Someone the user may have meant. */
 export interface Option {
@@ -73,7 +73,12 @@ export type Proposal = { id: string; done?: Done } & (
 
 // Models write "1920" as often as 1920, and "" for what they do not know.
 const blank = (value: unknown) => (value === "" || value === null || value === "null" ? undefined : value);
-const number = (min: number, max: number) => z.preprocess(blank, z.coerce.number().int().min(min).max(max).optional());
+// A number a model fills in only because the field is there: 0 where 0 means nothing, or spaces.
+const number = (min: number, max: number) =>
+  z.preprocess((value) => {
+    const given = blank(typeof value === "string" ? value.trim() : value);
+    return given === "" || (min > 0 && (given === 0 || given === "0")) ? undefined : given;
+  }, z.coerce.number().int().min(min).max(max).optional());
 const text = (max: number) => z.preprocess(blank, z.string().trim().max(max).optional());
 const flag = z.preprocess((value) => (value === "true" ? true : value === "false" ? false : blank(value)), z.boolean().optional());
 const thisYear = () => new Date().getFullYear();
@@ -96,7 +101,7 @@ export const details = z.object({
   address: text(500),
   occupation_detail: text(300),
   note: text(2000),
-  religion: z.preprocess((value) => (typeof value === "string" ? (faithOf(value) ?? value) : blank(value)), z.enum(FAITH_NAMES).optional()),
+  religion: z.preprocess((value) => (typeof value === "string" ? (isUnknownFaith(value) ? undefined : (faithOf(value) ?? value)) : blank(value)), z.enum(FAITH_NAMES).optional()),
   saint_name: text(200),
   birth_name: text(200),
   common_name: text(200),

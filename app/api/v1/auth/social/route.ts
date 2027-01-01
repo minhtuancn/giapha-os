@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSocialConfig } from "@/lib/auth/social";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { requestOrigin } from "@/utils/siteUrl";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Build OAuth2 authorization URL
-  const redirectUri = new URL(provider.callbackUrl, request.url).toString();
+  const redirectUri = new URL(provider.callbackUrl, requestOrigin(request)).toString();
   const state = crypto.randomUUID(); // CSRF token — verify on callback
 
   const params = new URLSearchParams({

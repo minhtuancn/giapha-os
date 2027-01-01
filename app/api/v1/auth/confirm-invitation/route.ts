@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { acceptInvitation } from "@/lib/invitations/accept";
 import { readConfirmation } from "@/lib/invitations/confirm-token";
 import { logger } from "@/lib/logger";
+import { requestOrigin } from "@/utils/siteUrl";
 
 /**
  * The link mailed to an invited address. Opening it shows the address is the
@@ -10,7 +11,7 @@ import { logger } from "@/lib/logger";
  */
 export async function GET(request: NextRequest) {
   const claim = readConfirmation(request.nextUrl.searchParams.get("c"));
-  const to = (path: string) => NextResponse.redirect(new URL(path, request.url), 303);
+  const to = (path: string) => NextResponse.redirect(new URL(path, requestOrigin(request)), 303);
   if (!claim) return to("/login?error=invite_confirm_failed");
   try {
     const { data: user } = await getDb().from("auth_users").select("id, email").eq("id", claim.userId).maybeSingle();

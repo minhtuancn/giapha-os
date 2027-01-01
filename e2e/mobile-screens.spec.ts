@@ -24,7 +24,12 @@ const ROUTES = [
 ];
 const ADMIN_ROUTES = ["/dashboard/settings/invitations", "/dashboard/branches", "/dashboard/users", "/dashboard/data"];
 
-const shot = (page: Page, name: string) => page.screenshot({ path: `e2e-screens/${name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "home"}.png`, fullPage: true });
+const shot = async (page: Page, name: string) => {
+  const file = name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "home";
+  await page.screenshot({ path: `e2e-screens/${file}.png`, fullPage: true });
+  // A small one of the first screen, for the log.
+  await page.screenshot({ path: `e2e-screens/small/${file}.jpg`, type: "jpeg", quality: 40 });
+};
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 

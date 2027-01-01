@@ -166,10 +166,10 @@ jobs:
       - name: Phone pictures in the log
         if: always() && contains(github.event.pull_request.labels.*.name, 'phone-screens')
         run: |
-          for f in e2e-screens/*.png; do
+          for f in e2e-screens/small/*.jpg; do
             [ -e "$f" ] || continue
-            echo "=== SCREEN $(basename "$f" .png)"
-            convert "$f" -resize 360x -crop 360x1400+0+0 -quality 45 jpg:- | base64 -w0
+            echo "=== SCREEN $(basename "$f" .jpg)"
+            base64 -w0 "$f"
             echo
             echo "=== END"
           done

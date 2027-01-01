@@ -1,7 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
+import { confirmationOf } from "../lib/invitations/confirm-token";
 import { pageOf } from "./sign-in";
 
-// An admin makes an invitation link; somebody new opens it, registers and is in the family at once.
+// An admin makes an invitation link for one address; somebody new opens it, registers, confirms the address and is in the family.
 
 const FAMILY = "00000000-0000-0000-0000-000000000002";
 test.describe.configure({ mode: "serial" });
@@ -33,11 +34,23 @@ test("somebody invited by link registers and is in the family", async ({ browser
   await guest.goto(`/join/${token}`);
   await expect(guest.getByText(/Gia Phả Nguyễn/).first()).toBeVisible();
 
+  // The invitation is for one address, so registering is not enough: whoever registers has to open the mail sent there.
   const joined = await guest.request.post("/api/v1/auth/register", { data: { email, password: "Test12345!", full_name: "Người Được Mời", invitation_token: token } });
   expect(joined.status()).toBe(201);
-  expect((await joined.json()).family_id).toBe(FAMILY);
+  const registered = await joined.json();
+  expect(registered.family_id).toBeUndefined();
+  expect(registered.email_confirmation).toBe("not_sent"); // no mail service in the tests
 
-  // In the family at once, with no wait for approval.
+  // A forged or changed link does nothing.
+  const forged = await guest.request.get(`/api/v1/invitations/confirm?c=${encodeURIComponent(confirmationOf(token, registered.user_id, "someone@else.example") + "x")}`, { maxRedirects: 0 });
+  expect(forged.headers().location).toContain("error=invite_confirm_failed");
+
+  // The link that the mail would carry, made the way the server makes it.
+  const opened = await guest.request.get(`/api/v1/invitations/confirm?c=${encodeURIComponent(confirmationOf(token, registered.user_id, email))}`, { maxRedirects: 0 });
+  expect(opened.status()).toBe(303);
+  expect(opened.headers().location).toContain("error=invite_confirmed");
+
+  // In the family once the address is shown, with no wait for approval.
   const member = await pageOf(browser, email);
   const families = await member.request.get("/api/v1/families", { headers: { Authorization: await bearer(member) } });
   expect(JSON.stringify(await families.json())).toContain(FAMILY);

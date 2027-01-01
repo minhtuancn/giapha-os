@@ -10,6 +10,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Bảo mật
+- Lời mời ghi riêng một email chỉ có hiệu lực khi người nhận chứng minh giữ email đó: đăng nhập Google/Facebook với email đã được nhà cung cấp xác minh, hoặc bấm liên kết xác nhận gửi tới email đó (ký bằng khoá máy chủ, hạn 3 ngày). Trước đây ai đăng ký bằng đúng chuỗi email là vào được gia phả.
 - Nâng `glob` (qua next-swagger-doc) lên bản đã vá năm lỗ hổng mức thấp và trung bình; `pnpm audit --prod` không còn cảnh báo nào.
 - Thành viên thường không còn xóa hay thêm được ảnh hồ sơ của người khác qua API; nay cần quyền biên tập, đúng như giao diện.
 - Bỏ địa chỉ ghi thẳng một mục thư viện ảnh với đường dẫn tự khai: xóa mục đó từng xóa được tệp của dòng họ khác.

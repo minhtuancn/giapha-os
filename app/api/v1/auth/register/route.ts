@@ -3,7 +3,7 @@ import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
-import { acceptInvitation, isUsableInvitation } from "@/lib/invitations/accept";
+import { acceptInvitation, EmailToConfirm, isUsableInvitation } from "@/lib/invitations/accept";
 import { registrationOpen } from "@/lib/settings/registration";
 import { logger } from "@/lib/logger";
 import { REFERRAL_COOKIE, referrerOf } from "@/lib/referral";
@@ -63,11 +63,13 @@ export async function POST(request: NextRequest) {
     if (profileError) throw new Error(profileError);
 
     let familyId: string | undefined;
+    let emailConfirmation: "sent" | "not_sent" | undefined;
     if (typeof invitation_token === "string" && invitation_token) {
       try {
         familyId = (await acceptInvitation(invitation_token, { id: result.user.id, email })).family_id;
         accountStatus = "active";
       } catch (err) {
+        if (err instanceof EmailToConfirm) emailConfirmation = err.sent ? "sent" : "not_sent";
         // The account stays, waiting for approval like any other.
         logger.warn("Invitation not accepted at registration", { error: String(err) });
       }
@@ -93,6 +95,7 @@ export async function POST(request: NextRequest) {
       message: "Registration successful. Waiting for admin approval.",
       user_id: result.user.id,
       account_status: accountStatus,
+      ...(emailConfirmation ? { email_confirmation: emailConfirmation } : {}),
     }, { status: 201, headers: getCorsHeaders(request, "POST, OPTIONS") });
   } catch (err) {
     logger.error("Register error", { error: String(err) });

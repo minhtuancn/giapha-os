@@ -1,6 +1,15 @@
 import { tell } from "@/lib/notifications/tell";
 import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
+import { askToConfirm } from "./confirm";
+
+/** The invitation is for one address, and it is not yet shown to be theirs: a link went there, or could not. */
+export class EmailToConfirm extends Error {
+  constructor(message: string, readonly sent: boolean) {
+    super(message);
+    this.name = "EmailToConfirm";
+  }
+}
 
 /** Whether this address could join with the invitation, before there is an account. */
 export async function isUsableInvitation(token: unknown, email: unknown): Promise<boolean> {
@@ -24,6 +33,8 @@ export async function acceptInvitation(
   token: string,
   user: { id: string; email?: string | null },
   userData: { full_name?: string; phone_number?: string } = {},
+  /** Whether the account's address is shown to be its holder's: a provider checked it, or the mailed link was opened. */
+  { emailProven = false }: { emailProven?: boolean } = {},
 ): Promise<{ family_id: string; branch_id: string | null }> {
   const db = getDb();
 
@@ -55,6 +66,14 @@ export async function acceptInvitation(
   // An invitation stands in for approval; it does not open an account that was closed.
   if (!profile || (profile.account_status !== "pending" && !(profile.is_active && (profile.account_status ?? "active") === "active")))
     throw new Error(await actionError("noPermission"));
+
+  // Whoever is already in the family has nothing to prove.
+  if (!membership && inv.email && !emailProven) {
+    if (inv.uses_count >= inv.max_uses) throw new Error(await actionError("inviteUsedUp"));
+    const { data: family } = await db.from("families").select("name").eq("id", familyId).maybeSingle();
+    const sent = await askToConfirm(token, user, family?.name ?? "");
+    throw new EmailToConfirm(await actionError(sent ? "inviteConfirmSent" : "inviteConfirmNotSent"), sent);
+  }
 
   await db.transaction(async (tx) => {
     if (!membership) {

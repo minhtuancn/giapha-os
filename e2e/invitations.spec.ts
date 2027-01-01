@@ -42,11 +42,11 @@ test("somebody invited by link registers and is in the family", async ({ browser
   expect(registered.email_confirmation).toBe("not_sent"); // no mail service in the tests
 
   // A forged or changed link does nothing.
-  const forged = await guest.request.get(`/api/v1/invitations/confirm?c=${encodeURIComponent(confirmationOf(token, registered.user_id, "someone@else.example") + "x")}`, { maxRedirects: 0 });
+  const forged = await guest.request.get(`/api/v1/auth/confirm-invitation?c=${encodeURIComponent(confirmationOf(token, registered.user_id, "someone@else.example") + "x")}`, { maxRedirects: 0 });
   expect(forged.headers().location).toContain("error=invite_confirm_failed");
 
   // The link that the mail would carry, made the way the server makes it.
-  const opened = await guest.request.get(`/api/v1/invitations/confirm?c=${encodeURIComponent(confirmationOf(token, registered.user_id, email))}`, { maxRedirects: 0 });
+  const opened = await guest.request.get(`/api/v1/auth/confirm-invitation?c=${encodeURIComponent(confirmationOf(token, registered.user_id, email))}`, { maxRedirects: 0 });
   expect(opened.status()).toBe(303);
   expect(opened.headers().location).toContain("error=invite_confirmed");
 

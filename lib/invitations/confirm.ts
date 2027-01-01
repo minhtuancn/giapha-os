@@ -6,7 +6,7 @@ import { confirmationOf, DAYS } from "./confirm-token";
 /** Mails the link that proves the address. Whether it went. */
 export async function askToConfirm(token: string, user: { id: string; email?: string | null }, familyName: string): Promise<boolean> {
   if (!user.email) return false;
-  const link = `${getSiteUrl()}/api/v1/invitations/confirm?c=${encodeURIComponent(confirmationOf(token, user.id, user.email))}`;
+  const link = `${getSiteUrl()}/api/v1/auth/confirm-invitation?c=${encodeURIComponent(confirmationOf(token, user.id, user.email))}`;
   const name = escapeHtml(familyName);
   const { ok, error } = await sendAppEmail({
     to: user.email,

@@ -63,6 +63,25 @@ export async function runCommand(t: Words, context: ToolContext, { command, rest
     const { members, living, deceased, men, women, generations } = (await read("family_numbers", {})) as { members: number; living: number; deceased: number; men: number; women: number; generations: Record<string, number> };
     return [t("numbers", { members, living, deceased, men, women }), ...Object.entries(generations).map(([generation, count]) => `• ${t("generation", { count: Number(generation) })}: ${count}`)].join("\n");
   }
+  const listed = (found: { count: number; names: string[]; more?: number }) => [...found.names.map((name) => `• ${name}`), ...(found.more ? [t("more", { count: found.more })] : [])];
+  if (command === "children") {
+    if (!rest) return t("needName");
+    const found = (await read("list_people", { children_of: rest })) as { error?: string; count: number; names: string[]; more?: number };
+    if (found.error) return found.error;
+    return found.count ? [t("childrenOf", { name: rest, count: found.count }), ...listed(found)].join("\n") : t("noChildren", { name: rest });
+  }
+  if (command === "generation") {
+    const generation = Number(/\d+/.exec(rest)?.[0] ?? 0);
+    if (!generation) return t("needGeneration");
+    const found = (await read("list_people", { generation })) as { error?: string; count: number; names: string[]; more?: number };
+    if (found.error) return found.error;
+    return found.count ? [t("inGeneration", { generation, count: found.count }), ...listed(found)].join("\n") : t("noGeneration", { generation });
+  }
+  if (command === "branches") {
+    const { branches, without_branch } = (await read("list_branches", {})) as { branches: Array<{ name: string; members: number }>; without_branch: number };
+    if (!branches.length) return t("noBranches");
+    return [t("branchList"), ...branches.map(({ name, members }) => `• ${t("branchLine", { name, count: members })}`), ...(without_branch ? [t("withoutBranch", { count: without_branch })] : [])].join("\n");
+  }
   if (command === "remember") {
     if (!rest) return t("needWords");
     return t((await read("remember", { content: rest })).ok ? "remembered" : "notRemembered");

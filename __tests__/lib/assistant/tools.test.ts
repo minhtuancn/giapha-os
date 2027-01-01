@@ -112,6 +112,12 @@ describe("commands", () => {
     expect(await runCommand(words, context(), { command: "related", rest: "Nguyễn Văn Bình" })).toBe('relation.notLinked{"name":"tôi","count":0}');
     expect(await runCommand(words, mine, { command: "numbers", rest: "" })).toContain('"members":6');
     expect(await runCommand(words, mine, { command: "missing", rest: "" })).toContain("gap.not_linked_to_anyone");
+    expect(await runCommand(words, mine, { command: "children", rest: "Nguyễn Văn Tổ" })).toMatch(/childrenOf.*"count":2[\s\S]*Nguyễn Văn An[\s\S]*Nguyễn Văn Bình/u);
+    expect(await runCommand(words, mine, { command: "children", rest: "" })).toBe("needName");
+    expect(await runCommand(words, mine, { command: "generation", rest: "đời 3" })).toContain("Nguyễn Văn Cường");
+    expect(await runCommand(words, mine, { command: "generation", rest: "" })).toBe("needGeneration");
+    expect(await runCommand(words, mine, { command: "branches", rest: "" })).toContain("Chi Cả");
+    expect(readCommand("/con Nguyễn Văn Tổ")).toEqual({ command: "children", rest: "Nguyễn Văn Tổ" });
     expect(await runCommand(words, mine, { command: "add", rest: "ông Cả" })).toBeNull();
     expect(await runCommand(words, mine, { command: "add", rest: "" })).toBe("needWords");
   });
@@ -254,6 +260,26 @@ describe("changes of many", () => {
     expect((await run(none, "propose_group_change", { group: { generation: 2 }, set: { branch: "Chi Ba" } })).error).toContain("Chi Cả");
     expect((await run(none, "propose_group_change", { group: { generation: 2 }, set: { religion: "đạo lạ" } })).error).toBeTruthy();
     expect(none.proposals).toEqual([]);
+  });
+
+  it("writes for the children of somebody, and takes the blanks a model fills in as no condition", async () => {
+    const ctx = context();
+    const result = await run(ctx, "propose_group_change", {
+      group: { children_of: "Nguyễn Văn Tổ", generation: 0, to_generation: "", religion: "", birthplace: " ", lacks: null },
+      set: { place_of_birth: "Thôn 8, Xã Hồng Phong, Tỉnh Ninh Bình", generation: 0, religion: "chưa rõ", birth_order: "  " },
+    });
+    expect(result).toMatchObject({ ok: true, in_group: 2, to_change: 2 });
+    expect(names(ctx)).toEqual(["Nguyễn Văn An", "Nguyễn Văn Bình"]);
+    expect((ctx.proposals[0] as Many).rows[0].fields).toEqual({ place_of_birth: "Thôn 8, Xã Hồng Phong, Tỉnh Ninh Bình" });
+    const siblings = context();
+    await run(siblings, "propose_group_change", { group: { siblings_of: "Nguyễn Văn An" }, set: { religion: "Phật giáo" } });
+    expect(names(siblings)).toEqual(["Nguyễn Văn Bình"]);
+    const generation = context();
+    await run(generation, "propose_group_change", { group: { descendants_of: "Nguyễn Văn Tổ", generation: "đời 3" }, set: { religion: "Phật giáo" } });
+    expect(names(generation)).toEqual(["Nguyễn Văn Cường"]);
+    const unread = context();
+    expect((await run(unread, "propose_group_change", { group: { descendants_of: "Nguyễn Văn Tổ", generation: "ba" }, set: { religion: "Phật giáo" } })).error).toBeTruthy();
+    expect(unread.proposals).toEqual([]);
   });
 
   it("leaves out who has it already, and on request who has anything", async () => {

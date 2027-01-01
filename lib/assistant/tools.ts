@@ -503,7 +503,7 @@ export const TOOLS = [
   }),
   tool({
     name: "propose_group_change",
-    description: "Đề nghị ghi CÙNG MỘT điều cho cả nhóm người, ví dụ: con cháu trực hệ của ông A theo Công giáo, cả đời 3 vào chi Hai, một nhà cùng một địa chỉ. Máy tự tìm đủ người, không cần liệt kê tên. group chỉ nói những ai; điều cần ghi (tôn giáo mới, địa chỉ...) để trong set. Người dùng xem từng người trước khi lưu.",
+    description: "Đề nghị ghi CÙNG MỘT điều cho cả nhóm người, ví dụ: con cháu trực hệ của ông A theo Công giáo, nơi sinh của các con ông A (children_of), cả đời 3 vào chi Hai, một nhà cùng một địa chỉ. Máy tự tìm đủ người, không cần liệt kê tên. group chỉ nói những ai; điều cần ghi (tôn giáo mới, địa chỉ...) để trong set. Người dùng xem từng người trước khi lưu.",
     parameters: object(
       {
         group: { ...object(GROUP_PARAMETERS), description: "Những ai được sửa; các điều kiện cộng lại" },

@@ -28,6 +28,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Trợ lý sửa theo gia đình**: sửa cùng lúc cho "các con của ông A" hay "anh chị em của A" mà không cần biết đời thứ mấy; thêm lệnh nhanh /con, /doi và /chi.
 - Danh mục nghĩa trang từ bản đồ mở OpenStreetMap nay có diện tích, đường bao rút gọn và liên kết tới chỗ trên bản đồ; thêm vào nghĩa trang của dòng họ thì mang theo đường bao. Mỗi tháng một lượt tự động đọc lại bản đồ và mở yêu cầu cập nhật khi có thay đổi.
 - **Trợ lý nhận xét số liệu** ở trang Thống kê: đọc các con số đang hiện (cả họ, một chi hay con cháu một người), nêu điều nổi bật, điều cần chú ý (dữ liệu thiếu, hồ sơ có thể ghi sai) và việc nên làm. Chỉ con số được gửi đi, không có tên ai.
 - **Tử vi**: lời khuyên chọn vợ, chọn chồng theo tuổi hợp, và lời khuyên cho từng tháng âm lịch trong năm. Mô hình chỉ biết tuổi hơn kém, không biết năm sinh.
@@ -142,6 +143,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Trợ lý không còn từ chối sửa hàng loạt khi mô hình điền sẵn đời 0, tôn giáo để trống hay "chưa rõ" cho điều kiện không dùng; gặp lỗi tự sửa được thì nó gọi lại thay vì hỏi người dùng.
+- Bảng Hiển thị ở Cây gia phả trên điện thoại không còn tràn ra mép trái, nền đặc để không lẫn với thẻ trên cây, và cuộn được khi dài.
 - Thẻ thêm người của trợ lý: khi gia phả đã có người cùng tên, bạn chọn được "Là người đã có" để ghi điều vừa kể (địa chỉ, năm sinh...) vào hồ sơ đó thay vì tạo thêm một người trùng.
 - **Trợ lý gia phả** ghi được địa chỉ nơi ở (một người, cả nhà hoặc cả nhóm), không còn nhét địa chỉ vào ghi chú hay thêm trùng người đã có.
 - Trợ lý sửa cả nhóm (ví dụ con cháu trực hệ theo Công giáo) không còn báo lỗi khi mô hình ghi tôn giáo vào điều kiện lọc.

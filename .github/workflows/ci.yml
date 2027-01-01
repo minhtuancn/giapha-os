@@ -161,6 +161,10 @@ jobs:
       - run: pnpm verify
         env:
           ALL_BROWSERS: "1"
+      # Each page on a phone, to look over by eye. Sample data only.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: phone-screens, path: e2e-screens/, retention-days: 7, if-no-files-found: ignore }
       # What the page looked like, and what the server said. Test data only.
       - uses: actions/upload-artifact@v4
         if: failure()

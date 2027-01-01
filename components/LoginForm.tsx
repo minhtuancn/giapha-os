@@ -150,6 +150,8 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
 const ERROR_KEYS: Record<string, string> = {
   AUTH_FAILED: "wrongCredentials",
   ACCOUNT_PENDING: "accountPending",
+  ACCOUNT_PENDING_EMAIL_NOT_SENT: "inviteConfirmNotSent",
+  ACCOUNT_PENDING_EMAIL_SENT: "inviteConfirmSent",
   ACCOUNT_DISABLED: "accountDisabled",
   ACCOUNT_INACTIVE: "accountDisabled",
   EMAIL_TAKEN: "emailTaken",
@@ -165,6 +167,7 @@ const SOCIAL_NOTICES: Record<string, string> = {
   pending: "accountPending",
   registration_closed: "registrationClosed",
   social_denied: "socialDenied",
+  invite_confirm_failed: "inviteConfirmFailed",
 };
 
 const onDemoHost = () => window.location.hostname === config.demoDomain;
@@ -229,8 +232,9 @@ export default function LoginForm({ onSuccess, invitationToken, canRegister = tr
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
-  const [globalError, setGlobalError] = useState<string | null>(socialError ? t(SOCIAL_NOTICES[socialError] ?? "socialFailed") : null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const confirmed = socialError === "invite_confirmed";
+  const [globalError, setGlobalError] = useState<string | null>(socialError && !confirmed ? t(SOCIAL_NOTICES[socialError] ?? "socialFailed") : null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(confirmed ? t("inviteConfirmed") : null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>({});
 
   // ── Demo auto-fill ──
@@ -352,7 +356,9 @@ export default function LoginForm({ onSuccess, invitationToken, canRegister = tr
             setSuccessMessage(t("registerSuccess"));
             proceed(data.family_id);
           } else {
-            setSuccessMessage(t("registrationPending"));
+            // An invitation for one address holds once the mail sent there is opened.
+            const mailed = data.email_confirmation;
+            setSuccessMessage(t(mailed === "sent" ? "inviteConfirmSent" : mailed === "not_sent" ? "inviteConfirmNotSent" : "registrationPending"));
             setStep(0);
             setIsLogin(true);
             setConfirmPassword("");

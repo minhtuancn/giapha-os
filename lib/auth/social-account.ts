@@ -80,7 +80,9 @@ export async function accountOf(identity: SocialIdentity, invitation?: string, r
   if (invitation) {
     const { data: invited } = await db.from("auth_users").select("email").eq("id", userId).maybeSingle();
     try {
-      familyId = (await acceptInvitation(invitation, { id: userId, email: invited?.email })).family_id;
+      // The provider checked this address, and it is the account's own.
+      const emailProven = !!identity.emailVerified && identity.email?.toLowerCase().trim() === String(invited?.email ?? "").toLowerCase();
+      familyId = (await acceptInvitation(invitation, { id: userId, email: invited?.email }, {}, { emailProven })).family_id;
     } catch (reason) {
       // Used up, or for somebody else: the invitation page says so to whoever may sign in.
       console.warn("Invitation not accepted at social sign-in:", reason);

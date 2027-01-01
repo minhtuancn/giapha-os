@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { getDb } from "@/lib/db";
-import { acceptInvitation } from "@/lib/invitations/accept";
+import { acceptInvitation, EmailToConfirm } from "@/lib/invitations/accept";
 import { randomUUID } from "crypto";
 
 const FAMILY = "00000000-0000-0000-0000-000000000002"; // from the sample data
@@ -33,9 +33,18 @@ const read = async (table: string, column: string, value: string) =>
 it("activates the account and adds it to the family", async () => {
   const user = await newAccount(`${randomUUID()}@example.com`);
   const token = await newInvitation({ email: user.email.toUpperCase(), role: "editor" });
-  await expect(acceptInvitation(token, user)).resolves.toMatchObject({ family_id: FAMILY });
+  await expect(acceptInvitation(token, user, {}, { emailProven: true })).resolves.toMatchObject({ family_id: FAMILY });
   expect(await read("profiles", "id", user.id)).toMatchObject({ is_active: true, account_status: "active" });
   expect(await read("family_members", "user_id", user.id)).toMatchObject({ family_id: FAMILY, role: "editor" });
+});
+
+it("holds an invitation for one address until the address is shown to be the holder's", async () => {
+  const user = await newAccount(`${randomUUID()}@example.com`);
+  const token = await newInvitation({ email: user.email });
+  await expect(acceptInvitation(token, user)).rejects.toBeInstanceOf(EmailToConfirm);
+  expect(await read("family_members", "user_id", user.id)).toBeFalsy();
+  expect(await read("profiles", "id", user.id)).toMatchObject({ account_status: "pending" });
+  await expect(acceptInvitation(token, user, {}, { emailProven: true })).resolves.toMatchObject({ family_id: FAMILY });
 });
 
 it("lets only one of two people use the last place", async () => {

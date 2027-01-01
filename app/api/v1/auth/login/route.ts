@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
-import { acceptInvitation } from "@/lib/invitations/accept";
+import { acceptInvitation, EmailToConfirm } from "@/lib/invitations/accept";
 
 /**
  * @swagger
@@ -226,12 +226,14 @@ export async function POST(request: NextRequest) {
 
     // Someone who registered first and was invited later need not wait.
     let familyId: string | undefined;
+    let emailConfirmation: "SENT" | "NOT_SENT" | undefined;
     if (profile.account_status === "pending" && typeof body.invitation_token === "string" && body.invitation_token) {
       try {
         familyId = (await acceptInvitation(body.invitation_token, { id: userId, email: authResult.user.email })).family_id;
         profile.account_status = "active";
         profile.is_active = true;
       } catch (error) {
+        if (error instanceof EmailToConfirm) emailConfirmation = error.sent ? "SENT" : "NOT_SENT";
         console.warn("Invitation not accepted at login:", error);
       }
     }
@@ -252,7 +254,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: `Account status: ${profile.account_status}`,
-          code: profile.account_status === "pending" ? "ACCOUNT_PENDING" : "ACCOUNT_INACTIVE",
+          code: profile.account_status !== "pending" ? "ACCOUNT_INACTIVE" : emailConfirmation ? `ACCOUNT_PENDING_EMAIL_${emailConfirmation}` : "ACCOUNT_PENDING",
         },
         { status: 403, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );

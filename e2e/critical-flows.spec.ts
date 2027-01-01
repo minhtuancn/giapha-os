@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { confirmationOf } from "../lib/invitations/confirm-token";
 import { pageOf } from "./sign-in";
 
 // The things a family cannot do without, through the real screens and
@@ -186,8 +187,21 @@ test("a relative without an account joins through the invitation link", async ({
   }).toPass();
   await fullName.fill("Người Được Mời");
   await next.click();
+  const registered = guestPage.waitForResponse((answer) => answer.url().endsWith("/api/v1/auth/register"));
   await guestPage.getByRole("button", { name: "Hoàn tất" }).click();
-  await guestPage.waitForURL(/\/dashboard\/welcome/);
+  const { user_id } = await (await registered).json();
+  // The link is for one address, so the newcomer opens the mail sent there; the tests have no mail service.
+  await expect(guestPage.getByText(/chưa gửi được thư xác nhận/).filter({ visible: true })).toBeVisible();
+  await guestPage.goto(`http://localhost:8765/api/v1/auth/confirm-invitation?c=${encodeURIComponent(confirmationOf(path.slice("/join/".length), user_id, email))}`);
+  await expect(guestPage.getByText("Đã xác nhận email và vào gia phả. Hãy đăng nhập.").filter({ visible: true })).toBeVisible();
+  // As above, the form may be filled before React listens to it.
+  await expect(async () => {
+    await guestPage.locator('input[name="email"]:visible').fill(email);
+    await guestPage.locator('input[name="password"]:visible').fill("Test12345!");
+    await guestPage.locator('form button[type="submit"]:visible').click();
+    await guestPage.waitForURL(/\/dashboard/, { timeout: 5000 });
+  }).toPass();
+  await guestPage.goto("http://localhost:8765/dashboard/welcome");
   await expect(guestPage.getByRole("heading", { name: "Bạn là ai trong gia phả?" })).toBeVisible();
   await guestPage.goto("http://localhost:8765/dashboard/members");
   await expect(guestPage.getByText(/Nguyễn/).first()).toBeVisible();
